@@ -1,0 +1,1407 @@
+<!DOCTYPE html>
+<html lang="th">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+<meta name="theme-color" content="#0d1218">
+<meta name="color-scheme" content="dark light">
+<meta name="apple-mobile-web-app-capable" content="yes">
+<meta name="apple-mobile-web-app-status-bar-style" content="black-translucent">
+<meta name="apple-mobile-web-app-title" content="MSFS EFB Pro">
+<link rel="apple-touch-icon" href="logo.png">
+<link rel="icon" type="image/png" href="logo.png">
+<title>MSFS EFB Pro · Avionics OS</title>
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link href="https://fonts.googleapis.com/css2?family=Jost:wght@400;500;600;700&family=Inter:wght@400;500;600;700&family=JetBrains+Mono:wght@400;600;700&family=Noto+Sans+Thai:wght@400;600;700&display=swap" rel="stylesheet">
+<style>
+:root{--bg:#0f151e;--panel:#161f2c;--hover:#1e2a3a;--line:#263448;--line-2:#3b4d66;--text:#dbe4ef;--muted:#8fa0b7;
+--accent:#38bdf8;--ok:#34d399;--warn:#f59e0b;--emer:#f87171;--on-accent:#08202e;
+--mono:'JetBrains Mono','Noto Sans Thai',ui-monospace,monospace;--sans:'Jost','Noto Sans Thai',system-ui,sans-serif}
+body.night{--bg:#140c0d;--panel:#1c1112;--hover:#271819;--line:#3a2224;--line-2:#573235;--text:#e8bcbc;--muted:#a87a7a;--accent:#f29c9c;--ok:#d08585;--warn:#dc9560;--emer:#f87171;--on-accent:#140c0d}
+body.light{--bg:#eef1f5;--panel:#fbfcfd;--hover:#e3eaf2;--line:#c9d3df;--line-2:#8c9bae;--text:#1b2738;--muted:#4d5c70;--accent:#04608c;--ok:#0f6b49;--warn:#8f5300;--emer:#b4232a;--on-accent:#fff}
+body{--brief:var(--accent);--charts:var(--ok);--scratch:var(--warn);--perf:var(--accent)}
+*{box-sizing:border-box;margin:0;padding:0;-webkit-tap-highlight-color:transparent}
+html,body{height:100%;overscroll-behavior:none}
+body{display:flex;flex-direction:column;overflow:hidden;height:100vh;height:100dvh;background:var(--bg);color:var(--text);font:16px/1.65 var(--sans)}
+button,select,input,textarea{font:500 16px var(--sans);color:var(--text);background:var(--hover);border:1px solid var(--line);border-radius:8px;min-height:48px;padding:8px 12px}
+button{cursor:pointer;touch-action:manipulation}button:active{filter:brightness(1.15)}button:disabled{opacity:.4}
+:focus-visible{outline:2px solid var(--accent);outline-offset:2px}
+.sr-only{position:absolute;width:1px;height:1px;overflow:hidden;clip-path:inset(50%)}
+.hdr{display:grid;grid-template-columns:minmax(0,1fr) auto auto;grid-template-areas:"id utc theme" "ac ac qrh" "fma fma fma";gap:8px;background:var(--panel);border-bottom:1px solid var(--line);padding:calc(10px + env(safe-area-inset-top)) max(14px,env(safe-area-inset-right)) 10px max(14px,env(safe-area-inset-left))}
+.ident{grid-area:id;min-width:0;align-self:center}.ident-tag,.panic-btn i{display:none}
+.top h1{font-size:18px;font-weight:600;line-height:1.3}.top small{display:block;font-size:11px;color:var(--muted);white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
+.utc{grid-area:utc;align-self:center;font:600 13px var(--mono);color:var(--muted);font-variant-numeric:tabular-nums}
+#acSel{grid-area:ac;min-width:0;width:100%}.icon-btn{grid-area:theme;min-width:56px}
+.panic-btn{grid-area:qrh;color:var(--emer);border-color:var(--emer);background:transparent}
+.fma{grid-area:fma;display:grid;grid-template-columns:repeat(3,minmax(0,1fr));text-align:center}
+.fma-cell{padding:0 8px;min-width:0}.fma-cell+.fma-cell{border-left:1px solid var(--line)}
+.fma-k{display:block;font-size:11px;color:var(--muted)}
+.fma-cell b{display:block;font:600 13px var(--mono);white-space:nowrap;overflow:hidden;text-overflow:ellipsis;font-variant-numeric:tabular-nums}
+.cy{color:var(--accent)}.gn{color:var(--ok)}.am{color:var(--accent)}.hide-sm{display:none}
+.app-container{flex:1;min-height:0;display:flex;flex-direction:column}
+.side{display:none}
+.main-content{flex:1;min-height:0;overflow-y:auto;padding:16px max(14px,env(safe-area-inset-right)) 28px max(14px,env(safe-area-inset-left))}
+footer{display:flex;gap:10px;padding:10px 14px;background:var(--panel);border-top:1px solid var(--line)}
+footer button{min-height:60px;border-radius:10px}
+#resetPhase{flex:1;color:var(--emer);background:transparent}
+#action{flex:2.2;background:var(--accent);border-color:var(--accent);color:var(--on-accent);font-weight:600;font-size:18px}
+.keys{display:grid;grid-template-columns:repeat(6,minmax(0,1fr));gap:2px;background:var(--panel);border-top:1px solid var(--line);padding:4px max(6px,env(safe-area-inset-right)) calc(4px + env(safe-area-inset-bottom)) max(6px,env(safe-area-inset-left))}
+.dock-btn{display:flex;flex-direction:column;align-items:center;justify-content:center;gap:2px;min-width:0;min-height:54px;padding:4px 0;font-size:11px;color:var(--muted);background:transparent;border-color:transparent}
+.ico{width:21px;height:21px;fill:none;stroke:currentColor;stroke-width:1.6;stroke-linecap:round;stroke-linejoin:round}
+.dock-btn.active{color:var(--accent);background:var(--hover);border-color:var(--line-2)}
+#viewContainer{max-width:780px;margin:0 auto;display:flex;flex-direction:column;gap:10px}
+.phase-select-bar{display:flex;align-items:center;gap:10px;font-size:13px;color:var(--muted)}.phase-select-bar select{flex:1;min-width:0}
+.phase-title{display:flex;justify-content:space-between;align-items:baseline;gap:10px;margin-top:8px}.phase-title h2{font-size:24px;font-weight:600}
+.count{font:600 16px var(--mono);color:var(--accent);font-variant-numeric:tabular-nums}
+.bar,.tele-bar{height:4px;flex-shrink:0;background:var(--line);border-radius:2px;overflow:hidden}.bar div,.tele-bar div{height:100%;background:var(--ok)}
+.sec-h{font-size:14px;font-weight:600;color:var(--muted);margin-top:18px}.sub-h{font-size:14px;font-weight:600;color:var(--warn);margin-top:8px}
+.item{display:flex;align-items:center;gap:16px;min-height:68px;padding:14px 18px;background:var(--panel);border:1px solid var(--line);border-radius:10px;cursor:pointer;user-select:none}
+.led-box{flex:0 0 24px;height:24px;border:1.5px solid var(--line-2);border-radius:6px;display:grid;place-items:center;font:700 15px var(--mono)}
+.body{flex:1;min-width:0;overflow-wrap:anywhere}
+.row{display:flex;flex-wrap:wrap;justify-content:space-between;align-items:baseline;gap:2px 14px}.dots{display:none}
+.c{font-weight:500}.r{margin-left:auto;text-align:right;font:600 15px var(--mono);color:var(--accent)}
+.lbl{font-size:12px;color:var(--warn)}.say-t{font-weight:600;color:var(--warn)}
+.item.say{border-left:3px solid var(--warn)}
+.item.next{background:var(--hover);border-color:var(--accent)}.item.next .c,.item.next .do-t{color:var(--accent)}.item.next .led-box{border-color:var(--accent)}
+.item.checked{background:transparent;opacity:.62}
+.item.checked .c,.item.checked .r,.item.checked .do-t,.item.checked .say-t{color:var(--ok)}
+.item.checked .led-box{border-color:var(--ok);color:var(--ok)}.item.checked .led-box::after{content:"✓"}
+.fo{list-style:none;background:var(--panel);border-radius:10px;padding:8px 18px}.fo li{padding:7px 0;font-size:14px;color:var(--muted)}.fo li+li{border-top:1px solid var(--line)}.fo b{color:var(--text)}
+.complete{text-align:center;padding:12px;border:1px solid var(--ok);border-radius:10px;color:var(--ok);font-weight:600}
+.card{background:var(--panel);border:1px solid var(--line);border-radius:10px;padding:20px}.card h3{font-size:16px;font-weight:600;margin-bottom:14px}
+.kv{display:grid;grid-template-columns:repeat(auto-fill,minmax(120px,1fr));gap:10px}.kv div{background:var(--hover);border-radius:8px;padding:10px 12px}
+.kv span{display:block;font-size:12px;color:var(--muted)}.kv b{font:600 17px var(--mono);color:var(--accent);font-variant-numeric:tabular-nums}
+.mono{font:13px/1.7 var(--mono);background:var(--bg);border-radius:8px;padding:12px;white-space:pre-wrap;overflow-wrap:anywhere}
+.wx-h{font-weight:600;color:var(--accent);margin:14px 0 6px}
+.sbrow{display:flex;gap:10px;flex-wrap:wrap;align-items:center}input[type=file]{max-width:100%}input[type=text],textarea{width:100%}textarea{min-height:90px}
+a.btn{color:var(--accent);border:1px solid var(--line-2);border-radius:8px;padding:12px!important}.btn.v,.btn.c,.btn.p{color:var(--accent);border-color:var(--line-2)}.btn.s{color:var(--emer)}.btn.p{width:100%}
+.msg{font-size:14px;color:var(--muted);margin-top:8px}.msg.ok{color:var(--ok)}.msg.err{color:var(--emer)}
+.nav{width:100%;border-collapse:collapse;font:13px var(--mono);font-variant-numeric:tabular-nums}.nav th,.nav td{border-bottom:1px solid var(--line);padding:11px 6px;text-align:left}.nav th{color:var(--muted)}.navwrap{max-height:280px;overflow:auto}
+.calc-grid{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:12px;margin-bottom:14px}.calc-field{display:flex;flex-direction:column;gap:4px}.calc-field label{font-size:12px;color:var(--muted)}.calc-field input{width:100%;font-family:var(--mono)}
+.calc-res{margin-top:14px;background:var(--bg);border-radius:8px;padding:14px;font:14px/2 var(--mono);font-variant-numeric:tabular-nums}.calc-res b{color:var(--accent)}
+.note{text-align:center;font-size:11px;color:var(--muted);margin-top:24px}
+body .ecam{--e-bg:var(--panel);--e-fg:var(--text);--e-dim:var(--muted);--e-red:var(--emer);--e-amb:var(--warn);--e-cy:var(--accent);--e-gn:var(--ok);border:1px solid var(--line);border-radius:10px;box-shadow:none}
+body .ecam-key{background:var(--hover);border-color:var(--line);border-radius:8px;box-shadow:none;min-height:48px}
+@media (min-width:768px){
+ .hdr{grid-template-columns:200px minmax(0,1fr) auto 190px auto auto;grid-template-areas:"id fma utc ac theme qrh";align-items:center;gap:12px}
+ .app-container{display:grid;grid-template-columns:272px minmax(0,1fr);grid-template-rows:auto minmax(0,1fr) auto}
+ .keys{grid-area:1/1;grid-template-columns:repeat(3,minmax(0,1fr));gap:6px;border:0;border-right:1px solid var(--line);padding:14px 12px}
+ .side{grid-area:2/1/4/2;display:block;min-height:0;overflow-y:auto;background:var(--panel);border-right:1px solid var(--line);border-top:1px solid var(--line);padding:16px 12px calc(16px + env(safe-area-inset-bottom))}
+ .main-content{grid-area:1/2/3/3;padding:20px 32px 32px}
+ footer{grid-area:3/2;justify-content:center;padding-bottom:calc(10px + env(safe-area-inset-bottom))}
+ #resetPhase{flex:0 1 200px}#action{flex:0 1 540px}
+ .phase-select-bar{display:none}
+ .side h2{font-size:14px;font-weight:600;color:var(--muted);margin:18px 6px 8px}
+ .tele-grid{display:grid;grid-template-columns:1fr 1fr;gap:8px;margin-bottom:10px}.tele{background:var(--hover);border-radius:8px;padding:8px 12px}
+ .tele span{display:block;font-size:11px;color:var(--muted)}.tele b{font:600 18px var(--mono);font-variant-numeric:tabular-nums}
+ .phase-list{display:flex;flex-direction:column;gap:2px}
+ .phase-btn{display:flex;justify-content:space-between;align-items:center;gap:8px;width:100%;text-align:left;font-size:14px;background:transparent;border-color:transparent;color:var(--muted)}
+ .phase-btn.done{color:var(--ok)}.phase-btn.done::after{content:"✓"}
+ .phase-btn.active{color:var(--accent);background:var(--hover);box-shadow:inset 3px 0 var(--accent)}
+}
+@media (min-width:1150px){.fma{grid-template-columns:repeat(3,minmax(0,1fr)) minmax(0,.8fr) minmax(0,2fr)}.hide-sm{display:block}.calc-grid{grid-template-columns:repeat(4,minmax(0,1fr))}}
+@media (max-width:767px){.main-content{order:1}footer{order:2}.keys{order:3}}
+#resetAll{display:block;margin:20px auto 0;width:100%;max-width:360px;color:var(--emer);border-color:var(--emer);background:transparent}
+#resetAll.armed{background:var(--emer);color:var(--on-accent);font-weight:600}
+</style>
+<style>
+:root{--hover:#1d293a;--accent:#38bdf8;--ok:#34d399;--warn:#f59e0b;--emer:#f87171}
+.fma,.hdr .fma{grid-template-columns:minmax(0,2fr) minmax(0,1fr) minmax(0,1.3fr);align-items:stretch}
+.fma .off{display:none}
+.fma .fma-cell b{font-size:15px}
+#doneToggle{border:1px solid var(--line-2);border-radius:8px;min-height:48px;padding:2px 8px;background:var(--hover);font-family:var(--sans);line-height:1.4}
+#doneToggle b{color:var(--ok)}#doneToggle:disabled{opacity:.5}
+#viewContainer>.item:not(.next){min-height:56px}
+#viewContainer>.item.next{min-height:112px;border:1px solid var(--line-2);border-left:6px solid var(--accent);background:var(--hover);font-size:20px}
+.item.next .r{font-size:20px}
+.item.next .body::before{content:"NEXT";display:block;font:700 11px var(--mono);color:var(--accent);margin-bottom:4px}
+.done-group{margin-top:24px;border-top:1px solid var(--line);padding-top:12px;display:flex;flex-direction:column;gap:6px}
+.done-head{display:flex;justify-content:space-between;align-items:center;width:100%;min-height:52px;background:var(--panel);color:var(--ok);font-weight:600}
+.done-head span:last-child{color:var(--muted);font-size:14px}
+.done-group .item{min-height:48px;padding:8px 16px;opacity:.75}
+.done-group[data-open="false"] .item{display:none}
+@media (max-width:767px){.hdr .utc{font-size:12px}}
+</style>
+<style>
+#undoBtn{flex:1;background:transparent;line-height:1.3;font-size:14px}
+#action.ready:not(:disabled){background:var(--ok);border-color:var(--ok)}
+.sec-h[data-left]::after,.sub-h[data-left]::after{content:"เหลือ " attr(data-left);float:right;font:600 13px var(--mono);color:var(--accent)}
+.sec-h[data-left="0"]::after,.sub-h[data-left="0"]::after{content:"ครบ ✓";color:var(--ok)}
+@media (min-width:768px){#undoBtn{flex:0 1 190px}}
+</style>
+</head>
+<body>
+<header class="hdr">
+  <div class="hdr-row">
+    <div class="ident">
+      <span class="ident-tag">EFB</span>
+      <div class="top">
+        <h1 id="acTitle">MSFS EFB Pro</h1>
+        <small id="source">Airbus Avionics OS</small>
+      </div>
+    </div>
+    <div class="utc" id="utcClock" aria-label="UTC time">--:--:-- UTC</div>
+    <label class="sr-only" for="acSel">เลือกเครื่องบิน</label>
+    <select id="acSel"></select>
+    <button class="panic-btn" onclick="setView('qrh')" aria-label="QRH memory items"><i aria-hidden="true"></i>QRH</button>
+    <button class="icon-btn" id="themeBtn" title="สลับโหมดสี">DIM</button>
+  </div>
+  <div class="fma" aria-live="polite">
+    <div class="fma-cell off"><span class="fma-k">PAGE</span><b id="fmaView" class="cy">CHECKLIST</b></div>
+    <div class="fma-cell"><span class="fma-k">PHASE</span><b id="fmaPhase" class="gn">—</b></div><div class="fma-cell"><span class="fma-k">REMAINING</span><b id="fmaLeft" class="cy">0</b></div><button type="button" class="fma-cell" id="doneToggle" aria-expanded="false"><span class="fma-k" id="doneLabel">SHOW DONE</span><b id="fmaDone">0</b></button>
+    <div class="fma-cell off"><span class="fma-k">ITEMS</span><b id="fmaItems">0/0</b></div>
+    <div class="fma-cell off"><span class="fma-k">FLT PROG</span><b id="fmaProg">0%</b></div>
+    <div class="fma-cell off"><span class="fma-k">NEXT ACTION</span><b id="fmaNext" class="am">—</b></div>
+  </div>
+</header>
+<div class="app-container">
+<nav class="keys" aria-label="System pages"><button class="dock-btn" data-view="checklist" onclick="setView('checklist')"><svg class="ico" viewBox="0 0 24 24" aria-hidden="true"><path d="m3 17 2 2 4-4"/><path d="m3 7 2 2 4-4"/><path d="M13 6h8M13 12h8M13 18h8"/></svg>Checklist</button><button class="dock-btn" data-view="brief" onclick="setView('brief')"><svg class="ico" viewBox="0 0 24 24" aria-hidden="true"><rect x="8" y="2" width="8" height="4" rx="1"/><path d="M16 4h2a2 2 0 0 1 2 2v14a2 2 0 0 1-2 2H6a2 2 0 0 1-2-2V6a2 2 0 0 1 2-2h2"/><path d="M8 12h8M8 16h5"/></svg>Brief</button><button class="dock-btn" data-view="perf" onclick="setView('perf')"><svg class="ico" viewBox="0 0 24 24" aria-hidden="true"><path d="m12 14 4-4"/><path d="M3.34 19a10 10 0 1 1 17.32 0"/></svg>Perf</button><button class="dock-btn" data-view="scratch" onclick="setView('scratch')"><svg class="ico" viewBox="0 0 24 24" aria-hidden="true"><path d="M12 20h9"/><path d="M16.5 3.5a2.1 2.1 0 0 1 3 3L7 19l-4 1 1-4Z"/></svg>Scratch</button><button class="dock-btn" data-view="charts" onclick="setView('charts')"><svg class="ico" viewBox="0 0 24 24" aria-hidden="true"><path d="M9 3 3 6v15l6-3 6 3 6-3V3l-6 3-6-3z"/><path d="M9 3v15M15 6v15"/></svg>Charts</button><button class="dock-btn" data-view="lim" onclick="setView('lim')"><svg class="ico" viewBox="0 0 24 24" aria-hidden="true"><path d="M4 21v-7M4 10V3M12 21v-9M12 8V3M20 21v-5M20 12V3M1 14h6M9 8h6M17 16h6"/></svg>Limits</button></nav>
+<aside class="side"><div class="tele-grid">
+        <div class="tele"><span>PHASES</span><b id="telePhases">0/0</b></div>
+        <div class="tele"><span>ITEMS</span><b id="teleItems">0/0</b></div>
+      </div>
+      <div class="tele-bar" role="progressbar" aria-label="Flight progress" aria-valuemin="0" aria-valuemax="100" id="teleBarWrap"><div id="teleBar"></div></div><h2>Flight phases</h2><div class="phase-list" id="sidebarPhaseList"></div></aside>
+<main class="main-content" id="mainArea">
+    <div id="viewContainer"></div>
+    <p class="note">DESIGNED FOR MICROSOFT FLIGHT SIMULATOR</p>
+  <button type="button" id="resetAll">รีเซ็ตทุกอย่าง</button>
+</main>
+<footer id="footerArea">
+    <button id="resetPhase">รีเซ็ตเฟส</button>
+    <button class="primary" id="action">ติ๊กข้อถัดไป</button>
+  </footer>
+</div>
+<script>
+let wakeLock = null;
+async function requestWakeLock() {
+  try { if ('wakeLock' in navigator) wakeLock = await navigator.wakeLock.request('screen'); } catch (err) {}
+}
+document.addEventListener('visibilitychange', () => { if (wakeLock !== null && document.visibilityState === 'visible') requestWakeLock(); });
+requestWakeLock();
+
+// ทุกข้อมี ID คงที่: เพิ่มข้อใหม่ให้ตั้ง ID ใหม่ ห้ามใช้ ID เดิมซ้ำ (steps = "ID|ข้อความ")
+const AIRCRAFT = {
+  a32nx: {...{"name":"FBW A32NX","sub":"EFB Pro","source":"source: FlyByWire A32NX SOP & SimBrief"}, phases:[
+    {id:"a32nx-p01", name:"COCKPIT PREP",
+     steps:[
+       "a32nx-p01-s01|ตั้งสวิตช์เริ่มต้น: ENG MASTER OFF · ENG MODE NORM · RADAR OFF · GEAR DOWN",
+       "a32nx-p01-s02|เปิด BAT 1 & 2 แล้วสตาร์ต APU",
+       "a32nx-p01-s03|> LET'S START SETTING UP",
+       "a32nx-p01-s04|<b>[PERF]</b> ดู Route, Loadsheet และ METAR ในแท็บ Briefing",
+       "a32nx-p01-s05|MCDU 1: ตรวจ NAV Database แล้วใส่ Route ในหน้า <b>F-PLN</b>",
+       "a32nx-p01-s06|MCDU 1: หน้า <b>INIT A</b> ตรวจสอบ Flight Plan และ Cost Index",
+       "a32nx-p01-s07|MCDU 1: หน้า <b>INIT B</b> ใส่ ZFW / ZFWCG และ Block Fuel",
+       "a32nx-p01-s08|> CHECK THE BOX",
+       "a32nx-p01-s09|MCDU 1: หน้า <b>PERF TO</b> ใส่ Flaps / FLEX / V-Speeds",
+       "a32nx-p01-s10|ตั้ง BARO REF ที่ PFD ตาม METAR ต้นทาง",
+       "a32nx-p01-s11|> COCKPIT PREPARATION CHECKLIST"],
+     fo:["เริ่ม Pre-Flight Events และจับเวลา","ตั้ง ADIRS เป็น NAV","ทำ Departure Brief"],
+     cl:[
+       {"id":"a32nx-p01-c01","c":"GEAR PINS and COVERS","r":"REMOVED"},
+       {"id":"a32nx-p01-c02","c":"FUEL QUANTITY","r":"____ KG/LB"},
+       {"id":"a32nx-p01-c03","c":"SEAT BELTS","r":"ON"},
+       {"id":"a32nx-p01-c04","c":"ADIRS","r":"NAV"},
+       {"id":"a32nx-p01-c05","c":"BARO REF","r":"SET"}],
+    },
+    {id:"a32nx-p02", name:"BEFORE START",
+     steps:[
+       "a32nx-p02-s01|<b>[BRIEFING]</b> ทวน Takeoff & Departure Briefing ระหว่าง PF & PM",
+       "a32nx-p02-s02|ตรวจ Loadsheet กับน้ำหนักใน MCDU ให้ตรงกัน",
+       "a32nx-p02-s03|> REQUEST PUSHBACK AND START CLEARANCE",
+       "a32nx-p02-s04|ปิดหน้าต่างและประตู",
+       "a32nx-p02-s05|> BEFORE START CHECKLIST"],
+     fo:["ขอ pushback ผ่าน Comms Center","ทำ Before Start flow"],
+     cl:[
+       {"id":"a32nx-p02-c01","c":"PARKING BRAKE","r":"ENGAGED"},
+       {"id":"a32nx-p02-c02","c":"T.O. SPEEDS & THRUST","r":"SET"},
+       {"id":"a32nx-p02-c03","c":"WINDOWS","r":"CLOSED"},
+       {"id":"a32nx-p02-c04","c":"BEACON","r":"ON"}],
+    },
+    {id:"a32nx-p03", name:"ENGINE START",
+     steps:[
+       "a32nx-p03-s01|ตั้ง ENG MODE เป็น IGN/START",
+       "a32nx-p03-s02|> STARTING ENGINE 2",
+       "a32nx-p03-s03|ENG MASTER 2 ON",
+       "a32nx-p03-s04|> STARTING ENGINE 1",
+       "a32nx-p03-s05|ENG MASTER 1 ON",
+       "a32nx-p03-s06|> AFTER START CHECKLIST"],
+     fo:["ทำ After Start flow","ตั้ง APU และ ANTI-ICE"],
+     cl:[
+       {"id":"a32nx-p03-c01","c":"ANTI ICE","r":"OFF"},
+       {"id":"a32nx-p03-c02","c":"ECAM STATUS","r":"CHECKED"},
+       {"id":"a32nx-p03-c03","c":"PITCH TRIM","r":"SET (T.O)"},
+       {"id":"a32nx-p03-c04","c":"RUDDER TRIM","r":"NEUTRAL"}],
+    },
+    {id:"a32nx-p04", name:"TAXI",
+     steps:[
+       "a32nx-p04-s01|> REQUEST ATC CLEARANCE",
+       "a32nx-p04-s02|เปิดไฟ taxi",
+       "a32nx-p04-s03|> CLEAR SIDE",
+       "a32nx-p04-s04|> BRAKE CHECK",
+       "a32nx-p04-s05|> FLIGHT CONTROL CHECK",
+       "a32nx-p04-s06|ตั้ง RADAR/PWS และตรวจ ECAM MEMO",
+       "a32nx-p04-s07|> TAXI CHECKLIST"],
+     fo:["ทำ Taxi flow","ร่วมตรวจ flight control"],
+     cl:[
+       {"id":"a32nx-p04-c01","c":"FLIGHT CONTROLS","r":"CHECKED"},
+       {"id":"a32nx-p04-c02","c":"FLAP SETTING","r":"CONF 1+F"},
+       {"id":"a32nx-p04-c03","c":"RADAR & PRED W/S","r":"ON & AUTO"},
+       {"id":"a32nx-p04-c07","c":"AUTO BRAKE","r":"MAX"},
+       {"id":"a32nx-p04-c04","c":"ENG MODE SEL","r":"NORM"},
+       {"id":"a32nx-p04-c05","c":"ECAM MEMO","r":"TO NO BLUE"},
+       {"id":"a32nx-p04-c06","c":"CABIN","r":"READY"}],
+    },
+    {id:"a32nx-p05", name:"LINE-UP",
+     steps:[
+       "a32nx-p05-s01|ขอ line-up clearance",
+       "a32nx-p05-s02|> LINE UP PROCEDURE",
+       "a32nx-p05-s03|เปิด STROBE · ตั้ง TCAS",
+       "a32nx-p05-s04|> LINE-UP CHECKLIST"],
+     fo:["ทำ Line-up flow"],
+     cl:[
+       {"id":"a32nx-p05-c01","c":"T.O. RWY","r":"VERIFIED"},
+       {"id":"a32nx-p05-c02","c":"TCAS","r":"TA/RA"},
+       {"id":"a32nx-p05-c03","c":"PACKS 1 & 2","r":"AS RQRD"}],
+    },
+    {id:"a32nx-p06", name:"TAKEOFF",
+     steps:[
+       "a32nx-p06-s01|เปิดไฟ takeoff",
+       "a32nx-p06-s02|> TAKEOFF",
+       "a32nx-p06-s03|ดัน thrust lever ไปที่ FLX/MCT หรือ TOGA",
+       "a32nx-p06-s04|> MAN FLEX/TOGA, SRS, RUNWAY",
+       "a32nx-p06-s05|คุมทิศทางด้วย rudder และ rotate",
+       "a32nx-p06-s06|> GEAR UP",
+       "a32nx-p06-s07|> FLAPS ZERO"],
+     fo:["เริ่ม chrono","เรียก THRUST SET · 100 KNOTS · V1 · ROTATE · POSITIVE CLIMB"],
+    },
+    {id:"a32nx-p07", name:"CLIMB & CRUISE",
+     steps:[
+       "a32nx-p07-s01|> SET STANDARD (ผ่าน transition altitude)",
+       "a32nx-p07-s02|ผ่าน 10,000 ft: ปิดไฟ landing และจัดการ Seatbelts"],
+     fo:["ตรวจ altitude และทำ 10,000 ft flow"],
+    },
+    {id:"a32nx-p08", name:"DESCENT & APPROACH",
+     steps:[
+       "a32nx-p08-s01|<b>[DESCENT PREP]</b> ก่อนถึง TOD: เช็ก METAR ปลายทาง, ตั้ง QNH, ตรวจ Approach ใน MCDU และจูนความถี่ ILS/VOR",
+       "a32nx-p08-s02|ตั้งค่า MINIMUM และ Baro ref",
+       "a32nx-p08-s03|> MANAGED DESCENT",
+       "a32nx-p08-s04|> SEATBELTS ON",
+       "a32nx-p08-s05|> APPROACH CHECKLIST"],
+     fo:["ทำ descent/approach flow","cross-check altimeter"],
+     cl:[
+       {"id":"a32nx-p08-c01","c":"BARO REF","r":"SET"},
+       {"id":"a32nx-p08-c02","c":"SEAT BELTS","r":"ON"},
+       {"id":"a32nx-p08-c03","c":"MINIMUM","r":"SET"},
+       {"id":"a32nx-p08-c04","c":"AUTO BRAKE","r":"AS RQRD"},
+       {"id":"a32nx-p08-c05","c":"ENG MODE SEL","r":"AS RQRD"}],
+    },
+    {id:"a32nx-p09", name:"LANDING",
+     steps:[
+       "a32nx-p09-s01|> ACTIVATE APPROACH PHASE",
+       "a32nx-p09-s02|> FLAPS ONE",
+       "a32nx-p09-s03|> ARM APPROACH",
+       "a32nx-p09-s04|> FLAPS TWO",
+       "a32nx-p09-s05|> GEAR DOWN",
+       "a32nx-p09-s06|> FLAPS THREE",
+       "a32nx-p09-s07|> FLAPS FULL",
+       "a32nx-p09-s08|> LANDING CHECKLIST"],
+     fo:["ตอบ checklist","รายงานสถานะ spoilers และ reverser"],
+     cl:[
+       {"id":"a32nx-p09-c01","c":"ECAM MEMO","r":"LDG NO BLUE"},
+       {"id":"a32nx-p09-c02","c":"CABIN","r":"READY"}],
+    },
+    {id:"a32nx-p10", name:"AFTER LANDING",
+     steps:[
+       "a32nx-p10-s01|> RUNWAY VACATED",
+       "a32nx-p10-s02|> OKAY TO CLEAN UP",
+       "a32nx-p10-s03|ตั้งไฟ · RADAR/PWS OFF",
+       "a32nx-p10-s04|> AFTER LANDING CHECKLIST"],
+     fo:["After Landing flow"],
+    },
+    {id:"a32nx-p11", name:"PARKING",
+     steps:[
+       "a32nx-p11-s01|หาเกต: \"HELP ME FIND GATE XXX\"",
+       "a32nx-p11-s02|> TAXI LIGHT OFF",
+       "a32nx-p11-s05|APU BLEED ON (ก่อนดับเครื่อง)",
+       "a32nx-p11-s03|ตั้ง PARKING BRAKE แล้วปิด ENG MASTER",
+       "a32nx-p11-s04|> PARKING CHECKLIST"],
+     fo:["PARK BRK or CHOCKS","ENGINES"],
+    },
+    {id:"a32nx-p12", name:"SECURING",
+     steps:[
+       "a32nx-p12-s01|> SECURE THE AIRCRAFT PLEASE",
+       "a32nx-p12-s02|ปิด OXYGEN · ADIRS OFF · APU OFF · BATTERY OFF"],
+     fo:[{"c":"OXYGEN","r":"OFF"},{"c":"BATTERIES","r":"OFF"}],
+    },
+  ]},
+  atr72: {...{"name":"ATR 72-600","sub":"EFB Pro","source":"source: ATR 72-600 FCOM / FS2Crew SOP"}, phases:[
+    {id:"atr72-p01", name:"COCKPIT PREP",
+     steps:[
+       "atr72-p01-s01|เปิด BAT 1 & 2 · EXT PWR ON (ถ้ามี)",
+       "atr72-p01-s02|ตรวจสอบ DC/AC ESS Bus และ Fire Detectors",
+       "atr72-p01-s03|FMS / AHRS / ADIRS Alignment",
+       "atr72-p01-s04|> COCKPIT PREPARATION CHECKLIST"],
+     fo:["ตรวจสอบเบรกมือ (Parking Brake Engaged)","เช็กระบบฉุกเฉินและอุปกรณ์ในห้องนักบิน"],
+     cl:[
+       {"id":"atr72-p01-c01","c":"DOCUMENTS & CERT","r":"ON BOARD"},
+       {"id":"atr72-p01-c02","c":"CIRCUIT BREAKERS","r":"CHECKED"},
+       {"id":"atr72-p01-c03","c":"GUST LOCK","r":"LOCKED"},
+       {"id":"atr72-p01-c04","c":"ALTIMETERS","r":"SET"}],
+    },
+    {id:"atr72-p02", name:"BEFORE START",
+     steps:[
+       "atr72-p02-s01|<b>[BRIEFING]</b> ทวน Takeoff & Departure Briefing",
+       "atr72-p02-s02|ตรวจสอบ Loadsheet น้ำหนัก ZFW และ Fuel ใน FMS",
+       "atr72-p02-s03|> REQUEST PUSHBACK AND START CLEARANCE",
+       "atr72-p02-s04|> BEFORE START CHECKLIST"],
+     fo:["ขอ Clearance และ Pushback","ตรวจสอบประตูห้องโดยสารและหน้าต่างปิดสนิท"],
+     cl:[
+       {"id":"atr72-p02-c01","c":"PARKING BRAKE","r":"ENGAGED"},
+       {"id":"atr72-p02-c02","c":"WINDOWS / DOORS","r":"CLOSED & LOCKED"},
+       {"id":"atr72-p02-c03","c":"PROPELLER BRAKE","r":"OFF"},
+       {"id":"atr72-p02-c04","c":"CONDITION LEVERS","r":"FUEL SO"}],
+    },
+    {id:"atr72-p03", name:"ENGINE START",
+     steps:[
+       "atr72-p03-s01|<b>[ENGINE 2 START]</b> เปิด ENG 2 Start Switch · เมื่อ NH ถึง 10% ขึ้นไป เลื่อน Condition Lever จาก FUEL SO ไป FTR",
+       "atr72-p03-s02|ตรวจสอบ N1, ITT, และ Ng ของเครื่องยนต์ 2 ปกติ",
+       "atr72-p03-s03|<b>[ENGINE 1 START]</b> สตาร์ตเครื่องยนต์ 1 ในลักษณะเดียวกัน",
+       "atr72-p03-s05|หลัง Pushback เสร็จ ตั้ง Parking Brake และถอด Tow Bar แล้ว: เลื่อน <b>Condition Levers 1 & 2 ไป AUTO</b>",
+       "atr72-p03-s04|> AFTER START CHECKLIST"],
+     fo:["ตรวจสอบ Generator ทั้งสองฝั่ง On Line","เปิด Anti-Ice และ Probes Heat ตามสภาพอากาศ"],
+     cl:[
+       {"id":"atr72-p03-c01","c":"GUST LOCK","r":"OFF (CHECKED)"},
+       {"id":"atr72-p03-c02","c":"PROPELLER BRAKE","r":"OFF"},
+       {"id":"atr72-p03-c03","c":"GENERATORS","r":"ON"},
+       {"id":"atr72-p03-c04","c":"ANTI-ICE","r":"AS RQRD"}],
+    },
+    {id:"atr72-p04", name:"TAXI",
+     steps:[
+       "atr72-p04-s01|> REQUEST TAXI CLEARANCE",
+       "atr72-p04-s02|เปิดไฟ Taxi · ปลด Parking Brake",
+       "atr72-p04-s03|ทดสอบเบรก (Brake Check) และตรวจสอบ Flight Controls",
+       "atr72-p04-s04|> TAXI CHECKLIST"],
+     fo:["ร่วมตรวจสอบ Flight Controls เต็มระยะ","ตั้งค่า Flaps ตามรันเวย์ takeoff (CONF 15)"],
+     cl:[
+       {"id":"atr72-p04-c01","c":"FLIGHT CONTROLS","r":"CHECKED"},
+       {"id":"atr72-p04-c02","c":"FLAPS SETTING","r":"15"},
+       {"id":"atr72-p04-c03","c":"GUST LOCK","r":"UNLOCKED"},
+       {"id":"atr72-p04-c04","c":"PITCH TRIM","r":"SET"}],
+    },
+    {id:"atr72-p05", name:"LINE-UP",
+     steps:[
+       "atr72-p05-s01|ขอ Line-up clearance จากทาวเวอร์",
+       "atr72-p05-s02|เปิดไฟ Strobe และตั้งค่า Transponder เป็น TA/RA หรือ On",
+       "atr72-p05-s03|> LINE-UP CHECKLIST"],
+     fo:["ตรวจทวนความถูกต้องของรันเวย์กับ FMS","ตรวจสอบระบบพยากรณ์อากาศและเรดาร์"],
+     cl:[
+       {"id":"atr72-p05-c01","c":"T.O. RUNWAY","r":"VERIFIED"},
+       {"id":"atr72-p05-c02","c":"TRANSPONDER","r":"TCAS / ON"},
+       {"id":"atr72-p05-c03","c":"GUST LOCK","r":"CHECKED OFF"}],
+    },
+    {id:"atr72-p06", name:"TAKEOFF",
+     steps:[
+       "atr72-p06-s01|เปิดไฟ Takeoff ทั้งหมด",
+       "atr72-p06-s02|ดัน Power Levers ไปที่ตำแหน่ง Takeoff Notch (NOTCH TO)",
+       "atr72-p06-s03|คุมทิศทางด้วย Rudder แล้ว Rotate ตามความเร็ว VR",
+       "atr72-p06-s04|> GEAR UP · CLIMB POWER"],
+     fo:["เรียกความเร็ว: 100 KNOTS · V1 · VR · V2","สั่งเก็บ Landing Gear เมื่อ Positive Climb"],
+    },
+    {id:"atr72-p07", name:"CLIMB & CRUISE",
+     steps:[
+       "atr72-p07-s01|ผ่าน Transition Altitude: ปรับ Altimeter เป็น STANDARD (STD)",
+       "atr72-p07-s02|ผ่าน 10,000 ft: ปิดไฟ Landing และปรับ Power Management เป็น CLB",
+       "atr72-p07-s03|ตรวจสอบการบินระดับ (Cruise Power Management)"],
+     fo:["ตรวจสอบความสูงและระบบอัตโนมัติ (AP 1/2)","ตรวจสอบระดับน้ำมันเชื้อเพลิงและอุณหภูมิเครื่องยนต์"],
+    },
+    {id:"atr72-p08", name:"DESCENT & APPROACH",
+     steps:[
+       "atr72-p08-s01|<b>[DESCENT PREP]</b> ก่อนถึง TOD: ตรวจสอบ METAR ปลายทาง, ตั้ง QNH, โหลด Approach ใน FMS",
+       "atr72-p08-s02|ตั้งค่า Minimums และ Baro Ref",
+       "atr72-p08-s03|> APPROACH CHECKLIST"],
+     fo:["ทำ Descent Flow และ cross-check ความกดอากาศ Altimeter","เตรียมพร้อมระบบนำทาง (VOR/ILS Frequency)"],
+     cl:[
+       {"id":"atr72-p08-c01","c":"ALTIMETERS","r":"QNH SET"},
+       {"id":"atr72-p08-c02","c":"MINIMUMS","r":"SET"},
+       {"id":"atr72-p08-c03","c":"APPROACH BRIEFING","r":"COMPLETED"},
+       {"id":"atr72-p08-c04","c":"SEAT BELTS","r":"ON"}],
+    },
+    {id:"atr72-p09", name:"LANDING",
+     steps:[
+       "atr72-p09-s01|กาง Landing Gear · ลดความเร็วลงสู่ Vref",
+       "atr72-p09-s02|กาง Flaps 30 (Landing Configuration)",
+       "atr72-p09-s03|> LANDING CHECKLIST"],
+     fo:["ทวนสัญญาณไฟ Landing Gear 3 ดวงสีเขียว","ยืนยัน Flaps 30 และ Speed Vapp"],
+     cl:[
+       {"id":"atr72-p09-c01","c":"LANDING GEAR","r":"3 GREEN"},
+       {"id":"atr72-p09-c02","c":"FLAPS","r":"30"},
+       {"id":"atr72-p09-c03","c":"CONDITION LEVERS","r":"MAX"},
+       {"id":"atr72-p09-c04","c":"CABIN","r":"READY"}],
+    },
+    {id:"atr72-p10", name:"AFTER LANDING",
+     steps:[
+       "atr72-p10-s01|เคลียร์รันเวย์ (Runway Vacated)",
+       "atr72-p10-s02|เก็บ Flaps เป็น 0 · เปิด Gust Lock · ปิด Strobe และ Landing Lights",
+       "atr72-p10-s03|> AFTER LANDING CHECKLIST"],
+     fo:["ทำ After Landing flow","เปิดใช้งาน Weather Radar Off และ Anti-Ice Off"],
+     cl:[
+       {"id":"atr72-p10-c01","c":"FLAPS","r":"UP"},
+       {"id":"atr72-p10-c02","c":"GUST LOCK","r":"ENGAGED"},
+       {"id":"atr72-p10-c03","c":"TRANSPONDER","r":"AS RQRD"}],
+    },
+    {id:"atr72-p11", name:"PARKING & SECURING",
+     steps:[
+       "atr72-p11-s01|เข้าจอดที่เกตเรียบร้อย · ตั้ง Parking Brake",
+       "atr72-p11-s05|<b>[ก่อนใช้ PROP BRAKE]</b> ตรวจ <b>GUST LOCK ON</b> และ <b>CL 2 อยู่ที่ FTR หรือ FUEL SO</b>",
+       "atr72-p11-s02|<b>HOTEL MODE:</b> สตาร์ต Propeller Brake ฝั่งขวา (Eng 2) เพื่อจ่ายไฟและลมแอร์เข้าห้องโดยสาร",
+       "atr72-p11-s03|ตั้ง Propeller Brake On แล้วดับเครื่อง Engine 1",
+       "atr72-p11-s04|ดึง Condition Levers ไปที่ Fuel Shut Off"],
+     fo:[{"c":"HOTEL MODE","r":"ESTABLISHED"},{"c":"ENG 1 CONDITION","r":"SHUT OFF"}],
+     cl:[
+       {"id":"atr72-p11-c01","c":"PARKING BRAKE","r":"SET"},
+       {"id":"atr72-p11-c02","c":"PROPELLER BRAKE","r":"ENGAGED (HOTEL MODE)"},
+       {"id":"atr72-p11-c03","c":"FUEL VALVES","r":"CLOSED"},
+       {"id":"atr72-p11-c04","c":"BATTERIES","r":"OFF (WHEN SECURED)"}],
+    },
+  ]},
+};
+// แยก ID ออกจากข้อความ
+Object.values(AIRCRAFT).forEach(a => a.phases.forEach(p => {
+  p.sid = (p.steps||[]).map(x => x.slice(0, x.indexOf("|")));
+  if (p.steps) p.steps = p.steps.map(x => x.slice(x.indexOf("|") + 1));
+}));
+
+const LIMITATIONS_DATA = {
+  a32nx: [
+    ["Vmo / Mmo", "350 KIAS / Mach 0.82"],
+    ["Vfe (Conf 1 / 1+F / 2 / 3 / Full)", "230 / 215 / 200 / 185 / 177 KIAS"],
+    ["Max Takeoff Weight (MTOW)", "79,000 kg"],
+    ["Max Landing Weight (MLW)", "67,400 kg"],
+    ["Max Crosswind Limit", "38 kt"]
+  ],
+  atr72: [
+    ["Vmo / Mmo", "250 KIAS / Mach 0.55"],
+    ["Vfe (Flaps 15 / Flaps 30)", "185 / 150 KIAS"],
+    ["Max Takeoff Weight (MTOW)", "23,000 kg"],
+    ["Max Landing Weight (MLW)", "22,350 kg"],
+    ["Max Crosswind Limit", "35 kt"]
+  ]
+};
+
+const COMMON_FREQS = {
+  "VTBS": [{type:"ATIS",name:"Arrival/Dep",frequency:"132.25"},{type:"GND",name:"Ground",frequency:"121.75"},{type:"TWR",name:"Tower",frequency:"118.10"},{type:"APP",name:"Approach",frequency:"124.20"},{type:"ILS",name:"ILS 01L",frequency:"111.70"},{type:"ILS",name:"ILS 01R",frequency:"110.30"},{type:"ILS",name:"ILS 19L",frequency:"109.50"},{type:"ILS",name:"ILS 19R",frequency:"109.10"},{type:"VOR",name:"BKK",frequency:"117.60"}],
+  "VTCC": [{type:"ATIS",name:"ATIS",frequency:"126.40"},{type:"GND",name:"Ground",frequency:"121.90"},{type:"TWR",name:"Tower",frequency:"118.60"},{type:"APP",name:"Approach",frequency:"120.30"},{type:"ILS",name:"ILS 36",frequency:"110.10"},{type:"ILS",name:"ILS 18",frequency:"109.30"},{type:"VOR",name:"CNX",frequency:"114.50"}],
+  "VTBD": [{type:"ATIS",name:"ATIS",frequency:"126.20"},{type:"GND",name:"Ground",frequency:"121.80"},{type:"TWR",name:"Tower",frequency:"118.50"},{type:"APP",name:"Approach",frequency:"119.70"},{type:"ILS",name:"ILS 21L",frequency:"110.50"},{type:"ILS",name:"ILS 21R",frequency:"109.50"},{type:"ILS",name:"ILS 03L",frequency:"109.30"},{type:"ILS",name:"ILS 03R",frequency:"110.10"},{type:"VOR",name:"BKK",frequency:"117.60"}],
+  "VHHH": [{type:"ATIS",name:"ATIS",frequency:"127.55"},{type:"GND",name:"Ground",frequency:"122.55"},{type:"TWR",name:"Tower",frequency:"118.70"},{type:"APP",name:"Approach",frequency:"119.10"},{type:"ILS",name:"ILS 07L",frequency:"110.30"},{type:"ILS",name:"ILS 07R",frequency:"111.10"},{type:"ILS",name:"ILS 25L",frequency:"109.90"},{type:"ILS",name:"ILS 25R",frequency:"109.10"},{type:"VOR",name:"CHE",frequency:"113.90"}],
+  "WSSS": [{type:"ATIS",name:"ATIS",frequency:"128.60"},{type:"GND",name:"Ground",frequency:"121.82"},{type:"TWR",name:"Tower",frequency:"118.60"},{type:"APP",name:"Approach",frequency:"120.50"},{type:"ILS",name:"ILS 02C",frequency:"110.30"},{type:"ILS",name:"ILS 02L",frequency:"109.30"},{type:"ILS",name:"ILS 02R",frequency:"109.90"},{type:"ILS",name:"ILS 20C",frequency:"111.10"},{type:"ILS",name:"ILS 20L",frequency:"110.90"},{type:"ILS",name:"ILS 20R",frequency:"109.50"},{type:"VOR",name:"SGN",frequency:"114.20"}]
+};
+
+const KEY = "msfs-efb-pro";
+const $ = id => document.getElementById(id);
+const esc = s => String(s ?? "").replace(/[&<>"]/g, c => ({"&":"&amp;","<":"&lt;",">":"&gt;",'"':"&quot;"}[c]));
+
+let st = {ac:"a32nx", theme:"dark", view:"checklist", sbData:null, manualFreqs:"", scratch:{clr:"", route:"", alt:"", freq:"", sq:"", depQnh:"", taxi:"", rwy:"", depHdg:"", enrouteFreq:"", directTo:"", atis:"", arrQnh:"", appType:"", min:"", missedAlt:"", missedInst:"", holdFix:"", holdRadial:"", holdTurn:"", holdEfc:"", notes:""}, s:{}};
+
+// ===== บันทึกสถานะ: ในหน่วยความจำใช้ลำดับข้อ แต่เก็บลงเครื่องเป็น ID =====
+const OLD_KEYS = ["msfs-efb-pro-v48", "msfs-efb-pro-v47"];
+// ลำดับข้อ ณ เวอร์ชันเก่า (แช่แข็งไว้ ห้ามแก้) ใช้ย้ายติ๊กเดิมเท่านั้น
+const LEGACY = {"a32nx":[{"id":"a32nx-p01","s":["a32nx-p01-s01","a32nx-p01-s02","a32nx-p01-s03","a32nx-p01-s04","a32nx-p01-s05","a32nx-p01-s06","a32nx-p01-s07","a32nx-p01-s08","a32nx-p01-s09","a32nx-p01-s10","a32nx-p01-s11"],"c":["a32nx-p01-c01","a32nx-p01-c02","a32nx-p01-c03","a32nx-p01-c04","a32nx-p01-c05"]},{"id":"a32nx-p02","s":["a32nx-p02-s01","a32nx-p02-s02","a32nx-p02-s03","a32nx-p02-s04","a32nx-p02-s05"],"c":["a32nx-p02-c01","a32nx-p02-c02","a32nx-p02-c03","a32nx-p02-c04"]},{"id":"a32nx-p03","s":["a32nx-p03-s01","a32nx-p03-s02","a32nx-p03-s03","a32nx-p03-s04","a32nx-p03-s05","a32nx-p03-s06"],"c":["a32nx-p03-c01","a32nx-p03-c02","a32nx-p03-c03","a32nx-p03-c04"]},{"id":"a32nx-p04","s":["a32nx-p04-s01","a32nx-p04-s02","a32nx-p04-s03","a32nx-p04-s04","a32nx-p04-s05","a32nx-p04-s06","a32nx-p04-s07"],"c":["a32nx-p04-c01","a32nx-p04-c02","a32nx-p04-c03","a32nx-p04-c04","a32nx-p04-c05","a32nx-p04-c06"]},{"id":"a32nx-p05","s":["a32nx-p05-s01","a32nx-p05-s02","a32nx-p05-s03","a32nx-p05-s04"],"c":["a32nx-p05-c01","a32nx-p05-c02","a32nx-p05-c03"]},{"id":"a32nx-p06","s":["a32nx-p06-s01","a32nx-p06-s02","a32nx-p06-s03","a32nx-p06-s04","a32nx-p06-s05","a32nx-p06-s06","a32nx-p06-s07"],"c":[]},{"id":"a32nx-p07","s":["a32nx-p07-s01","a32nx-p07-s02"],"c":[]},{"id":"a32nx-p08","s":["a32nx-p08-s01","a32nx-p08-s02","a32nx-p08-s03","a32nx-p08-s04","a32nx-p08-s05"],"c":["a32nx-p08-c01","a32nx-p08-c02","a32nx-p08-c03","a32nx-p08-c04","a32nx-p08-c05"]},{"id":"a32nx-p09","s":["a32nx-p09-s01","a32nx-p09-s02","a32nx-p09-s03","a32nx-p09-s04","a32nx-p09-s05","a32nx-p09-s06","a32nx-p09-s07","a32nx-p09-s08"],"c":["a32nx-p09-c01","a32nx-p09-c02"]},{"id":"a32nx-p10","s":["a32nx-p10-s01","a32nx-p10-s02","a32nx-p10-s03","a32nx-p10-s04"],"c":[]},{"id":"a32nx-p11","s":["a32nx-p11-s01","a32nx-p11-s02","a32nx-p11-s03","a32nx-p11-s04"],"c":[]},{"id":"a32nx-p12","s":["a32nx-p12-s01","a32nx-p12-s02"],"c":[]}],"atr72":[{"id":"atr72-p01","s":["atr72-p01-s01","atr72-p01-s02","atr72-p01-s03","atr72-p01-s04"],"c":["atr72-p01-c01","atr72-p01-c02","atr72-p01-c03","atr72-p01-c04"]},{"id":"atr72-p02","s":["atr72-p02-s01","atr72-p02-s02","atr72-p02-s03","atr72-p02-s04"],"c":["atr72-p02-c01","atr72-p02-c02","atr72-p02-c03","atr72-p02-c04"]},{"id":"atr72-p03","s":["atr72-p03-s01","atr72-p03-s02","atr72-p03-s03","atr72-p03-s04"],"c":["atr72-p03-c01","atr72-p03-c02","atr72-p03-c03","atr72-p03-c04"]},{"id":"atr72-p04","s":["atr72-p04-s01","atr72-p04-s02","atr72-p04-s03","atr72-p04-s04"],"c":["atr72-p04-c01","atr72-p04-c02","atr72-p04-c03","atr72-p04-c04"]},{"id":"atr72-p05","s":["atr72-p05-s01","atr72-p05-s02","atr72-p05-s03"],"c":["atr72-p05-c01","atr72-p05-c02","atr72-p05-c03"]},{"id":"atr72-p06","s":["atr72-p06-s01","atr72-p06-s02","atr72-p06-s03","atr72-p06-s04"],"c":[]},{"id":"atr72-p07","s":["atr72-p07-s01","atr72-p07-s02","atr72-p07-s03"],"c":[]},{"id":"atr72-p08","s":["atr72-p08-s01","atr72-p08-s02","atr72-p08-s03"],"c":["atr72-p08-c01","atr72-p08-c02","atr72-p08-c03","atr72-p08-c04"]},{"id":"atr72-p09","s":["atr72-p09-s01","atr72-p09-s02","atr72-p09-s03"],"c":["atr72-p09-c01","atr72-p09-c02","atr72-p09-c03","atr72-p09-c04"]},{"id":"atr72-p10","s":["atr72-p10-s01","atr72-p10-s02","atr72-p10-s03"],"c":["atr72-p10-c01","atr72-p10-c02","atr72-p10-c03"]},{"id":"atr72-p11","s":["atr72-p11-s01","atr72-p11-s02","atr72-p11-s03","atr72-p11-s04"],"c":["atr72-p11-c01","atr72-p11-c02","atr72-p11-c03","atr72-p11-c04"]}]};
+const mapOf = p => Object.fromEntries([...p.sid.map((id,i) => ["s"+i, id]), ...(p.cl||[]).map((x,i) => ["c"+i, x.id])]);
+
+function pack(){
+  const s = {};
+  for (const [ac, v] of Object.entries(st.s)) {
+    if (!AIRCRAFT[ac]) continue;
+    const P = AIRCRAFT[ac].phases, checked = {};
+    for (const [i, c] of Object.entries(v.checked || {})) {
+      if (!P[i]) continue;
+      const m = mapOf(P[i]);
+      checked[P[i].id] = Object.keys(c).filter(k => c[k] && m[k]).map(k => m[k]);
+    }
+    s[ac] = {phase: P[v.phase] ? P[v.phase].id : P[0].id, checked};
+  }
+  return {...st, schema: 2, s};
+}
+function unpack(s){
+  const out = {};
+  for (const [ac, v] of Object.entries(s || {})) {
+    if (!AIRCRAFT[ac]) continue;
+    const P = AIRCRAFT[ac].phases, checked = {};
+    P.forEach((p, i) => {
+      const ids = v.checked?.[p.id]; if (!ids) return;
+      checked[i] = {};
+      for (const [k, id] of Object.entries(mapOf(p))) if (ids.includes(id)) checked[i][k] = true;
+    });
+    out[ac] = {phase: Math.max(0, P.findIndex(p => p.id === v.phase)), checked};
+  }
+  return out;
+}
+// แปลงข้อมูลเก่า (ลำดับ) เป็น ID
+function fromLegacy(s, key){
+  const out = {};
+  for (const [ac, v] of Object.entries(s || {})) {
+    const L = LEGACY[ac]; if (!L) continue;
+    // v47 มีรายการ ATR 72 คนละชุด จึงย้ายติ๊ก ATR จาก v47 ไม่ได้
+    if (key.endsWith("v47") && ac === "atr72") continue;
+    const checked = {};
+    for (const [i, c] of Object.entries(v.checked || {})) {
+      if (!L[i]) continue;
+      checked[L[i].id] = Object.keys(c).filter(k => c[k]).map(k => L[i][k[0]][+k.slice(1)]).filter(Boolean);
+    }
+    out[ac] = {phase: L[v.phase]?.id, checked};
+  }
+  return out;
+}
+
+function warnSave(){
+  if (document.getElementById("saveWarn")) return;
+  const w = document.createElement("div");
+  w.id = "saveWarn"; w.setAttribute("role", "alert");
+  w.textContent = "บันทึกไม่สำเร็จ ความคืบหน้าอาจหายเมื่อปิดแอป";
+  w.style.cssText = "padding:6px 12px;text-align:center;color:var(--warn);border-bottom:1px solid var(--warn)";
+  document.body.prepend(w);
+}
+const save = () => {
+  const data = pack();
+  try { localStorage.setItem(KEY, JSON.stringify(data)); }
+  catch(e) {
+    // พื้นที่เต็ม: ตัดเฉพาะแผนบิน ไม่ลบข้อมูลอื่น
+    try { localStorage.setItem(KEY, JSON.stringify({...data, sbData: null})); } catch(err) {}
+    warnSave();
+  }
+};
+
+const loaded = () => {
+  let raw = null, from = KEY;
+  try {
+    raw = localStorage.getItem(KEY);
+    for (const k of OLD_KEYS) { if (raw) break; raw = localStorage.getItem(k); from = k; }
+    if (!raw) return;
+    const data = JSON.parse(raw);
+    const s = from === KEY ? data.s : fromLegacy(data.s, from);
+    st = {...st, ...data, scratch: {...st.scratch, ...data.scratch}, s: unpack(s)};
+    if (from !== KEY) save();   // คีย์เก่ายังเก็บไว้เป็นสำรอง
+  } catch(e) {
+    try { if (raw) localStorage.setItem(KEY + "-broken", raw); } catch(err) {}
+  }
+};
+loaded();
+
+if (!AIRCRAFT[st.ac]) st.ac = "a32nx";
+let sbMsg = "", sbMsgCls = "";
+const AC = () => AIRCRAFT[st.ac];
+const cur = () => st.s[st.ac] || (st.s[st.ac] = {phase:0, checked:{}});
+const ck = i => cur().checked[i] || (cur().checked[i] = {});
+const keys = p => [...(p.steps||[]).map((_,i) => "s"+i), ...(p.cl||[]).map((_,i) => "c"+i)];
+const isDone = i => { const K = keys(AC().phases[i]); const c = ck(i); return K.length > 0 && K.every(k => c[k]); };
+
+$("acSel").innerHTML = Object.entries(AIRCRAFT).map(([k,a]) => `<option value="${k}">${a.name}</option>`).join("");
+
+setInterval(() => {
+  const now = new Date();
+  const utc = now.getUTCHours().toString().padStart(2,'0') + ":" +
+              now.getUTCMinutes().toString().padStart(2,'0') + ":" +
+              now.getUTCSeconds().toString().padStart(2,'0') + " UTC";
+  if ($("utcClock")) $("utcClock").textContent = utc;
+}, 1000);
+
+const themes = ["dark", "light"];
+function applyTheme(){
+  document.body.classList.remove("light");
+  if (st.theme !== "dark") document.body.classList.add(st.theme);
+  const icons = {dark:"🌙", light:"☀️"};
+  $("themeBtn").textContent = icons[st.theme] || "🌙";
+}
+
+function parseSimBriefXML(xmlText) {
+  const parser = new DOMParser();
+  const xml = parser.parseFromString(xmlText, "text/xml");
+  if (xml.querySelector("parsererror")) throw new Error("ไฟล์ XML ไม่ถูกต้อง");
+  
+  const getText = (parent, tag) => {
+    if (!parent) return "";
+    const el = parent.querySelector(tag);
+    return el ? el.textContent : "";
+  };
+  
+  const getObj = (tag) => {
+    const el = xml.querySelector(tag);
+    if (!el) return {};
+    const obj = {};
+    for (const child of el.children) {
+      if (child.children.length === 0) obj[child.tagName.toLowerCase()] = child.textContent;
+    }
+    return obj;
+  };
+
+  const general = getObj("general");
+  const origin = getObj("origin");
+  const destination = getObj("destination");
+  const alternate = getObj("alternate");
+  const weights = getObj("weights");
+  const fuel = getObj("fuel");
+  const times = getObj("times");
+  const weather = getObj("weather");
+  const files = getObj("files");
+  const aircraft = getObj("aircraft");
+
+  const fixes = [];
+  xml.querySelectorAll("navlog fix, fix").forEach((f, idx) => {
+    if (idx < 30) {
+      fixes.push({
+        ident: getText(f, "ident"),
+        via: getText(f, "via_airway") || getText(f, "via"),
+        alt: getText(f, "altitude_feet") || getText(f, "alt")
+      });
+    }
+  });
+
+  const extractFreqs = (nodeName, icao) => {
+    const freqs = [];
+    const node = xml.querySelector(nodeName);
+    if (node) {
+      node.querySelectorAll("frequencies freq, freq").forEach(fr => {
+        freqs.push({
+          type: getText(fr, "type") || "FREQ",
+          name: getText(fr, "name") || getText(fr, "ident"),
+          frequency: getText(fr, "frequency") || getText(fr, "freq")
+        });
+      });
+    }
+    if (icao && COMMON_FREQS[icao]) {
+      const existingTypes = freqs.map(f => f.type + f.frequency);
+      COMMON_FREQS[icao].forEach(cf => {
+        if (!existingTypes.includes(cf.type + cf.frequency)) freqs.push(cf);
+      });
+    }
+    return freqs;
+  };
+
+  origin.frequencies = extractFreqs("origin", origin.icao_code);
+  destination.frequencies = extractFreqs("destination", destination.icao_code);
+
+  return { general, origin, destination, alternate, weights, fuel, times, weather, files, aircraft, navlog: fixes };
+}
+
+function trimSB(d){
+  const fixes = (d.navlog?.fix ? (Array.isArray(d.navlog.fix) ? d.navlog.fix : [d.navlog.fix]) : []).slice(0, 30);
+  return {
+    params:d.params||{}, general:d.general||{}, origin:d.origin||{}, destination:d.destination||{}, alternate:d.alternate||{},
+    weights:d.weights||{}, fuel:d.fuel||{}, times:d.times||{}, weather:d.weather||{}, files:d.files||{}, aircraft:d.aircraft||{},
+    navlog:fixes.map(f => ({ident: f.ident?.textContent || f.ident || "", via: f.via_airway?.textContent || f.via_airway || f.via || "", alt: f.altitude_feet?.textContent || f.altitude_feet || f.alt || ""}))
+  };
+}
+
+function processData(text){
+  try {
+    const t = text.trim();
+    let rawData = t.startsWith("<") ? parseSimBriefXML(t) : trimSB(JSON.parse(t));
+    
+    if (rawData.origin && rawData.origin.icao_code && (!rawData.origin.frequencies || !rawData.origin.frequencies.length)) {
+      rawData.origin.frequencies = COMMON_FREQS[rawData.origin.icao_code] || [];
+    }
+    if (rawData.destination && rawData.destination.icao_code && (!rawData.destination.frequencies || !rawData.destination.frequencies.length)) {
+      rawData.destination.frequencies = COMMON_FREQS[rawData.destination.icao_code] || [];
+    }
+
+    st.sbData = rawData; 
+    save();
+    sbMsg = "โหลดแผนและดึงข้อมูลสำเร็จ ✓"; 
+    sbMsgCls = "ok";
+  } catch(err) {
+    sbMsg = "อ่านไฟล์ไม่สำเร็จ: " + err.message; 
+    sbMsgCls = "err";
+  }
+  render();
+}
+
+function handleFile(input){
+  const file = input.files?.[0];
+  if (!file) return;
+  const reader = new FileReader();
+  reader.onload = e => { processData(e.target.result); };
+  reader.onerror = () => { sbMsg = "เกิดข้อผิดพลาดในการอ่านไฟล์"; sbMsgCls = "err"; render(); };
+  reader.readAsText(file);
+}
+
+const unitIsLbs = d => (d?.params?.units || "kgs").toLowerCase().startsWith("lb");
+const toKg = (v, d) => { const n = parseFloat(v); if (isNaN(n)) return null; return Math.round(unitIsLbs(d) ? n * 0.4536 : n); };
+const hhmm = s => { const n = parseInt(s); if (isNaN(n)) return "-"; return String(Math.floor(n/3600)).padStart(2,"0") + ":" + String(Math.floor(n%3600/60)).padStart(2,"0"); };
+const metarTemp = m => { const x = /\s(M?\d{2})\/(M?\d{2})?\s/.exec(" " + (m||"") + " "); return x ? parseInt(x[1].replace("M","-")) : null; };
+const metarOf = (ap, wx, k) => ap?.metar || wx?.[k + "_metar"] || "";
+const tafOf = (ap, wx, k) => ap?.taf || wx?.[k + "_taf"] || "";
+
+function parseMetarFriendly(m) {
+  if (!m) return "<span style='color:var(--muted)'>ไม่มีข้อมูลสภาพอากาศ</span>";
+  let parts = m.split(" "), wind = "สงบ / ไม่ระบุ", vis = "ไม่ระบุ", temp = "ไม่ระบุ", qnh = "ไม่ระบุ", clouds = [], wx = [];
+  parts.forEach(p => {
+    if (/^\d{3}\d{2,3}(G\d+)?KT$/.test(p)) {
+      let dir = p.slice(0,3), spd = p.slice(3,5), gust = p.includes("G") ? p.split("G")[1].replace("KT","") : "";
+      wind = `มาจากทิศ <b>${dir}°</b> ความเร็ว <b>${parseInt(spd)} นอต</b>${gust ? ` (ลมกระโชก <b>${parseInt(gust)} นอต</b>)` : ""}`;
+    } else if (p === "9999") vis = "<b>10 กม. หรือมากกว่า</b>";
+    else if (/^\d{4}$/.test(p)) vis = `<b>${parseInt(p)} เมตร</b>`;
+    else if (/^(M?\d{2})\/(M?\d{2})?$/.test(p)) {
+      let mch = p.match(/^(M?\d{2})\/(M?\d{2})?$/);
+      let t = mch[1].replace("M","-"), dw = mch[2] ? mch[2].replace("M","-") : "";
+      temp = `อุณหภูมิ <b>${t}°C</b>${dw ? ` (จุดน้ำค้าง ${dw}°C)` : ""}`;
+    } else if (/^Q\d{4}$/.test(p)) qnh = `QNH <b>${p.slice(1)} hPa</b>`;
+    else if (/^A\d{4}$/.test(p)) qnh = `Altimeter <b>${(parseInt(p.slice(1))/100).toFixed(2)} inHg</b>`;
+    else if (/^(FEW|SCT|BKN|OVC)\d{3}/.test(p)) {
+      let type = p.slice(0,3), alt = parseInt(p.slice(3)) * 100;
+      clouds.push(`${type} ที่ความสูง <b>${alt.toLocaleString()} ฟุต</b>`);
+    } else if (/^(RA|SN|TS|BR|HZ|FG|DZ|VCTS|SQ|SH)/.test(p)) wx.push(p);
+  });
+  return `<div style="font-size:0.82rem;line-height:1.7;margin-top:6px">• ลม: ${wind}<br>• ทัศนวิสัย: ${vis}<br>• อุณหภูมิ: ${temp}<br>• QNH: ${qnh}${clouds.length ? `<br>• เมฆ: ${clouds.join(" / ")}` : ""}${wx.length ? `<br>• สภาพอากาศ: <b style="color:var(--warn)">${wx.join(", ")}</b>` : ""}<div style="margin-top:6px;font-size:0.72rem;color:var(--muted);border-top:1px dashed var(--line);padding-top:4px">Raw: ${esc(m)}</div></div>`;
+}
+
+function briefHTML(){
+  const d = st.sbData;
+  let h = `<div class="card"><h3>📁 SIMBRIEF FLIGHT PLAN (XML / JSON)</h3>
+    <div class="msg">เลือกไฟล์แผนการบินเพื่อดึงข้อมูลอัตโนมัติ:</div>
+    <div class="sbrow" style="margin-top:8px">
+      <input type="file" id="sbFile" accept=".json,.xml" onchange="handleFile(this)">
+      ${d ? `<button class="btn g" onclick="st.sbData=null;save();render()">ล้างข้อมูล</button>` : ""}
+    </div>
+    <div class="msg ${sbMsgCls}">${esc(sbMsg)}</div></div>`;
+  if (!d) return h + `<div class="card"><div class="msg">ยังไม่ได้โหลดแผนการบิน</div></div>`;
+
+  const g = d.general||{}, o = d.origin||{}, ds = d.destination||{}, al = d.alternate||{}, w = d.weights||{}, f = d.fuel||{}, t = d.times||{}, wx = d.weather||{};
+  const u = unitIsLbs(d) ? "LBS" : "KG";
+  const kv = arr => `<div class="kv">${arr.map(([k,v]) => `<div><span>${k}</span><b>${esc(v ?? "-")}</b></div>`).join("")}</div>`;
+
+  h += `<div class="card"><h3>✈️ FLIGHT</h3>${kv([["Flight", (g.icao_airline||"")+(g.flight_number||"")], ["Origin", `${o.icao_code||"-"}`], ["Destination", `${ds.icao_code||"-"}`], ["ETE", hhmm(t.est_time_enroute)]])}</div>`;
+  h += `<div class="card"><h3>⚖️ LOADSHEET (${u})</h3>${kv([["ZFW", w.est_zfw], ["TOW", w.est_tow], ["LDW", w.est_ldw]])}</div>`;
+  h += `<div class="card"><h3>⛽ FUEL (${u})</h3>${kv([["BLOCK", f.plan_ramp], ["Trip", f.enroute_burn], ["Min T/O", f.min_takeoff]])}</div>`;
+
+  const wxBlock = (lbl, ap, k) => {
+    const m = metarOf(ap, wx, k), tf = tafOf(ap, wx, k);
+    if (!ap?.icao_code) return "";
+    return `<div class="wx-h" style="font-weight:700;margin-top:8px;color:var(--accent)">📍 ${lbl} · ${esc(ap.icao_code)}</div>${parseMetarFriendly(m)}${tf ? `<div class="mono" style="margin-top:6px"><b>TAF</b> ${esc(tf)}</div>` : ""}`;
+  };
+  h += `<div class="card"><h3>🌦 WEATHER & METAR (Friendly Translation)</h3>${wxBlock("ORIGIN", o, "orig")}${wxBlock("DESTINATION", ds, "dest")}${wxBlock("ALTERNATE", al, "altn")}</div>`;
+
+  const freqBlock = (lbl, ap) => {
+    let freqs = ap?.frequencies || [];
+    const icao = ap?.icao_code || "";
+    if (icao && COMMON_FREQS[icao]) {
+      const existingTypes = freqs.map(f => f.type + f.frequency);
+      COMMON_FREQS[icao].forEach(cf => {
+        if (!existingTypes.includes(cf.type + cf.frequency)) freqs.push(cf);
+      });
+    }
+    let quickChart = icao ? `<div style="margin-top:8px"><a class="btn c" style="text-decoration:none;display:inline-block;font-size:0.75rem;padding:6px 10px" target="_blank" href="https://chartfox.org/">🗺 เปิด ChartFox ของ ${icao}</a></div>` : "";
+    if (!freqs.length) return `<div class="wx-h">📡 ${lbl} · ${esc(icao)}</div><div class="msg">ไม่พบความถี่อัตโนมัติ</div>${quickChart}`;
+    return `<div class="wx-h">📡 ${lbl} · ${esc(icao)} (COM & ILS)</div><div class="navwrap"><table class="nav"><tr><th>TYPE</th><th>NAME</th><th>FREQ</th></tr>${freqs.map(f => `<tr><td><b>${esc(f.type||f.ident)}</b></td><td>${esc(f.name||"-")}</td><td><b style="color:var(--accent)">${esc(f.frequency||f.freq)}</b></td></tr>`).join("")}</table></div>${quickChart}`;
+  };
+  if (o.icao_code || ds.icao_code){
+    h += `<div class="card"><h3>📡 RADIO & NAV FREQUENCIES (COM / ILS / VOR)</h3>${freqBlock("ORIGIN", o)}${freqBlock("DESTINATION", ds)}<div style="margin-top:12px"><label style="font-size:0.68rem;color:var(--muted)">โน้ตความถี่เพิ่มเติม:</label><textarea placeholder="เช่น ATIS: 132.25 · TWR: 118.1 · ILS: 110.3" oninput="st.manualFreqs=this.value;save()">${esc(st.manualFreqs||"")}</textarea></div></div>`;
+  }
+
+  h += `<div class="card"><h3>🗺 ROUTE</h3><div class="mono">${esc(o.icao_code)}/${esc(o.plan_rwy)} ${esc(g.route)} ${esc(ds.icao_code)}/${esc(ds.plan_rwy)}</div>`;
+  if (d.navlog?.length){
+    h += `<div class="navwrap" style="margin-top:8px"><table class="nav"><tr><th>FIX</th><th>VIA</th><th>ALT</th></tr>${d.navlog.map(x => `<tr><td>${esc(x.ident)}</td><td>${esc(x.via)}</td><td>${esc(x.alt)}</td></tr>`).join("")}</table></div>`;
+  }
+  h += `</div>`;
+  return h;
+}
+
+function scratchHTML(){
+  const sc = st.scratch || {};
+  return `<div class="card scratch"><h3>📝 IFR SCRATCHPAD & KNEEBOARD</h3>
+    <div class="sec-h" style="color:var(--scratch)">1. CLEARANCE (CRAFT)</div>
+    <div class="calc-grid">
+      <div class="calc-field"><label>Cleared to</label><input type="text" value="${esc(sc.clr||"")}" placeholder="VTCC" oninput="st.scratch.clr=this.value;save()"></div>
+      <div class="calc-field"><label>Squawk</label><input type="text" value="${esc(sc.sq||"")}" placeholder="5432" oninput="st.scratch.sq=this.value;save()"></div>
+    </div>
+    <div style="margin-top:6px"><label style="font-size:0.68rem;color:var(--muted)">Route / SID</label><input type="text" style="width:100%" value="${esc(sc.route||"")}" placeholder="ELAMD 1C" oninput="st.scratch.route=this.value;save()"></div>
+    <div class="calc-grid" style="margin-top:6px">
+      <div class="calc-field"><label>Initial Alt</label><input type="text" value="${esc(sc.alt||"")}" placeholder="6,000 ft" oninput="st.scratch.alt=this.value;save()"></div>
+      <div class="calc-field"><label>Dep QNH</label><input type="text" value="${esc(sc.depQnh||"")}" placeholder="1012" oninput="st.scratch.depQnh=this.value;save()"></div>
+    </div>
+    <div class="sec-h" style="color:var(--scratch)">2. ARRIVAL & HOLDING</div>
+    <div class="calc-grid">
+      <div class="calc-field"><label>Approach</label><input type="text" value="${esc(sc.appType||"")}" placeholder="ILS 03L" oninput="st.scratch.appType=this.value;save()"></div>
+      <div class="calc-field"><label>Minimums</label><input type="text" value="${esc(sc.min||"")}" placeholder="450 ft" oninput="st.scratch.min=this.value;save()"></div>
+      <div class="calc-field"><label>Holding Fix</label><input type="text" value="${esc(sc.holdFix||"")}" placeholder="BARAR" oninput="st.scratch.holdFix=this.value;save()"></div>
+      <div class="calc-field"><label>EFC Time</label><input type="text" value="${esc(sc.holdEfc||"")}" placeholder="1230Z" oninput="st.scratch.holdEfc=this.value;save()"></div>
+    </div>
+    <div style="margin-top:10px"><label style="font-size:0.68rem;color:var(--muted)">Remarks</label><textarea placeholder="โน้ตเพิ่มเติม..." oninput="st.scratch.notes=this.value;save()">${esc(sc.notes||"")}</textarea></div>
+    <div class="sbrow" style="margin-top:12px"><button class="btn s" onclick="st.scratch={};save();render()">ล้างข้อมูล</button></div></div>`;
+}
+
+function chartsHTML(){
+  const d = st.sbData;
+  const aps = [["ORIGIN", d?.origin?.icao_code], ["DESTINATION", d?.destination?.icao_code]].filter(x => x[1]);
+  let h = `<div class="card charts"><h3>🗺 AIRPORT CHARTS</h3>`;
+  if (aps.length){
+    h += `<div class="sbrow" style="margin-bottom:12px">${aps.map(([l,i]) => `<a class="btn c" style="text-decoration:none" target="_blank" href="https://chartfox.org/">${l} · ${esc(i)} (ChartFox)</a>`).join("")}</div>`;
+  }
+  h += `<div class="sbrow"><input id="manualIcao" placeholder="ICAO เช่น VTBS" maxlength="4" style="text-transform:uppercase;width:120px"><button class="btn c" onclick="const i=$('manualIcao').value.trim(); if(i.length===4) window.open('https://chartfox.org/','_blank')">เปิด ChartFox</button></div></div>`;
+  return h;
+}
+
+function limitsHTML(){
+  const data = LIMITATIONS_DATA[st.ac] || [];
+  return `<div class="card"><h3>⚙️ LIMITATIONS · ${AC().name}</h3><table class="nav"><tr><th>LIMITATION</th><th>VALUE</th></tr>${data.map(([k,v]) => `<tr><td><b>${k}</b></td><td><b style="color:var(--accent)">${v}</b></td></tr>`).join("")}</table></div>`;
+}
+
+function qrhHTML(){
+  return `<div class="card" style="border-color:var(--emer)"><h3 style="color:var(--emer)">🚨 QRH EMERGENCY (MEMORY ITEMS)</h3>
+    <div class="emer-t" style="margin-bottom:12px"><b>1. Engine Fire / Severe Damage:</b><br>• Thrust Lever -> IDLE · ENG MASTER -> OFF · FIRE P/B -> PUSH · AGENT 1 -> DISCH</div>
+    <div class="emer-t" style="margin-bottom:12px"><b>2. Emergency Descent:</b><br>• Oxygen Masks -> USE · Signs -> ON · Descent -> INITIATE · Thrust -> IDLE · Speed brake -> FULL</div>
+  </div>`;
+}
+
+function perfDefaults(){
+  const d = st.sbData, a32 = st.ac === "a32nx";
+  let windDir = 0, windSpd = 0, rwyHdg = a32 ? 10 : 30;
+  if (d?.origin) {
+    if (d.origin.plan_rwy) {
+      let r = d.origin.plan_rwy.replace(/\D/g,'');
+      if (r) rwyHdg = parseInt(r) * 10;
+    }
+    const metar = metarOf(d.origin, d.weather, "orig");
+    const match = metar.match(/(\d{3})(\d{2,3})(G\d+)?KT/);
+    if (match) {
+      windDir = parseInt(match[1]);
+      windSpd = parseInt(match[2]);
+    }
+  }
+  return {
+    tow: toKg(d?.weights?.est_tow, d) || (a32 ? 68000 : 21000),
+    ldw: toKg(d?.weights?.est_ldw, d) || (a32 ? 60000 : 20000),
+    temp: metarTemp(metarOf(d?.origin, d?.weather, "orig")) ?? 25,
+    cg: 25.0,
+    rwyHdg, windDir, windSpd
+  };
+}
+
+function calculatePerf(){
+  const w = parseFloat($("calcWeight").value) || 68000;
+  const lw = parseFloat($("calcLdw").value) || w * 0.88;
+  const temp = parseFloat($("calcTemp").value) || 25;
+  const cg = parseFloat($("calcCG").value) || 25;
+  const a32 = st.ac === "a32nx";
+  let v1, vr, v2, vls, vapp, extra = "", trimText = "", warn = "";
+
+  if (a32){
+    v1 = Math.round(115 + (w - 50000) / 1500);
+    vr = v1 + 5; v2 = vr + 7;
+    vls = Math.round(61 + (lw / 1000) * 1.05);
+    vapp = vls + 5;
+    const flex = Math.max(35, Math.round(65 - (temp - 15) * 0.8));
+    extra = `• FLEX Temp: <b>${flex}°C</b> (CONF 1+F)`;
+    const tv = ((25 - cg) * 0.3);
+    trimText = Math.abs(tv) < 0.05 ? "0.0" : (tv > 0 ? "UP " : "DN ") + Math.abs(tv).toFixed(1);
+    if (w > 79000) warn += "⚠️ TOW เกิน MTOW<br>";
+    if (lw > 67400) warn += "⚠️ LDW เกิน MLW<br>";
+  } else {
+    v1 = Math.round(95 + (w - 15000) / 500);
+    vr = v1 + 4; v2 = vr + 6;
+    vls = Math.round(87 + (lw - 15000) / 800);
+    vapp = vls + 5;
+    extra = `• Takeoff Power: <b>TO (Flaps 15)</b>`;
+    trimText = (2.5 + cg * 0.1).toFixed(1) + "° UP";
+    if (w > 23000) warn += "⚠️ TOW เกิน MTOW<br>";
+    if (lw > 22350) warn += "⚠️ LDW เกิน MLW<br>";
+  }
+
+  $("calcResult").innerHTML = `${warn ? `<span style="color:var(--emer)">${warn}</span>` : ""}
+    <b>TAKEOFF (${a32 ? 'A32NX' : 'ATR 72'})</b><br>
+    • V1 <b>${v1}</b> · VR <b>${vr}</b> · V2 <b>${v2}</b> KIAS<br>
+    ${extra}<br>
+    • Pitch Trim: <b style="color:var(--accent)">${trimText}</b><br>
+    <b>LANDING</b><br>
+    • Vapp ≈ <b style="color:var(--accent);font-size:1.05rem">${vapp} KIAS</b>`;
+}
+
+function calculateCrosswind(){
+  const rwyHdg = parseFloat($("calcRwyHdg").value) || 0, windDir = parseFloat($("calcWindDir").value) || 0, windSpd = parseFloat($("calcWindSpd").value) || 0;
+  let diff = (windDir - rwyHdg) * Math.PI / 180;
+  let headwind = Math.round(windSpd * Math.cos(diff)), crosswind = Math.round(Math.abs(windSpd * Math.sin(diff)));
+  let maxCross = st.ac === 'a32nx' ? 38 : 35;
+  let warning = crosswind > maxCross ? `<span style="color:var(--emer)">⚠️ ลมข้างเกินลิมิต (${maxCross} kt)!<br></span>` : "";
+  $("crosswindResult").innerHTML = `${warning}• Headwind: <b>${headwind} kt</b><br>• Crosswind: <b style="color:${crosswind > maxCross ? 'var(--emer)' : 'var(--accent)'}">${crosswind} kt</b>`;
+}
+
+function syncPerfFromSB(){
+  const p = perfDefaults();
+  if($("calcWeight")) $("calcWeight").value = p.tow;
+  if($("calcLdw")) $("calcLdw").value = p.ldw;
+  if($("calcTemp")) $("calcTemp").value = p.temp;
+  if($("calcCG")) $("calcCG").value = p.cg;
+  if($("calcRwyHdg")) $("calcRwyHdg").value = p.rwyHdg;
+  if($("calcWindDir")) $("calcWindDir").value = p.windDir;
+  if($("calcWindSpd")) $("calcWindSpd").value = p.windSpd;
+  calculatePerf();
+  calculateCrosswind();
+  alert("ซิงค์ข้อมูลจาก SimBrief สำเร็จ ✓");
+}
+
+function perfHTML(){
+  const a = AC(), p = perfDefaults();
+  return `<div class="card calc"><h3>🧮 PERFORMANCE, VAPP, TRIM & CROSSWIND</h3>
+    ${st.sbData ? `<button class="btn g" style="margin-bottom:12px;width:100%" onclick="syncPerfFromSB()">🔄 ซิงค์ข้อมูลล่าสุดจาก SimBrief</button>` : `<div class="msg" style="margin-bottom:10px">ยังไม่ได้โหลดไฟล์ SimBrief ในแท็บ Briefing</div>`}
+    <div class="calc-grid">
+      <div class="calc-field"><label>TOW (kg)</label><input type="number" id="calcWeight" value="${p.tow}"></div>
+      <div class="calc-field"><label>LDW (kg)</label><input type="number" id="calcLdw" value="${p.ldw}"></div>
+      <div class="calc-field"><label>OAT (°C)</label><input type="number" id="calcTemp" value="${p.temp}"></div>
+      <div class="calc-field"><label>CG (%MAC)</label><input type="number" step="0.1" id="calcCG" value="${p.cg}"></div>
+      <div class="calc-field"><label>Runway (°)</label><input type="number" id="calcRwyHdg" value="${p.rwyHdg}"></div>
+      <div class="calc-field"><label>Wind Dir (°)</label><input type="number" id="calcWindDir" value="${p.windDir}"></div>
+      <div class="calc-field" style="grid-column: span 2"><label>Wind Spd (KT)</label><input type="number" id="calcWindSpd" value="${p.windSpd}"></div>
+    </div>
+    <div class="sbrow" style="margin-top:8px">
+      <button class="btn p" style="flex:1" onclick="calculatePerf(); calculateCrosswind();">คำนวณทั้งหมด</button>
+    </div>
+    <div class="calc-res" id="calcResult">กดคำนวณเพื่อดู V-Speeds, FLEX และ Trim</div>
+    <div class="calc-res" id="crosswindResult" style="margin-top:8px">กดคำนวณเพื่อดูลมข้าง</div></div>`;
+}
+
+function render(){
+  const a = AC(), s = cur(), P = a.phases;
+  if (s.phase >= P.length) s.phase = 0;
+  $("acSel").value = st.ac;
+  $("acTitle").textContent = a.name;
+  $("source").textContent = a.source;
+
+  if ($("sidebarPhaseList")) {
+    $("sidebarPhaseList").innerHTML = P.map((ph,i) => `<button class="phase-btn ${i===s.phase?'active':''} ${isDone(i)?'done':''}" onclick="setPhase(${i})"><span>${ph.name}</span></button>`).join("");
+  }
+
+  let h = "";
+  if (st.view === "brief") h = briefHTML();
+  else if (st.view === "scratch") h = scratchHTML();
+  else if (st.view === "charts") h = chartsHTML();
+  else if (st.view === "perf") h = perfHTML();
+  else if (st.view === "lim") h = limitsHTML();
+  else if (st.view === "qrh") h = qrhHTML();
+  else {
+    const p = P[s.phase], c = ck(s.phase);
+    const K = keys(p), n = K.filter(k => c[k]).length, next = K.find(k => !c[k]);
+    const last = s.phase === P.length - 1;
+
+    h += `<div class="phase-select-bar">
+      <span>เฟสบิน:</span>
+      <select id="mobilePhaseSel">${P.map((ph,i) => `<option value="${i}" ${i===s.phase?'selected':''}>${ph.name} ${isDone(i)?'✓':''}</option>`).join("")}</select>
+    </div>`;
+
+    h += `<div class="phase-title"><h2>${p.name}</h2><span class="count">${n}/${K.length}</span></div>`;
+    h += `<div class="bar"><div style="width:${K.length ? n / K.length * 100 : 0}%"></div></div>`;
+    if (K.length && !next) h += `<div class="complete" style="display:block">PHASE COMPLETE ✓</div>`;
+
+    const row = (k, html, cls = "") => `<div class="item ${cls} ${c[k]?'checked':''} ${k===next?'next':''}" data-k="${k}"><div class="led-box"></div><div class="body">${html}</div></div>`;
+
+    if (p.steps){
+      h += `<div class="sec-h">ขั้นตอนปฏิบัติ</div>`;
+      h += p.steps.map((x,i) => x.startsWith(">") ? row("s"+i, `<span class="lbl">พูดกับ FO</span><div class="say-t">"${x.slice(1).trim()}"</div>`, "say") : row("s"+i, `<div class="do-t">${x}</div>`)).join("");
+    }
+    if (p.fo){
+      h += `<div class="sec-h">FO ทำเอง</div><ul class="fo">${p.fo.map(x => typeof x === "string" ? `<li>${x}</li>` : `<li>${x.c} — <b>${x.r}</b></li>`).join("")}</ul>`;
+    }
+    if (p.cl && p.cl.length){
+      h += `<div class="sec-h">CHECKLIST</div>`;
+      h += p.cl.map((it,i) => (it.sec ? `<div class="sub-h">${it.sec}</div>` : "") + row("c"+i, `<div class="row"><span class="c">${it.c}</span><span class="dots"></span><span class="r">${it.r}</span></div>`)).join("");
+    }
+
+    $("footerArea").style.display = "flex";
+    const btn = $("action");
+    btn.textContent = next ? "ติ๊กข้อถัดไป" : last ? "จบเที่ยวบิน ✓" : "เฟสถัดไป →";
+    btn.disabled = !next && last;
+  }
+
+  if (st.view !== "checklist") $("footerArea").style.display = "none";
+  $("viewContainer").innerHTML = h;
+
+  if ($("mobilePhaseSel")) {
+    $("mobilePhaseSel").onchange = e => { setPhase(+e.target.value); };
+  }
+}
+
+function setView(v){ st.view = v; save(); render(); scrollTo(0,0); }
+function setPhase(i){ cur().phase = i; save(); render(); scrollTo(0,0); }
+function go(d){ const t = cur().phase + d; if (t >= 0 && t < AC().phases.length) setPhase(t); }
+function act(){
+  const p = AC().phases[cur().phase], c = ck(cur().phase), next = keys(p).find(k => !c[k]);
+  if (!next) return go(1);
+  c[next] = true; save(); render();
+}
+
+$("acSel").onchange = e => { st.ac = e.target.value; save(); render(); scrollTo(0,0); };
+$("themeBtn").onclick = () => {
+  const themes = ["dark", "light"];
+  let idx = themes.indexOf(st.theme);
+  st.theme = themes[(idx + 1) % themes.length];
+  save(); applyTheme();
+};
+$("mainArea").onclick = e => {
+  const el = e.target.closest(".item"); if (!el) return;
+  const c = ck(cur().phase), k = el.dataset.k;
+  c[k] = !c[k]; save(); render();
+};
+$("action").onclick = act;
+$("resetPhase").onclick = () => { cur().checked[cur().phase] = {}; save(); render(); };
+
+applyTheme();
+render();
+</script>
+
+<style>
+/* ===== ECAM E/WD MEMO panel (QRH) ===== */
+.ecam{--e-bg:#000;--e-fg:#e9eef2;--e-dim:#5d6873;--e-red:#ff3d33;--e-amb:#ffb21a;--e-cy:#2fe3ee;--e-gn:#3ef06c;
+  background:var(--e-bg);color:var(--e-fg);font-family:var(--mono);border:2px solid var(--hw-lo,#3a444e);border-radius:3px;
+  box-shadow:inset 0 0 0 1px #000,inset 0 0 40px rgba(47,227,238,.04),0 2px 0 var(--hw-hi,#59636d);display:flex;flex-direction:column;overflow:hidden}
+body.night .ecam{filter:brightness(.82)}
+.ecam-top{display:flex;align-items:center;gap:12px;padding:10px 14px;border-bottom:2px solid #1b2229}
+.ecam-tag{color:var(--e-fg);font-weight:700;letter-spacing:.2em;font-size:.78rem;padding:3px 8px;border:2px solid var(--e-fg)}
+.ecam-ac{color:var(--e-cy);letter-spacing:.14em;font-size:.78rem;flex:1;min-width:0;overflow:hidden;text-overflow:ellipsis;white-space:nowrap}
+.ecam-cnt{color:var(--e-gn);font-weight:700;letter-spacing:.08em;font-size:.9rem}
+.ecam-body{display:grid;grid-template-columns:230px minmax(0,1fr);min-height:420px}
+.ecam-list{display:flex;flex-direction:column;border-right:2px solid #1b2229;padding:8px 0}
+.ecam-list-h{color:var(--e-dim);font-size:.68rem;letter-spacing:.2em;padding:4px 14px 8px}
+.ecam-li{all:unset;cursor:pointer;display:flex;align-items:center;gap:10px;min-height:44px;padding:0 14px;font-size:.82rem;font-weight:700;letter-spacing:.08em;border-left:4px solid transparent}
+.ecam-li .d{margin-left:auto;font-size:.72rem;color:var(--e-dim);font-weight:600}
+.ecam-li.red{color:var(--e-red)} .ecam-li.amb{color:var(--e-amb)}
+.ecam-li.done .d{color:var(--e-gn)}
+.ecam-li[aria-current=true]{background:#0b1015;border-left-color:currentColor}
+.ecam-li[aria-current=true] .n{text-decoration:underline;text-underline-offset:4px;text-decoration-thickness:2px}
+.ecam-li:focus-visible,.ecam-act:focus-visible,.ecam-key:focus-visible{outline:2px solid var(--e-cy);outline-offset:-2px}
+.ecam-proc{display:flex;flex-direction:column;padding:16px 18px;gap:4px;min-width:0}
+.ecam-title{font-size:1.35rem;font-weight:700;letter-spacing:.1em;margin:0 0 2px;text-decoration:underline;text-underline-offset:6px;text-decoration-thickness:2px}
+.ecam-title.red{color:var(--e-red)} .ecam-title.amb{color:var(--e-amb)}
+.ecam-cls{font-size:.68rem;letter-spacing:.2em;color:var(--e-dim);margin-bottom:10px}
+.ecam-acts{list-style:none;margin:0;padding:0;display:flex;flex-direction:column;gap:2px}
+.ecam-act{all:unset;box-sizing:border-box;cursor:pointer;width:100%;display:flex;align-items:baseline;gap:8px;min-height:44px;padding:10px 10px;font-size:1rem;letter-spacing:.06em;border:2px solid transparent;color:var(--e-cy)}
+.ecam-act .k{white-space:nowrap;overflow:hidden;text-overflow:ellipsis;max-width:62%}
+.ecam-act .l{flex:1;min-width:16px;border-bottom:2px dotted currentColor;opacity:.55;transform:translateY(-4px)}
+.ecam-act .v{white-space:nowrap;font-weight:700}
+.ecam-act.next{border-color:var(--e-cy);background:rgba(47,227,238,.06)}
+.ecam-act[aria-pressed=true]{color:var(--e-dim)}
+.ecam-act[aria-pressed=true] .v{color:var(--e-gn)}
+.ecam-act[aria-pressed=true] .k{text-decoration:line-through;text-decoration-color:var(--e-dim)}
+.ecam-cond{color:var(--e-fg);font-size:.82rem;letter-spacing:.08em;padding:12px 10px 2px}
+.ecam-cond::before{content:"\25B8  "}
+.ecam-done{margin-top:14px;padding:10px;color:var(--e-gn);font-weight:700;letter-spacing:.14em;font-size:.9rem;border:2px solid var(--e-gn);text-align:center}
+.ecam-foot{display:flex;align-items:center;gap:10px;padding:10px 14px;border-top:2px solid #1b2229}
+.ecam-key{all:unset;cursor:pointer;min-height:44px;padding:0 18px;display:flex;align-items:center;font-weight:700;font-size:.8rem;letter-spacing:.14em;color:var(--e-fg);
+  background:linear-gradient(#3a434c,#23292f);border:1px solid #0a0d10;border-radius:3px;box-shadow:inset 0 1px 0 #59636d,0 2px 0 #0a0d10}
+.ecam-key:active{transform:translateY(1px);box-shadow:inset 0 1px 0 #59636d}
+.ecam-key.clr{color:var(--e-amb)}
+.ecam-note{margin-left:auto;color:var(--e-dim);font-size:.7rem;letter-spacing:.04em;text-align:right;line-height:1.5;font-family:var(--sans)}
+@media (max-width:760px){
+  .ecam-body{grid-template-columns:1fr;min-height:0}
+  .ecam-list{flex-direction:row;overflow-x:auto;border-right:0;border-bottom:2px solid #1b2229;padding:0;scrollbar-width:none}
+  .ecam-list-h{display:none}
+  .ecam-li{flex:0 0 auto;border-left:0;border-bottom:4px solid transparent;padding:0 12px;font-size:.76rem}
+  .ecam-li[aria-current=true]{border-bottom-color:currentColor}
+  .ecam-li .d{display:none}
+  .ecam-proc{padding:14px 12px}
+  .ecam-title{font-size:1.15rem}
+  .ecam-act{font-size:.88rem;padding:10px 6px}
+  .ecam-act .k{max-width:68%;white-space:normal}
+  .ecam-foot{flex-wrap:wrap}
+  .ecam-note{margin-left:0;text-align:left;flex-basis:100%}
+}
+</style>
+
+<script>
+/* Display layer: wraps the original functions without changing their logic. */
+(function(){
+  const VIEW_LABEL = {checklist:"CHECKLIST", brief:"BRIEFING", perf:"PERFORMANCE", scratch:"SCRATCHPAD", charts:"CHARTS", lim:"LIMITATIONS", qrh:"QRH MEMORY"};
+  const plain = h => String(h ?? "").replace(/<[^>]*>/g, "").replace(/^>\s*/, "").trim();
+
+  // FO entries written as {c} without a response would render "— undefined"; treat them as plain text.
+  Object.values(AIRCRAFT).forEach(a => a.phases.forEach(ph => {
+    if (ph.fo) ph.fo = ph.fo.map(x => typeof x === "object" && x.r == null ? x.c : x);
+  }));
+
+  const baseRender = render;
+  render = function(){
+    baseRender();
+    const a = AC(), s = cur(), P = a.phases, p = P[s.phase], c = ck(s.phase), K = keys(p);
+    const n = K.filter(k => c[k]).length, next = K.find(k => !c[k]);
+    let total = 0, done = 0, phDone = 0;
+    P.forEach((ph, i) => { const kk = keys(ph), cc = ck(i); total += kk.length; done += kk.filter(k => cc[k]).length; if (isDone(i)) phDone++; });
+    const pct = total ? Math.round(done / total * 100) : 0;
+    let nextTxt = "—";
+    if (next) nextTxt = next[0] === "s" ? plain(p.steps[+next.slice(1)]) : (p.cl[+next.slice(1)].c + " · " + p.cl[+next.slice(1)].r);
+    else if (K.length) nextTxt = "PHASE COMPLETE";
+
+    $("fmaView").textContent = VIEW_LABEL[st.view] || "CHECKLIST";
+    $("fmaPhase").textContent = p.name;
+    $("fmaItems").textContent = n + "/" + K.length;
+    $("fmaProg").textContent = pct + "%";
+    $("fmaNext").textContent = nextTxt;
+    $("fmaNext").className = next ? "am" : "gn";
+    $("telePhases").textContent = phDone + "/" + P.length;
+    $("teleItems").textContent = done + "/" + total;
+    $("teleBar").style.width = pct + "%";
+    $("teleBarWrap").setAttribute("aria-valuenow", pct);
+
+    document.querySelectorAll("#viewContainer .item").forEach(el => {
+      el.tabIndex = 0;
+      el.setAttribute("role", "checkbox");
+      el.setAttribute("aria-checked", el.classList.contains("checked"));
+    });
+
+    document.body.dataset.view = st.view;
+    document.querySelectorAll("[data-view]").forEach(b => {
+      const on = b.dataset.view === st.view;
+      b.classList.toggle("active", on);
+      if (on) b.setAttribute("aria-current", "page"); else b.removeAttribute("aria-current");
+    });
+  };
+
+  $("mainArea").addEventListener("keydown", e => {
+    const el = e.target.closest?.(".item");
+    if (!el || (e.key !== "Enter" && e.key !== " ")) return;
+    e.preventDefault();
+    const k = el.dataset.k;
+    el.click();
+    document.querySelector(`#viewContainer .item[data-k="${k}"]`)?.focus({preventScroll:true});
+  });
+
+  const baseSetView = setView, baseSetPhase = setPhase;
+  setView = function(v){ baseSetView(v); $("mainArea").scrollTop = 0; };
+  setPhase = function(i){ baseSetPhase(i); $("mainArea").scrollTop = 0; };
+
+  const THEMES = ["dark", "night", "light"];
+  const LABEL = {dark:"DIM", night:"NGT", light:"DAY"};
+  const NAME = {dark:"Standard dark", night:"Red cockpit night", light:"High-contrast day"};
+  applyTheme = function(){
+    document.body.classList.remove("light", "night");
+    if (st.theme !== "dark") document.body.classList.add(st.theme);
+    $("themeBtn").textContent = LABEL[st.theme] || "DIM";
+    $("themeBtn").setAttribute("aria-label", "Display mode: " + (NAME[st.theme] || NAME.dark));
+    const bg = getComputedStyle(document.body).getPropertyValue("--bg").trim();
+    document.querySelector('meta[name="theme-color"]').setAttribute("content", bg || "#0d1218");
+    document.documentElement.style.background = bg;
+  };
+  $("themeBtn").onclick = () => {
+    const idx = THEMES.indexOf(st.theme);
+    st.theme = THEMES[(idx + 1) % THEMES.length];
+    save(); applyTheme();
+  };
+  if (!THEMES.includes(st.theme)) st.theme = "dark";
+  applyTheme();
+
+  /* ===== ECAM MEMO (QRH) ===== */
+  const A = (k, v) => ({k, v}), C = t => ({c: t});
+  const MEMO = {
+    a32nx: [
+      {t:"ENG FIRE", cls:"red", a:[A("THR LEVER (AFFECTED)","IDLE"),A("ENG MASTER (AFFECTED)","OFF"),A("ENG FIRE P/B (AFFECTED)","PUSH"),A("AGENT 1 (AFTER 10 S)","DISCH"),A("ATC","NOTIFY"),C("IF FIRE AFTER 30 S"),A("AGENT 2","DISCH")]},
+      {t:"EMER DESCENT", cls:"red", a:[A("CREW OXY MASKS","USE"),A("SIGNS","ON"),A("EMER DESCENT","INITIATE"),A("THR LEVERS (IF A/THR OFF)","IDLE"),A("SPD BRK","FULL"),A("SPD","MAX/APPR"),A("ATC","NOTIFY"),A("XPDR","7700")]},
+      {t:"STALL RECOVERY", cls:"red", a:[A("PITCH","NOSE DOWN"),A("BANK","WINGS LEVEL"),C("WHEN OUT OF STALL"),A("THRUST","INCREASE SMOOTHLY"),A("SPD BRK","CHECK RET"),A("FLIGHT PATH","RECOVER SMOOTHLY")]},
+      {t:"EGPWS PULL UP", cls:"red", a:[A("AP","OFF"),A("PITCH","PULL UP"),A("THR LEVERS","TOGA"),A("SPD BRK","CHECK RET"),A("BANK","WINGS LEVEL")]},
+      {t:"WINDSHEAR", cls:"red", a:[A("THR LEVERS","TOGA"),A("AP (IF ENGAGED)","KEEP"),A("SRS ORDERS","FOLLOW"),A("CONFIGURATION","DO NOT CHANGE")]},
+      {t:"UNRELIABLE SPEED", cls:"amb", a:[A("AP","OFF"),A("A/THR","OFF"),A("FD","OFF"),C("BELOW THR RED ALT"),A("PITCH / THR","15° / TOGA"),C("ABOVE THR RED ALT · BELOW FL100"),A("PITCH / THR","10° / CLB"),C("ABOVE FL100"),A("PITCH / THR","5° / CLB"),A("FLAPS","MAINTAIN CONF"),A("SPD BRK","CHECK RET")]},
+      {t:"TCAS RA", cls:"amb", a:[A("AP","OFF"),A("BOTH FDs","OFF"),A("V/S","FOLLOW RA"),A("ATC","NOTIFY")]}
+    ],
+    atr72: [
+      {t:"ENG FIRE IN FLT", cls:"red", a:[A("PL (AFFECTED)","FI"),A("CL (AFFECTED)","FTR THEN FUEL SO"),A("FIRE HANDLE (AFFECTED)","PULL"),A("AGENT 1 (AFTER 10 S)","DISCH"),A("ATC","NOTIFY"),C("IF FIRE AFTER 30 S"),A("AGENT 2","DISCH")]},
+      {t:"EMER DESCENT", cls:"red", a:[A("CREW OXY MASKS","USE / 100%"),A("CREW COMM","ESTABLISH"),A("PL","FI"),A("CL","100 OVRD"),A("DESCENT","INITIATE"),A("SIGNS","ON"),A("ATC","NOTIFY")]},
+      {t:"STALL RECOVERY", cls:"red", a:[A("PITCH","NOSE DOWN"),A("BANK","WINGS LEVEL"),A("PL","RAMP"),A("CL","100 OVRD"),A("FLIGHT PATH","RECOVER SMOOTHLY")]},
+      {t:"GPWS PULL UP", cls:"red", a:[A("AP","OFF"),A("PL","RAMP"),A("CL","100 OVRD"),A("PITCH","PULL UP"),A("BANK","WINGS LEVEL")]},
+      {t:"TCAS RA", cls:"amb", a:[A("AP","OFF"),A("V/S","FOLLOW RA"),A("ATC","NOTIFY")]}
+    ]
+  };
+  const memo = {sel:{}, done:{}};
+  const procs = () => MEMO[st.ac] || MEMO.a32nx;
+  const selIdx = () => Math.min(memo.sel[st.ac] || 0, procs().length - 1);
+  const doneOf = i => (memo.done[st.ac + ":" + i] ||= {});
+  const actIdx = p => p.a.map((x, i) => x.k ? i : -1).filter(i => i >= 0);
+  const stat = i => { const p = procs()[i], d = doneOf(i), ids = actIdx(p); return {n: ids.filter(j => d[j]).length, t: ids.length, next: ids.find(j => !d[j])}; };
+  const esc = s => String(s).replace(/[&<>"]/g, ch => ({"&":"&amp;","<":"&lt;",">":"&gt;",'"':"&quot;"}[ch]));
+
+  qrhHTML = function(){
+    const P = procs(), si = selIdx(), p = P[si], d = doneOf(si), s = stat(si);
+    const list = P.map((q, i) => { const x = stat(i);
+      return `<button class="ecam-li ${q.cls}${x.n === x.t ? " done" : ""}" data-qp="${i}" aria-current="${i === si}"><span class="n">${esc(q.t)}</span><span class="d">${x.n}/${x.t}</span></button>`; }).join("");
+    const acts = p.a.map((x, j) => x.c
+      ? `<li class="ecam-cond">${esc(x.c)}</li>`
+      : `<li><button class="ecam-act${j === s.next ? " next" : ""}" data-qa="${j}" aria-pressed="${!!d[j]}"><span class="k">${esc(x.k)}</span><span class="l" aria-hidden="true"></span><span class="v">${esc(x.v)}</span></button></li>`).join("");
+    return `<section class="ecam" aria-label="ECAM MEMO · QRH">
+      <div class="ecam-top"><span class="ecam-tag">MEMO</span><span class="ecam-ac">QRH · ${esc(AC().name)}</span><span class="ecam-cnt" aria-label="ทำแล้ว ${s.n} จาก ${s.t}">${s.n}/${s.t}</span></div>
+      <div class="ecam-body">
+        <nav class="ecam-list" aria-label="Procedures"><div class="ecam-list-h">MEMORY ITEMS</div>${list}</nav>
+        <div class="ecam-proc">
+          <h3 class="ecam-title ${p.cls}">${esc(p.t)}</h3>
+          <div class="ecam-cls">${p.cls === "red" ? "WARNING · ทำทันทีตามความจำ" : "CAUTION · ทำตามลำดับ"}</div>
+          <ol class="ecam-acts">${acts}</ol>
+          ${s.n === s.t ? `<div class="ecam-done" role="status">PROCEDURE COMPLETE</div>` : ""}
+        </div>
+      </div>
+      <div class="ecam-foot">
+        <button class="ecam-key clr" data-qclr>CLR</button>
+        <button class="ecam-key" data-qrcl>RCL ALL</button>
+        <span class="ecam-note">แตะแต่ละบรรทัดเพื่อติ๊ก · สำหรับการฝึกในซิมเท่านั้น ห้ามใช้กับอากาศยานจริง</span>
+      </div>
+    </section>`;
+  };
+
+  $("mainArea").addEventListener("click", e => {
+    if (st.view !== "qrh") return;
+    const b = e.target.closest("[data-qp],[data-qa],[data-qclr],[data-qrcl]");
+    if (!b) return;
+    const si = selIdx();
+    if (b.dataset.qp != null) memo.sel[st.ac] = +b.dataset.qp;
+    else if (b.dataset.qa != null) { const d = doneOf(si), j = +b.dataset.qa; d[j] = !d[j]; }
+    else if (b.hasAttribute("data-qclr")) memo.done[st.ac + ":" + si] = {};
+    else procs().forEach((_, i) => memo.done[st.ac + ":" + i] = {});
+    const focusKey = b.dataset.qa != null ? `[data-qa="${b.dataset.qa}"]` : b.dataset.qp != null ? `[data-qp="${b.dataset.qp}"]` : null;
+    render();
+    const curTab = document.querySelector('.ecam-li[aria-current="true"]');
+    if (curTab) { const nav = curTab.parentElement; nav.scrollLeft += curTab.getBoundingClientRect().left - nav.getBoundingClientRect().left - 12; }
+    // Restore focus only for keyboard activation (detail 0) so taps don't leave a second highlight box.
+    if (focusKey && e.detail === 0) document.querySelector(focusKey)?.focus({preventScroll:true});
+  });
+
+  const memoRender = render;
+  render = function(){
+    memoRender();
+    if (st.view !== "qrh") return;
+    const p = procs()[selIdx()], s = stat(selIdx());
+    $("fmaPhase").textContent = p.t;
+    $("fmaItems").textContent = s.n + "/" + s.t;
+    $("fmaNext").textContent = s.next != null ? p.a[s.next].k + " · " + p.a[s.next].v : "PROCEDURE COMPLETE";
+    $("fmaNext").className = s.next != null ? "am" : "gn";
+  };
+  render();
+})();
+</script>
+<script>
+/* Reset everything: two taps within 4 s. Keeps the selected aircraft and display mode. */
+(function(){
+  const b = document.getElementById("resetAll"), label = b.textContent;
+  let timer = null;
+  const disarm = () => { clearTimeout(timer); timer = null; b.classList.remove("armed"); b.textContent = label; };
+  b.onclick = () => {
+    if (!timer) {
+      b.classList.add("armed"); b.textContent = "แตะอีกครั้งเพื่อล้างทั้งหมด";
+      timer = setTimeout(disarm, 4000); return;
+    }
+    disarm();
+    st.s = {}; st.scratch = {}; st.sbData = null; st.manualFreqs = ""; st.view = "checklist";
+    save();
+    location.reload();
+  };
+})();
+</script>
+<script>
+/* Display only: move checked items into a collapsible group. Check state stays in the original logic. */
+(function(){
+  const PREF = "msfs-efb-pro-showdone";
+  let open = false;
+  try { open = localStorage.getItem(PREF) === "1"; } catch(e) {}
+  const view = $("viewContainer"), toggle = $("doneToggle");
+
+  function group(){
+    const list = st.view === "checklist";
+    const all = list ? [...view.querySelectorAll(".item")] : [];
+    const done = all.filter(el => el.classList.contains("checked"));
+    $("fmaLeft").textContent = list ? all.length - done.length : "—";
+    $("fmaDone").textContent = list ? done.length : "—";
+    $("doneLabel").textContent = open ? "HIDE DONE" : "SHOW DONE";
+    toggle.disabled = !done.length;
+    toggle.setAttribute("aria-expanded", open);
+    if (!done.length) return;
+
+    const box = document.createElement("section");
+    box.className = "done-group";
+    box.dataset.open = open;
+    box.innerHTML = `<button type="button" class="done-head" aria-expanded="${open}"><span>✓ Completed (${done.length})</span><span>${open ? "Hide ▴" : "Show ▾"}</span></button>`;
+    box.firstChild.onclick = flip;
+    box.append(...done);
+    view.append(box);
+
+    // Hide section headings that no longer have an item under them
+    view.querySelectorAll(":scope > .sec-h, :scope > .sub-h").forEach(h => {
+      let n = h.nextElementSibling;
+      const major = h.classList.contains("sec-h");
+      while (n && !n.matches(".item, .fo, .sec-h" + (major ? "" : ", .sub-h") + ", .done-group"))
+        n = n.nextElementSibling;
+      h.hidden = !n || !n.matches(".item, .fo");
+    });
+  }
+  function flip(){
+    open = !open;
+    try { localStorage.setItem(PREF, open ? "1" : "0"); } catch(e) {}
+    render();
+  }
+  toggle.onclick = flip;
+  const base = render;
+  render = function(){ base(); group(); };
+  render();
+})();
+</script>
+<script>
+/* Smart flow: undo, reset recovery, section counts, keep next item in view. */
+(function(){
+  const reset = $("resetPhase"), action = $("action"), foot = $("footerArea");
+  const undo = document.createElement("button");
+  undo.type = "button"; undo.id = "undoBtn";
+  foot.insertBefore(undo, action);
+
+  const seen = {}, history = {};
+  let backup = null, timer = null, lastNext = "";
+  const here = () => st.ac + ":" + cur().phase;
+  const checkedKeys = () => Object.keys(ck(cur().phase)).filter(k => ck(cur().phase)[k]);
+  const drop = () => { clearTimeout(timer); backup = null; };
+
+  function refresh(){
+    const id = here(), now = checkedKeys(), h = history[id] || (history[id] = []);
+    if (seen[id]) now.filter(k => !seen[id].includes(k)).forEach(k => h.push(k));
+    seen[id] = now;
+    history[id] = h.filter(k => now.includes(k));
+    if (backup && (backup.id !== id || now.length)) drop();
+    undo.textContent = backup ? "เลิกรีเซ็ต" : "ย้อนข้อล่าสุด";
+    undo.disabled = !backup && !history[id].length;
+
+    if (st.view !== "checklist") return;
+    const next = document.querySelector("#viewContainer .item.next");
+    action.classList.toggle("ready", !next);
+
+    document.querySelectorAll("#viewContainer > .sec-h, #viewContainer > .sub-h").forEach(head => {
+      const major = head.classList.contains("sec-h");
+      let n = head.nextElementSibling, left = 0, keys = 0;
+      while (n && !n.matches(major ? ".sec-h, .done-group" : ".sec-h, .sub-h, .done-group")) {
+        if (n.matches(".item")) left++;
+        n = n.nextElementSibling;
+      }
+      if (left) head.dataset.left = left;
+    });
+
+    const mark = next ? id + ":" + next.dataset.k : id;
+    if (next && mark !== lastNext) next.scrollIntoView({block:"nearest"});
+    lastNext = mark;
+  }
+
+  // Capture on the parent so the copy is taken before the original reset runs
+  foot.addEventListener("click", e => {
+    if (e.target !== reset || !checkedKeys().length) return;
+    drop();
+    backup = {id:here(), phase:cur().phase, checked:{...ck(cur().phase)}};
+    timer = setTimeout(() => { backup = null; refresh(); }, 5000);
+  }, true);
+
+  undo.onclick = () => {
+    if (backup) {
+      cur().checked[backup.phase] = backup.checked;
+      delete seen[backup.id];
+      drop();
+    } else {
+      const k = history[here()].pop();
+      if (!k) return;
+      ck(cur().phase)[k] = false;
+    }
+    save(); render();
+  };
+
+  const base = render;
+  render = function(){ base(); refresh(); };
+  render();
+})();
+</script>
+</body>
+</html>
