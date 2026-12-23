@@ -1,0 +1,824 @@
+<!DOCTYPE html>
+<html lang="th">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+<meta name="theme-color" content="#0b1220">
+<meta name="apple-mobile-web-app-capable" content="yes">
+<meta name="apple-mobile-web-app-status-bar-style" content="black-translucent">
+<meta name="apple-mobile-web-app-title" content="MSFS EFB Pro">
+<link rel="apple-touch-icon" href="logo.png">
+<link rel="icon" type="image/png" href="logo.png">
+<title>MSFS EFB Pro · Ultimate Cockpit Companion</title>
+<style>
+:root{--bg:#0b1220;--panel:#121b2e;--line:#22304d;--text:#e6edf7;--muted:#8a9ab5;--accent:#22d3ee;--ok:#22c55e;--warn:#f59e0b;--perf:#ec4899;--lim:#38bdf8;--emer:#ef4444;--brief:#a78bfa;--charts:#34d399;--scratch:#fbbf24}
+body.oled{--bg:#000000;--panel:#0a0a0a;--line:#1c1c1e;--text:#f5f5f7;--muted:#86868b;--accent:#0a84ff}
+body.red{--bg:#120000;--panel:#1f0505;--line:#3d0a0a;--text:#ffcccc;--muted:#b36666;--accent:#ff3333;--ok:#ff4d4d;--warn:#ff9933;--perf:#ff66b2;--emer:#ff0000}
+body.light{--bg:#f8fafc;--panel:#ffffff;--line:#cbd5e1;--text:#0f172a;--muted:#64748b;--accent:#0284c7;--ok:#16a34a;--warn:#d97706;--perf:#db2777;--lim:#0284c7;--emer:#dc2626;--brief:#7c3aed;--charts:#059669;--scratch:#d97706}
+
+*{box-sizing:border-box;margin:0;padding:0;-webkit-tap-highlight-color:transparent}
+html,body{height:100%;overscroll-behavior-y:none}
+body{font-family:system-ui,-apple-system,"Segoe UI",sans-serif;background:var(--bg);color:var(--text);display:flex;flex-direction:column;transition:background .2s,color .2s}
+
+header{background:var(--bg);border-bottom:1px solid var(--line);padding:10px 16px;display:flex;justify-content:space-between;align-items:center;flex-shrink:0;z-index:50}
+.top h1{font-size:1rem;letter-spacing:.5px}
+.top small{display:block;color:var(--muted);font-size:0.68rem}
+.ctrl{display:flex;gap:6px;align-items:center}
+select,input,textarea{background:var(--panel);color:var(--text);border:1px solid var(--line);border-radius:8px;padding:8px;font-size:0.9rem;font-family:inherit}
+.icon-btn{background:var(--panel);border:1px solid var(--line);color:var(--text);border-radius:8px;padding:8px 12px;font-size:0.9rem;cursor:pointer}
+.utc{font-family:ui-monospace,Menlo,monospace;font-size:0.75rem;background:var(--panel);border:1px solid var(--line);padding:6px 10px;border-radius:8px;color:var(--accent);font-weight:700}
+.panic-btn{background:var(--emer);color:#fff;border:none;border-radius:8px;padding:6px 12px;font-size:0.85rem;font-weight:700;cursor:pointer;animation:pulse 2s infinite}
+@keyframes pulse{0%{opacity:1}50%{opacity:.7}100%{opacity:1}}
+
+.app-container{flex:1;display:flex;overflow:hidden;position:relative}
+
+/* Sidebar for iPad / Landscape */
+.sidebar{width:280px;background:var(--panel);border-right:1px solid var(--line);display:flex;flex-direction:column;flex-shrink:0;overflow-y:auto;display:none}
+.sidebar-section{padding:12px;border-bottom:1px solid var(--line)}
+.sidebar-title{font-size:0.7rem;letter-spacing:1px;color:var(--muted);font-weight:700;margin-bottom:8px}
+
+.dock-btn{width:100%;text-align:left;background:var(--bg);border:1px solid var(--line);color:var(--text);padding:10px 12px;border-radius:8px;font-size:0.85rem;cursor:pointer;margin-bottom:6px;font-weight:600;display:flex;align-items:center;gap:8px}
+.dock-btn.active{border-color:var(--accent);color:var(--accent);background:var(--panel)}
+
+.phase-list{display:flex;flex-direction:column;gap:4px}
+.phase-btn{width:100%;text-align:left;background:transparent;border:none;color:var(--muted);padding:8px 10px;border-radius:6px;font-size:0.8rem;cursor:pointer;font-weight:600}
+.phase-btn.active{background:var(--accent);color:#0f172a}
+.phase-btn.done::after{content:" ✓";color:var(--ok)}
+
+/* Main Content Area */
+.main-content{flex:1;overflow-y:auto;padding:16px;padding-bottom:100px}
+
+/* Mobile Bottom Nav */
+.mobile-nav{display:flex;gap:4px;overflow-x:auto;background:var(--panel);border-top:1px solid var(--line);padding:8px;flex-shrink:0;scrollbar-width:none}
+.mobile-nav::-webkit-scrollbar{display:none}
+.m-btn{flex:0 0 auto;background:var(--bg);border:1px solid var(--line);color:var(--text);padding:8px 12px;border-radius:8px;font-size:0.75rem;font-weight:600;cursor:pointer;white-space:nowrap}
+.m-btn.active{border-color:var(--accent);color:var(--accent)}
+
+/* Action Footer (Thumb Zone for iPhone) */
+footer{position:fixed;bottom:0;left:0;right:0;background:var(--panel);border-top:1px solid var(--line);padding:12px 16px calc(12px + env(safe-area-inset-bottom));display:flex;gap:10px;justify-content:center;z-index:40}
+footer button{flex:1;max-width:320px;padding:14px;border-radius:12px;border:1px solid var(--line);background:var(--bg);color:var(--text);font-size:0.95rem;font-weight:700;cursor:pointer}
+footer .primary{background:var(--accent);color:#0f172a;border-color:var(--accent)}
+footer button:disabled{opacity:.4;cursor:default}
+
+/* Components */
+.phase-select-bar{display:flex;gap:8px;align-items:center;background:var(--panel);border:1px solid var(--line);padding:10px;border-radius:10px;margin-bottom:14px}
+.phase-select-bar select{flex:1;background:var(--bg);font-weight:600}
+.phase-title{display:flex;justify-content:space-between;align-items:baseline;margin-bottom:6px}
+.phase-title h2{font-size:1.1rem;letter-spacing:.5px}
+.count{color:var(--muted);font-size:0.85rem}
+.bar{height:6px;background:var(--line);border-radius:3px;overflow:hidden;margin-bottom:12px}
+.bar div{height:100%;background:var(--accent);transition:width .25s}
+
+.sec-h{font-size:0.75rem;letter-spacing:1px;color:var(--muted);margin:16px 0 8px;font-weight:700}
+.sub-h{font-size:0.72rem;color:var(--accent);letter-spacing:1px;margin:12px 0 6px 4px}
+.item{display:flex;align-items:flex-start;gap:12px;background:var(--panel);border:1px solid var(--line);border-radius:12px;padding:14px;margin-bottom:8px;cursor:pointer;user-select:none;min-height:52px}
+.item.say{border-left:4px solid var(--warn)}
+.item.mcdu{border-left:4px solid var(--accent)}
+.item.perf{border-left:4px solid var(--perf)}
+.item.lim{border-left:4px solid var(--lim)}
+.item.emer{border-left:4px solid var(--emer)}
+.item.next{border-color:var(--accent);box-shadow:0 0 0 1px var(--accent)}
+.item.checked{opacity:.45}
+.box{flex:0 0 28px;height:28px;border:2px solid var(--muted);border-radius:8px;display:grid;place-items:center;font-weight:800}
+.item.checked .box{background:var(--ok);border-color:var(--ok);color:#fff}
+.item.checked .box::after{content:"✓"}
+.body{flex:1;min-width:0}
+.lbl{font-size:0.65rem;color:var(--warn);letter-spacing:1px}
+.say-t{font-weight:700;color:var(--warn);font-size:1rem;margin-top:2px}
+.mcdu-t,.perf-t,.lim-t,.emer-t{font-size:0.92rem;line-height:1.5}
+.mcdu-t b,.perf-t b,.lim-t b{color:var(--accent)}
+.row{display:flex;align-items:baseline;gap:6px}
+.c{font-weight:600;font-size:0.92rem}
+.dots{flex:1;border-bottom:2px dotted var(--line);transform:translateY(-4px);min-width:12px}
+.r{font-weight:700;color:var(--accent);font-size:0.92rem;text-align:right}
+.r.var{color:var(--warn)}
+.sub{margin-top:6px;color:var(--muted);font-size:0.8rem;list-style:none}
+.sub li::before{content:"– "}
+.fo{background:var(--panel);border:1px dashed var(--line);border-radius:12px;padding:14px;color:var(--muted);font-size:0.85rem;line-height:1.8}
+.fo b{color:var(--accent)}
+
+.card{background:var(--panel);border:1px solid var(--line);border-radius:12px;padding:16px;margin-bottom:12px}
+.card h3{font-size:0.85rem;letter-spacing:1px;color:var(--brief);margin-bottom:10px}
+.card.scratch h3{color:var(--scratch)}
+.card.charts h3{color:var(--charts)}
+.card.calc{border-color:var(--perf)}
+.card.calc h3{color:var(--perf)}
+.kv{display:grid;grid-template-columns:repeat(auto-fill,minmax(140px,1fr));gap:8px}
+.kv div{background:var(--bg);border:1px solid var(--line);border-radius:8px;padding:8px}
+.kv span{display:block;font-size:0.65rem;color:var(--muted)}
+.kv b{font-size:0.92rem;color:var(--text)}
+.mono{font-family:ui-monospace,Menlo,monospace;font-size:0.8rem;line-height:1.6;background:var(--bg);border:1px solid var(--line);border-radius:8px;padding:8px;white-space:pre-wrap}
+.sbrow{display:flex;gap:8px;flex-wrap:wrap;align-items:center}
+textarea{width:100%;min-height:60px;margin-top:4px}
+.btn{border:none;border-radius:8px;padding:12px 16px;font-weight:700;cursor:pointer;font-size:0.9rem}
+.btn.v{background:var(--brief);color:#fff}
+.btn.s{background:var(--scratch);color:#0f172a}
+.btn.c{background:var(--charts);color:#fff}
+.btn.g{background:var(--panel);color:var(--text);border:1px solid var(--line)}
+.btn.p{background:var(--perf);color:#fff;width:100%}
+.msg{font-size:0.8rem;margin-top:8px;color:var(--muted)}
+.msg.ok{color:var(--ok)}.msg.err{color:var(--emer)}
+.nav{width:100%;border-collapse:collapse;font-size:0.78rem}
+.nav th,.nav td{border-bottom:1px solid var(--line);padding:6px;text-align:left}
+.nav th{color:var(--muted)}
+.navwrap{max-height:280px;overflow:auto}
+a.lnk{color:var(--accent)}
+.calc-grid{display:grid;grid-template-columns:1fr 1fr;gap:8px;margin-bottom:12px}
+.calc-field{display:flex;flex-direction:column;gap:4px}
+.calc-field label{font-size:0.7rem;color:var(--muted)}
+.calc-field input{width:100%;padding:10px;background:var(--bg)}
+.calc-res{margin-top:12px;padding-top:12px;border-top:1px dashed var(--line);font-size:0.88rem;line-height:1.8}
+.calc-res b{color:var(--perf)}
+.complete{display:none;text-align:center;padding:12px;border:1px solid var(--ok);color:var(--ok);border-radius:12px;font-weight:700;letter-spacing:1px;margin-top:12px}
+.note{color:var(--muted);font-size:0.72rem;text-align:center;margin-top:20px;line-height:1.6}
+
+@media (min-width: 768px) {
+  .sidebar { display: flex; }
+  .mobile-nav { display: none; }
+  .phase-select-bar { display: none; }
+}
+</style>
+</head>
+<body>
+<header>
+  <div class="top">
+    <h1 id="acTitle">MSFS EFB Pro</h1>
+    <small id="source"></small>
+  </div>
+  <div class="ctrl">
+    <div class="utc" id="utcClock">--:--:-- UTC</div>
+    <button class="panic-btn" onclick="setView('qrh')">🚨 QRH</button>
+    <select id="acSel"></select>
+    <button class="icon-btn" id="themeBtn" title="สลับโหมดสี">🌙</button>
+  </div>
+</header>
+
+<div class="mobile-nav">
+  <button class="m-btn" onclick="setView('checklist')">📋 Checklist</button>
+  <button class="m-btn" onclick="setView('brief')">📁 Briefing</button>
+  <button class="m-btn" onclick="setView('perf')">🧮 Perf & Wind</button>
+  <button class="m-btn" onclick="setView('scratch')">📝 Scratchpad</button>
+  <button class="m-btn" onclick="setView('charts')">🗺 Charts</button>
+  <button class="m-btn" onclick="setView('lim')">⚙️ Limits</button>
+</div>
+
+<div class="app-container">
+  <aside class="sidebar">
+    <div class="sidebar-section">
+      <div class="sidebar-title">EFB TOOLS</div>
+      <button class="dock-btn" onclick="setView('checklist')">📋 Checklist Flow</button>
+      <button class="dock-btn" onclick="setView('brief')">📁 Briefing & Wx</button>
+      <button class="dock-btn" onclick="setView('perf')">🧮 Perf & Wind</button>
+      <button class="dock-btn" onclick="setView('scratch')">📝 IFR Scratchpad</button>
+      <button class="dock-btn" onclick="setView('charts')">🗺 Charts & eAIP</button>
+      <button class="dock-btn" onclick="setView('lim')">⚙️ Limitations</button>
+    </div>
+    <div class="sidebar-section" style="flex:1;overflow-y:auto">
+      <div class="sidebar-title">FLIGHT PHASES</div>
+      <div class="phase-list" id="sidebarPhaseList"></div>
+    </div>
+  </aside>
+
+  <main class="main-content" id="mainArea">
+    <div id="viewContainer"></div>
+    <p class="note">ใช้กับ Microsoft Flight Simulator เท่านั้น</p>
+  </main>
+</div>
+
+<footer id="footerArea">
+  <button id="resetPhase">รีเซ็ตเฟสนี้</button>
+  <button class="primary" id="action">ติ๊กข้อถัดไป</button>
+</footer>
+
+<script>
+let wakeLock = null;
+async function requestWakeLock() {
+  try { if ('wakeLock' in navigator) wakeLock = await navigator.wakeLock.request('screen'); } catch (err) {}
+}
+document.addEventListener('visibilitychange', () => { if (wakeLock !== null && document.visibilityState === 'visible') requestWakeLock(); });
+requestWakeLock();
+
+const AIRCRAFT = {
+  a32nx: {
+    name:"FBW A32NX", sub:"EFB Pro", source:"source: FlyByWire A32NX SOP & SimBrief",
+    phases:[
+      {name:"COCKPIT PREP", steps:[
+        "ตั้งสวิตช์เริ่มต้น: ENG MASTER OFF · ENG MODE NORM · RADAR OFF · GEAR DOWN",
+        "เปิด BAT 1 & 2 แล้วสตาร์ต APU",
+        "> LET'S START SETTING UP",
+        "<b>[PERF]</b> ดู Route, Loadsheet และ METAR ในแท็บ Briefing",
+        "MCDU 1: ตรวจ NAV Database แล้วใส่ Route",
+        "MCDU 1: หน้า <b>INIT B</b> ใส่ ZFW / ZFWCG และ Block Fuel",
+        "> CHECK THE BOX",
+        "MCDU 1: หน้า <b>PERF TO</b> ใส่ Flaps / FLEX / V-Speeds",
+        "ตั้ง BARO REF ที่ PFD ตาม METAR ต้นทาง",
+        "> COCKPIT PREPARATION CHECKLIST"],
+       fo:["เริ่ม Pre-Flight Events และจับเวลา","ตั้ง ADIRS เป็น NAV","ทำ Departure Brief"],
+       cl:[{c:"GEAR PINS and COVERS", r:"REMOVED"},{c:"FUEL QUANTITY", r:"____ KG/LB"},{c:"SEAT BELTS", r:"ON"},{c:"ADIRS", r:"NAV"},{c:"BARO REF", r:"SET", both:1}]},
+      {name:"BEFORE START", steps:[
+        "ตรวจ Loadsheet กับน้ำหนักใน MCDU ให้ตรงกัน",
+        "> REQUEST PUSHBACK AND START CLEARANCE",
+        "ปิดหน้าต่างและประตู",
+        "> BEFORE START CHECKLIST"],
+       fo:["ขอ pushback ผ่าน Comms Center","ทำ Before Start flow"],
+       cl:[{c:"PARKING BRAKE", r:"____"},{c:"T.O. SPEEDS & THRUST", r:"____", both:1},{c:"WINDOWS", r:"CLOSED", both:1},{c:"BEACON", r:"ON"}]},
+      {name:"ENGINE START", steps:[
+        "ตั้ง ENG MODE เป็น IGN/START","> STARTING ENGINE 2","ENG MASTER 2 ON","> STARTING ENGINE 1","ENG MASTER 1 ON","> AFTER START CHECKLIST"],
+       fo:["ทำ After Start flow","ตั้ง APU และ ANTI-ICE"],
+       cl:[{c:"ANTI ICE", r:"____"},{c:"ECAM STATUS", r:"CHECKED"},{c:"PITCH TRIM", r:"____ %"},{c:"RUDDER TRIM", r:"NEUTRAL"}]},
+      {name:"TAXI", steps:[
+        "> REQUEST ATC CLEARANCE","เปิดไฟ taxi","> CLEAR SIDE","> BRAKE CHECK","> FLIGHT CONTROL CHECK",
+        "ตั้ง RADAR/PWS และตรวจ ECAM MEMO","> TAXI CHECKLIST"],
+       fo:["ทำ Taxi flow","ร่วมตรวจ flight control"],
+       cl:[{c:"FLIGHT CONTROLS", r:"CHECKED", both:1},{c:"FLAP SETTING", r:"CONF ____", both:1},{c:"RADAR & PRED W/S", r:"ON & AUTO"},{c:"ENG MODE SEL", r:"____"},
+           {c:"ECAM MEMO", r:"TO NO BLUE", sub:["AUTO BRK MAX","SIGNS ON","CABIN READY","SPLRS ARM","FLAPS TO","TO CONFIG NORM"]},{c:"CABIN", r:"READY"}]},
+      {name:"LINE-UP", steps:[
+        "ขอ line-up clearance",
+        "> LINE UP PROCEDURE",
+        "เปิด STROBE · ตั้ง TCAS",
+        "> LINE-UP CHECKLIST"
+      ], fo:[
+        "ทำ Line-up flow"
+      ], cl:[
+        {c:"T.O. RWY", r:"____", both:1},
+        {c:"TCAS", r:"____"},
+        {c:"PACKS 1 & 2", r:"____"}
+      ]},
+      {name:"TAKEOFF", steps:[
+        "เปิดไฟ takeoff",
+        "> TAKEOFF",
+        "ดัน thrust lever ไปที่ FLX/MCT หรือ TOGA",
+        "> MAN FLEX/TOGA, SRS, RUNWAY",
+        "คุมทิศทางด้วย rudder และ rotate",
+        "> GEAR UP",
+        "> FLAPS ZERO"
+      ], fo:[
+        "เริ่ม chrono",
+        "เรียก THRUST SET · 100 KNOTS · V1 · ROTATE · POSITIVE CLIMB"
+      ]},
+      {name:"CLIMB & CRUISE", steps:[
+        "> SET STANDARD (ผ่าน transition altitude)",
+        "ผ่าน 10,000 ft: ปิดไฟ landing และจัดการ Seatbelts"
+      ], fo:[
+        "ตรวจ altitude และทำ 10,000 ft flow"
+      ]},
+      {name:"DESCENT & APPROACH", steps:[
+        "<b>[PERF]</b> ดู METAR ปลายทางใน Briefing แล้วใส่ QNH ในหน้า <b>Perf & Wind</b>",
+        "ตั้งค่า MINIMUM และ Baro ref",
+        "> MANAGED DESCENT",
+        "> SEATBELTS ON",
+        "> APPROACH CHECKLIST"
+      ], fo:[
+        "ทำ descent/approach flow",
+        "cross-check altimeter"
+      ], cl:[
+        {c:"BARO REF", r:"SET", both:1},
+        {c:"SEAT BELTS", r:"ON"},
+        {c:"MINIMUM", r:"____"},
+        {c:"AUTO BRAKE", r:"____"},
+        {c:"ENG MODE SEL", r:"AS RQRD"}
+      ]},
+      {name:"LANDING", steps:[
+        "> ACTIVATE APPROACH PHASE",
+        "> FLAPS ONE",
+        "> ARM APPROACH",
+        "> FLAPS TWO",
+        "> GEAR DOWN",
+        "> FLAPS THREE",
+        "> FLAPS FULL",
+        "> LANDING CHECKLIST"
+      ], fo:[
+        "ตอบ checklist",
+        "รายงานสถานะ spoilers และ reverser"
+      ], cl:[
+        {c:"ECAM MEMO", r:"LDG NO BLUE", sub:["LDG GEAR DN","SIGNS ON","CABIN READY","SPLRS ARM","FLAPS SET"]},
+        {c:"CABIN", r:"READY"}
+      ]},
+      {name:"AFTER LANDING", steps:[
+        "> RUNWAY VACATED",
+        "> OKAY TO CLEAN UP",
+        "ตั้งไฟ · RADAR/PWS OFF",
+        "> AFTER LANDING CHECKLIST"
+      ], fo:[
+        "After Landing flow"
+      ]},
+      {name:"PARKING", steps:[
+        "หาเกต: \"HELP ME FIND GATE XXX\"",
+        "> TAXI LIGHT OFF",
+        "ตั้ง PARKING BRAKE แล้วปิด ENG MASTER",
+        "> PARKING CHECKLIST"
+      ], fo:[
+        "PARK BRK or CHOCKS",
+        "ENGINES"
+      ]},
+      {name:"SECURING", steps:[
+        "> SECURE THE AIRCRAFT PLEASE",
+        "ปิด OXYGEN · ADIRS OFF · APU OFF · BATTERY OFF"
+      ], fo:[
+        "OXYGEN",
+        "BATTERIES"
+      ]}
+    ]
+  },
+  atr72: {
+    name:"ATR 72-600", sub:"EFB Pro", source:"source: ATR 72-600 QRH/FCOM & SimBrief",
+    phases:[
+      {name:"COCKPIT PREP", steps:["> INITIAL COCKPIT PREPARATION PROCEDURE"], fo:[{c:"EMERGENCY EQUIPMENT", r:"CHECKED"},{c:"GUST LOCK", r:"LOCKED"}]},
+      {name:"FMS INIT & PERF", steps:[
+        "<b>FMS SELECTION:</b> FMS1 / FMS2",
+        "<b>[PERF] WEIGHT:</b> ใส่ ZFW และ Block Fuel จาก Briefing",
+        "<b>[PERF]</b> ใช้ความเร็วและ Trim จากหน้า Perf & Wind"],
+       cl:[{c:"PARKING BRAKE", r:"ENGAGED"},{c:"ALTIMETERS", r:"QNH ____ SET"},{c:"FMS, COM, NAV", r:"SET"}]},
+      {name:"ENGINE START", steps:["> BEFORE TAXI PROCEDURE", "<b>CONDITION LEVER AUTO</b>", "> READY TO TAXI"], fo:[{c:"PROPELLER BRAKE", r:"OFF"},{c:"CL 1 & 2", r:"AUTO"}]},
+      {name:"TAXI & TAKEOFF", steps:["> REQUEST TAXI", "<b>GUST LOCK OFF</b>", "> TAKEOFF"], fo:[{c:"FLIGHT CONTROLS", r:"CHECKED"},{c:"TAKEOFF BRIEFING", r:"PERFORMED"}]},
+      {name:"CLIMB & CRUISE", steps:["> SET FLAPS ZERO", "ผ่าน transition: <b>SET ALTIMETER STANDARD</b>"], fo:[{c:"PWR MGT", r:"CLB / CRZ"}]},
+      {name:"DESCENT & LANDING", steps:["> ARRIVAL BRIEFING", "<b>GEAR DOWN, FLAPS 30</b>", "> LANDING CHECKLIST"], fo:[{c:"LANDING GEAR", r:"3 GREEN"},{c:"FLAPS", r:"30"}]},
+      {name:"PARKING & SECURING", steps:["> PARKING PROCEDURE", "<b>PROPELLER BRAKE ON</b> · BATTERY OFF"], fo:[{c:"BATTERY", r:"OFF"}]}
+    ]
+  }
+};
+
+const LIMITATIONS_DATA = {
+  a32nx: [
+    ["Vmo / Mmo", "350 KIAS / Mach 0.82"],
+    ["Vfe (Conf 1 / 1+F / 2 / 3 / Full)", "230 / 215 / 200 / 185 / 177 KIAS"],
+    ["Max Takeoff Weight (MTOW)", "79,000 kg"],
+    ["Max Landing Weight (MLW)", "67,400 kg"],
+    ["Max Crosswind Limit", "38 kt"]
+  ],
+  atr72: [
+    ["Vmo / Mmo", "250 KIAS / Mach 0.55"],
+    ["Vfe (Flaps 15 / Flaps 30)", "185 / 150 KIAS"],
+    ["Max Takeoff Weight (MTOW)", "23,000 kg"],
+    ["Max Landing Weight (MLW)", "22,350 kg"],
+    ["Max Crosswind Limit", "35 kt"]
+  ]
+};
+
+const KEY = "msfs-efb-pro-v37";
+const $ = id => document.getElementById(id);
+const esc = s => String(s ?? "").replace(/[&<>"]/g, c => ({"&":"&amp;","<":"&lt;",">":"&gt;",'"':"&quot;"}[c]));
+
+let st = {ac:"a32nx", theme:"dark", view:"checklist", sbData:null, manualFreqs:"", scratch:{clr:"", route:"", alt:"", freq:"", sq:"", depQnh:"", taxi:"", rwy:"", depHdg:"", enrouteFreq:"", directTo:"", atis:"", arrQnh:"", appType:"", min:"", missedAlt:"", missedInst:"", holdFix:"", holdRadial:"", holdTurn:"", holdEfc:"", notes:""}, s:{}};
+
+const save = () => {
+  try {
+    localStorage.setItem(KEY, JSON.stringify(st));
+  } catch(e) {
+    try {
+      localStorage.clear();
+      localStorage.setItem(KEY, JSON.stringify(st));
+    } catch(err) {
+      sbMsg = "หน่วยความจำเต็ม ไม่สามารถบันทึกอัตโนมัติได้";
+      sbMsgCls = "err";
+    }
+  }
+};
+
+const loaded = () => {
+  try {
+    const data = JSON.parse(localStorage.getItem(KEY));
+    if (data) st = data;
+  } catch(e) { st.sbData = null; }
+};
+loaded();
+
+if (!AIRCRAFT[st.ac]) st.ac = "a32nx";
+let sbMsg = "", sbMsgCls = "";
+const AC = () => AIRCRAFT[st.ac];
+const cur = () => st.s[st.ac] || (st.s[st.ac] = {phase:0, checked:{}});
+const ck = i => cur().checked[i] || (cur().checked[i] = {});
+const keys = p => [...(p.steps||[]).map((_,i) => "s"+i), ...(p.cl||[]).map((_,i) => "c"+i)];
+const isDone = i => { const K = keys(AC().phases[i]); const c = ck(i); return K.length > 0 && K.every(k => c[k]); };
+const isVar = r => /____|\s\/\s/.test(r);
+
+$("acSel").innerHTML = Object.entries(AIRCRAFT).map(([k,a]) => `<option value="${k}">${a.name}</option>`).join("");
+
+setInterval(() => {
+  const now = new Date();
+  const utc = now.getUTCHours().toString().padStart(2,'0') + ":" +
+              now.getUTCMinutes().toString().padStart(2,'0') + ":" +
+              now.getUTCSeconds().toString().padStart(2,'0') + " UTC";
+  if ($("utcClock")) $("utcClock").textContent = utc;
+}, 1000);
+
+const themes = ["dark", "oled", "red", "light"];
+function applyTheme(){
+  document.body.classList.remove("oled", "red", "light");
+  if (st.theme !== "dark") document.body.classList.add(st.theme);
+  const icons = {dark:"🌙", oled:"⚫", red:"🔴", light:"☀️"};
+  $("themeBtn").textContent = icons[st.theme] || "🌙";
+}
+
+function trimSB(d){
+  const fixes = (d.navlog?.fix ? (Array.isArray(d.navlog.fix) ? d.navlog.fix : [d.navlog.fix]) : []).slice(0, 30);
+  return {
+    params:d.params||{}, general:d.general||{}, origin:d.origin||{}, destination:d.destination||{}, alternate:d.alternate||{},
+    weights:d.weights||{}, fuel:d.fuel||{}, times:d.times||{}, weather:d.weather||{}, files:d.files||{}, aircraft:d.aircraft||{},
+    navlog:fixes.map(f => ({ident: f.ident?.textContent || f.ident || "", via: f.via_airway?.textContent || f.via_airway || f.via || "", alt: f.altitude_feet?.textContent || f.altitude_feet || f.alt || ""}))
+  };
+}
+
+function parseSimBriefXML(xmlText) {
+  const parser = new DOMParser();
+  const xml = parser.parseFromString(xmlText, "text/xml");
+  if (xml.querySelector("parsererror")) throw new Error("ไฟล์ XML ไม่ถูกต้องตามรูปแบบ SimBrief");
+  
+  const getText = (parent, tag) => {
+    if (!parent) return "";
+    const el = parent.querySelector(tag);
+    return el ? el.textContent : "";
+  };
+  
+  const getObj = (tag) => {
+    const el = xml.querySelector(tag);
+    if (!el) return {};
+    const obj = {};
+    for (const child of el.children) {
+      if (child.children.length === 0) obj[child.tagName.toLowerCase()] = child.textContent;
+    }
+    return obj;
+  };
+
+  const general = getObj("general");
+  const origin = getObj("origin");
+  const destination = getObj("destination");
+  const alternate = getObj("alternate");
+  const weights = getObj("weights");
+  const fuel = getObj("fuel");
+  const times = getObj("times");
+  const weather = getObj("weather");
+  const files = getObj("files");
+  const aircraft = getObj("aircraft");
+
+  const fixes = [];
+  xml.querySelectorAll("navlog fix, fix").forEach((f, idx) => {
+    if (idx < 30) {
+      fixes.push({
+        ident: getText(f, "ident"),
+        via: getText(f, "via_airway") || getText(f, "via"),
+        alt: getText(f, "altitude_feet") || getText(f, "alt")
+      });
+    }
+  });
+
+  const extractFreqs = (nodeName) => {
+    const freqs = [];
+    const node = xml.querySelector(nodeName);
+    if (node) {
+      node.querySelectorAll("frequencies freq, freq").forEach(fr => {
+        freqs.push({
+          type: getText(fr, "type") || "FREQ",
+          name: getText(fr, "name") || getText(fr, "ident"),
+          frequency: getText(fr, "frequency") || getText(fr, "freq")
+        });
+      });
+    }
+    return freqs;
+  };
+  origin.frequencies = extractFreqs("origin");
+  destination.frequencies = extractFreqs("destination");
+
+  return { general, origin, destination, alternate, weights, fuel, times, weather, files, aircraft, navlog: fixes };
+}
+
+function processData(text){
+  try {
+    const t = text.trim();
+    let rawData = t.startsWith("<") ? parseSimBriefXML(t) : trimSB(JSON.parse(t));
+    st.sbData = rawData; 
+    save();
+    sbMsg = "โหลดแผนการบินสำเร็จ ✓"; 
+    sbMsgCls = "ok";
+  } catch(err) {
+    sbMsg = "อ่านไฟล์ไม่สำเร็จ: " + err.message; 
+    sbMsgCls = "err";
+  }
+  render();
+}
+
+function handleFile(input){
+  const file = input.files?.[0];
+  if (!file) return;
+  const reader = new FileReader();
+  reader.onload = e => { processData(e.target.result); };
+  reader.onerror = () => { sbMsg = "เกิดข้อผิดพลาดในการอ่านไฟล์"; sbMsgCls = "err"; render(); };
+  reader.readAsText(file);
+}
+
+const unitIsLbs = d => (d?.params?.units || "kgs").toLowerCase().startsWith("lb");
+const toKg = (v, d) => { const n = parseFloat(v); if (isNaN(n)) return null; return Math.round(unitIsLbs(d) ? n * 0.4536 : n); };
+const hhmm = s => { const n = parseInt(s); if (isNaN(n)) return "-"; return String(Math.floor(n/3600)).padStart(2,"0") + ":" + String(Math.floor(n%3600/60)).padStart(2,"0"); };
+const metarTemp = m => { const x = /\s(M?\d{2})\/(M?\d{2})?\s/.exec(" " + (m||"") + " "); return x ? parseInt(x[1].replace("M","-")) : null; };
+const metarOf = (ap, wx, k) => ap?.metar || wx?.[k + "_metar"] || "";
+const tafOf = (ap, wx, k) => ap?.taf || wx?.[k + "_taf"] || "";
+
+function parseMetarFriendly(m) {
+  if (!m) return "<span style='color:var(--muted)'>ไม่มีข้อมูลสภาพอากาศ</span>";
+  let parts = m.split(" "), wind = "สงบ / ไม่ระบุ", vis = "ไม่ระบุ", temp = "ไม่ระบุ", qnh = "ไม่ระบุ", clouds = [], wx = [];
+  parts.forEach(p => {
+    if (/^\d{3}\d{2,3}(G\d+)?KT$/.test(p)) {
+      let dir = p.slice(0,3), spd = p.slice(3,5), gust = p.includes("G") ? p.split("G")[1].replace("KT","") : "";
+      wind = `มาจากทิศ <b>${dir}°</b> ความเร็ว <b>${parseInt(spd)} นอต</b>${gust ? ` (ลมกระโชก <b>${parseInt(gust)} นอต</b>)` : ""}`;
+    } else if (p === "9999") vis = "<b>10 กม. หรือมากกว่า</b>";
+    else if (/^\d{4}$/.test(p)) vis = `<b>${parseInt(p)} เมตร</b>`;
+    else if (/^(M?\d{2})\/(M?\d{2})?$/.test(p)) {
+      let mch = p.match(/^(M?\d{2})\/(M?\d{2})?$/);
+      let t = mch[1].replace("M","-"), dw = mch[2] ? mch[2].replace("M","-") : "";
+      temp = `อุณหภูมิ <b>${t}°C</b>${dw ? ` (จุดน้ำค้าง ${dw}°C)` : ""}`;
+    } else if (/^Q\d{4}$/.test(p)) qnh = `QNH <b>${p.slice(1)} hPa</b>`;
+    else if (/^A\d{4}$/.test(p)) qnh = `Altimeter <b>${(parseInt(p.slice(1))/100).toFixed(2)} inHg</b>`;
+    else if (/^(FEW|SCT|BKN|OVC)\d{3}/.test(p)) {
+      let type = p.slice(0,3), alt = parseInt(p.slice(3)) * 100;
+      clouds.push(`${type} ที่ความสูง <b>${alt.toLocaleString()} ฟุต</b>`);
+    } else if (/^(RA|SN|TS|BR|HZ|FG|DZ|VCTS|SQ|SH)/.test(p)) wx.push(p);
+  });
+  return `<div style="font-size:0.83rem;line-height:1.7;margin-top:6px">• ลม: ${wind}<br>• ทัศนวิสัย: ${vis}<br>• อุณหภูมิ: ${temp}<br>• QNH: ${qnh}${clouds.length ? `<br>• เมฆ: ${clouds.join(" / ")}` : ""}${wx.length ? `<br>• สภาพอากาศ: <b style="color:var(--warn)">${wx.join(", ")}</b>` : ""}<div style="margin-top:6px;font-size:0.75rem;color:var(--muted);border-top:1px dashed var(--line);padding-top:4px">Raw: ${esc(m)}</div></div>`;
+}
+
+function briefHTML(){
+  const d = st.sbData;
+  let h = `<div class="card"><h3>📁 SIMBRIEF FLIGHT PLAN (XML / JSON)</h3>
+    <div class="msg">เลือกไฟล์แผนการบินเพื่อดึงข้อมูลอัตโนมัติ:</div>
+    <div class="sbrow" style="margin-top:8px">
+      <input type="file" id="sbFile" accept=".json,.xml" onchange="handleFile(this)">
+      ${d ? `<button class="btn g" onclick="st.sbData=null;save();render()">ล้างข้อมูล</button>` : ""}
+    </div>
+    <div class="msg ${sbMsgCls}">${esc(sbMsg)}</div></div>`;
+  if (!d) return h + `<div class="card"><div class="msg">ยังไม่ได้โหลดแผนการบิน</div></div>`;
+
+  const g = d.general||{}, o = d.origin||{}, ds = d.destination||{}, al = d.alternate||{}, w = d.weights||{}, f = d.fuel||{}, t = d.times||{}, wx = d.weather||{};
+  const u = unitIsLbs(d) ? "LBS" : "KG";
+  const kv = arr => `<div class="kv">${arr.map(([k,v]) => `<div><span>${k}</span><b>${esc(v ?? "-")}</b></div>`).join("")}</div>`;
+
+  h += `<div class="card"><h3>✈️ FLIGHT</h3>${kv([["Flight", (g.icao_airline||"")+(g.flight_number||"")], ["Origin", `${o.icao_code||"-"}`], ["Destination", `${ds.icao_code||"-"}`], ["ETE", hhmm(t.est_time_enroute)]])}</div>`;
+  h += `<div class="card"><h3>⚖️ LOADSHEET (${u})</h3>${kv([["ZFW", w.est_zfw], ["TOW", w.est_tow], ["LDW", w.est_ldw]])}</div>`;
+  h += `<div class="card"><h3>⛽ FUEL (${u})</h3>${kv([["BLOCK", f.plan_ramp], ["Trip", f.enroute_burn], ["Min T/O", f.min_takeoff]])}</div>`;
+
+  const wxBlock = (lbl, ap, k) => {
+    const m = metarOf(ap, wx, k), tf = tafOf(ap, wx, k);
+    if (!ap?.icao_code) return "";
+    return `<div class="wx-h">📍 ${lbl} · ${esc(ap.icao_code)}</div>${parseMetarFriendly(m)}${tf ? `<div class="mono" style="margin-top:6px"><b>TAF</b> ${esc(tf)}</div>` : ""}`;
+  };
+  h += `<div class="card"><h3>🌦 WEATHER & METAR</h3>${wxBlock("ORIGIN", o, "orig")}${wxBlock("DESTINATION", ds, "dest")}${wxBlock("ALTERNATE", al, "altn")}</div>`;
+
+  const freqBlock = (lbl, ap) => {
+    const freqs = ap?.frequencies || [];
+    const icao = ap?.icao_code || "";
+    let quickSearch = icao ? `<div style="margin-top:8px"><a class="btn c" style="text-decoration:none;display:inline-block;font-size:0.75rem;padding:6px 10px" target="_blank" href="https://ourairports.com/airports/${icao}/">🔍 ค้นหาความถี่ ${icao} ออนไลน์</a></div>` : "";
+    if (!freqs.length) return `<div class="wx-h">📡 ${lbl} · ${esc(icao)}</div><div class="msg">ไม่มีข้อมูลความถี่ในไฟล์ XML</div>${quickSearch}`;
+    return `<div class="wx-h">📡 ${lbl} · ${esc(icao)}</div><div class="navwrap"><table class="nav"><tr><th>TYPE</th><th>NAME</th><th>FREQ</th></tr>${freqs.map(f => `<tr><td><b>${esc(f.type||f.ident)}</b></td><td>${esc(f.name||"-")}</td><td><b style="color:var(--accent)">${esc(f.frequency||f.freq)}</b></td></tr>`).join("")}</table></div>${quickSearch}`;
+  };
+  if (o.icao_code || ds.icao_code){
+    h += `<div class="card"><h3>📡 RADIO & NAV FREQUENCIES</h3>${freqBlock("ORIGIN", o)}${freqBlock("DESTINATION", ds)}<div style="margin-top:12px"><label style="font-size:0.7rem;color:var(--muted)">โน้ตความถี่ที่ค้นหามา:</label><textarea placeholder="เช่น ATIS: 132.25 · TWR: 118.1" oninput="st.manualFreqs=this.value;save()">${esc(st.manualFreqs||"")}</textarea></div></div>`;
+  }
+
+  h += `<div class="card"><h3>🗺 ROUTE</h3><div class="mono">${esc(o.icao_code)}/${esc(o.plan_rwy)} ${esc(g.route)} ${esc(ds.icao_code)}/${esc(ds.plan_rwy)}</div>`;
+  if (d.navlog?.length){
+    h += `<div class="navwrap" style="margin-top:8px"><table class="nav"><tr><th>FIX</th><th>VIA</th><th>ALT</th></tr>${d.navlog.map(x => `<tr><td>${esc(x.ident)}</td><td>${esc(x.via)}</td><td>${esc(x.alt)}</td></tr>`).join("")}</table></div>`;
+  }
+  h += `</div>`;
+  return h;
+}
+
+function scratchHTML(){
+  const sc = st.scratch || {};
+  return `<div class="card scratch"><h3>📝 IFR SCRATCHPAD & KNEEBOARD</h3>
+    <div class="sec-h" style="color:var(--scratch)">1. CLEARANCE (CRAFT)</div>
+    <div class="calc-grid">
+      <div class="calc-field"><label>Cleared to</label><input type="text" value="${esc(sc.clr||"")}" placeholder="VTCC" oninput="st.scratch.clr=this.value;save()"></div>
+      <div class="calc-field"><label>Squawk</label><input type="text" value="${esc(sc.sq||"")}" placeholder="5432" oninput="st.scratch.sq=this.value;save()"></div>
+    </div>
+    <div style="margin-top:6px"><label style="font-size:0.7rem;color:var(--muted)">Route / SID</label><input type="text" style="width:100%" value="${esc(sc.route||"")}" placeholder="ELAMD 1C" oninput="st.scratch.route=this.value;save()"></div>
+    <div class="calc-grid" style="margin-top:6px">
+      <div class="calc-field"><label>Initial Alt</label><input type="text" value="${esc(sc.alt||"")}" placeholder="6,000 ft" oninput="st.scratch.alt=this.value;save()"></div>
+      <div class="calc-field"><label>Dep QNH</label><input type="text" value="${esc(sc.depQnh||"")}" placeholder="1012" oninput="st.scratch.depQnh=this.value;save()"></div>
+    </div>
+    <div class="sec-h" style="color:var(--scratch)">2. ARRIVAL & HOLDING</div>
+    <div class="calc-grid">
+      <div class="calc-field"><label>Approach</label><input type="text" value="${esc(sc.appType||"")}" placeholder="ILS 03L" oninput="st.scratch.appType=this.value;save()"></div>
+      <div class="calc-field"><label>Minimums</label><input type="text" value="${esc(sc.min||"")}" placeholder="450 ft" oninput="st.scratch.min=this.value;save()"></div>
+      <div class="calc-field"><label>Holding Fix</label><input type="text" value="${esc(sc.holdFix||"")}" placeholder="BARAR" oninput="st.scratch.holdFix=this.value;save()"></div>
+      <div class="calc-field"><label>EFC Time</label><input type="text" value="${esc(sc.holdEfc||"")}" placeholder="1230Z" oninput="st.scratch.holdEfc=this.value;save()"></div>
+    </div>
+    <div style="margin-top:10px"><label style="font-size:0.7rem;color:var(--muted)">Remarks</label><textarea placeholder="โน้ตเพิ่มเติม..." oninput="st.scratch.notes=this.value;save()">${esc(sc.notes||"")}</textarea></div>
+    <div class="sbrow" style="margin-top:12px"><button class="btn s" onclick="st.scratch={};save();render()">ล้างข้อมูล</button></div></div>`;
+}
+
+function chartsHTML(){
+  const d = st.sbData;
+  const aps = [["ORIGIN", d?.origin?.icao_code], ["DESTINATION", d?.destination?.icao_code]].filter(x => x[1]);
+  let h = `<div class="card charts"><h3>🗺 AIRPORT CHARTS</h3>`;
+  if (aps.length){
+    h += `<div class="sbrow" style="margin-bottom:12px">${aps.map(([l,i]) => `<a class="btn c" style="text-decoration:none" target="_blank" href="https://chartfox.org/">${l} · ${esc(i)} (ChartFox)</a>`).join("")}</div>`;
+  }
+  h += `<div class="sbrow"><input id="manualIcao" placeholder="ICAO เช่น VTBS" maxlength="4" style="text-transform:uppercase;width:120px"><button class="btn c" onclick="const i=$('manualIcao').value.trim(); if(i.length===4) window.open('https://chartfox.org/','_blank')">เปิด ChartFox</button></div></div>`;
+  return h;
+}
+
+function limitsHTML(){
+  const data = LIMITATIONS_DATA[st.ac] || [];
+  return `<div class="card"><h3>⚙️ LIMITATIONS · ${AC().name}</h3><table class="nav"><tr><th>LIMITATION</th><th>VALUE</th></tr>${data.map(([k,v]) => `<tr><td><b>${k}</b></td><td><b style="color:var(--accent)">${v}</b></td></tr>`).join("")}</table></div>`;
+}
+
+function qrhHTML(){
+  return `<div class="card" style="border-color:var(--emer)"><h3 style="color:var(--emer)">🚨 QRH EMERGENCY (MEMORY ITEMS)</h3>
+    <div class="emer-t" style="margin-bottom:12px"><b>1. Engine Fire / Severe Damage:</b><br>• Thrust Lever -> IDLE · ENG MASTER -> OFF · FIRE P/B -> PUSH · AGENT 1 -> DISCH</div>
+    <div class="emer-t" style="margin-bottom:12px"><b>2. Emergency Descent:</b><br>• Oxygen Masks -> USE · Signs -> ON · Descent -> INITIATE · Thrust -> IDLE · Speed brake -> FULL</div>
+  </div>`;
+}
+
+function perfDefaults(){
+  const d = st.sbData, a32 = st.ac === "a32nx";
+  let windDir = 0, windSpd = 0, rwyHdg = a32 ? 10 : 30;
+  if (d?.origin) {
+    if (d.origin.plan_rwy) {
+      let r = d.origin.plan_rwy.replace(/\D/g,'');
+      if (r) rwyHdg = parseInt(r) * 10;
+    }
+    const metar = metarOf(d.origin, d.weather, "orig");
+    const match = metar.match(/(\d{3})(\d{2,3})(G\d+)?KT/);
+    if (match) {
+      windDir = parseInt(match[1]);
+      windSpd = parseInt(match[2]);
+    }
+  }
+  return {
+    tow: toKg(d?.weights?.est_tow, d) || (a32 ? 68000 : 21000),
+    ldw: toKg(d?.weights?.est_ldw, d) || (a32 ? 60000 : 20000),
+    temp: metarTemp(metarOf(d?.origin, d?.weather, "orig")) ?? 25,
+    cg: 25.0,
+    rwyHdg, windDir, windSpd
+  };
+}
+
+function calculatePerf(){
+  const w = parseFloat($("calcWeight").value) || 68000;
+  const lw = parseFloat($("calcLdw").value) || w * 0.88;
+  const temp = parseFloat($("calcTemp").value) || 25;
+  const cg = parseFloat($("calcCG").value) || 25;
+  const a32 = st.ac === "a32nx";
+  let v1, vr, v2, vls, vapp, extra = "", trimText = "", warn = "";
+
+  if (a32){
+    v1 = Math.round(115 + (w - 50000) / 1500);
+    vr = v1 + 5; v2 = vr + 7;
+    vls = Math.round(61 + (lw / 1000) * 1.05);
+    vapp = vls + 5;
+    const flex = Math.max(35, Math.round(65 - (temp - 15) * 0.8));
+    extra = `• FLEX Temp: <b>${flex}°C</b> (CONF 1+F)`;
+    const tv = ((25 - cg) * 0.3);
+    trimText = Math.abs(tv) < 0.05 ? "0.0" : (tv > 0 ? "UP " : "DN ") + Math.abs(tv).toFixed(1);
+    if (w > 79000) warn += "⚠️ TOW เกิน MTOW<br>";
+    if (lw > 67400) warn += "⚠️ LDW เกิน MLW<br>";
+  } else {
+    v1 = Math.round(95 + (w - 15000) / 500);
+    vr = v1 + 4; v2 = vr + 6;
+    vls = Math.round(87 + (lw - 15000) / 800);
+    vapp = vls + 5;
+    extra = `• Takeoff Power: <b>TO (Flaps 15)</b>`;
+    trimText = (2.5 + cg * 0.1).toFixed(1) + "° UP";
+    if (w > 23000) warn += "⚠️ TOW เกิน MTOW<br>";
+    if (lw > 22350) warn += "⚠️ LDW เกิน MLW<br>";
+  }
+
+  $("calcResult").innerHTML = `${warn ? `<span style="color:var(--emer)">${warn}</span>` : ""}
+    <b>TAKEOFF (${a32 ? 'A32NX' : 'ATR 72'})</b><br>
+    • V1 <b>${v1}</b> · VR <b>${vr}</b> · V2 <b>${v2}</b> KIAS<br>
+    ${extra}<br>
+    • Pitch Trim: <b style="color:var(--accent)">${trimText}</b><br>
+    <b>LANDING</b><br>
+    • Vapp ≈ <b style="color:var(--accent);font-size:1.05rem">${vapp} KIAS</b>`;
+}
+
+function calculateCrosswind(){
+  const rwyHdg = parseFloat($("calcRwyHdg").value) || 0, windDir = parseFloat($("calcWindDir").value) || 0, windSpd = parseFloat($("calcWindSpd").value) || 0;
+  let diff = (windDir - rwyHdg) * Math.PI / 180;
+  let headwind = Math.round(windSpd * Math.cos(diff)), crosswind = Math.round(Math.abs(windSpd * Math.sin(diff)));
+  let maxCross = st.ac === 'a32nx' ? 38 : 35;
+  let warning = crosswind > maxCross ? `<span style="color:var(--emer)">⚠️ ลมข้างเกินลิมิต (${maxCross} kt)!<br></span>` : "";
+  $("crosswindResult").innerHTML = `${warning}• Headwind: <b>${headwind} kt</b><br>• Crosswind: <b style="color:${crosswind > maxCross ? 'var(--emer)' : 'var(--accent)'}">${crosswind} kt</b>`;
+}
+
+function syncPerfFromSB(){
+  const p = perfDefaults();
+  if($("calcWeight")) $("calcWeight").value = p.tow;
+  if($("calcLdw")) $("calcLdw").value = p.ldw;
+  if($("calcTemp")) $("calcTemp").value = p.temp;
+  if($("calcCG")) $("calcCG").value = p.cg;
+  if($("calcRwyHdg")) $("calcRwyHdg").value = p.rwyHdg;
+  if($("calcWindDir")) $("calcWindDir").value = p.windDir;
+  if($("calcWindSpd")) $("calcWindSpd").value = p.windSpd;
+  calculatePerf();
+  calculateCrosswind();
+  alert("ซิงค์ข้อมูลจาก SimBrief สำเร็จ ✓");
+}
+
+function perfHTML(){
+  const a = AC(), p = perfDefaults();
+  return `<div class="card calc"><h3>🧮 PERFORMANCE, VAPP, TRIM & CROSSWIND</h3>
+    ${st.sbData ? `<button class="btn g" style="margin-bottom:12px;width:100%" onclick="syncPerfFromSB()">🔄 ซิงค์ข้อมูลล่าสุดจาก SimBrief</button>` : `<div class="msg" style="margin-bottom:10px">ยังไม่ได้โหลดไฟล์ SimBrief ในแท็บ Briefing</div>`}
+    <div class="calc-grid">
+      <div class="calc-field"><label>TOW (kg)</label><input type="number" id="calcWeight" value="${p.tow}"></div>
+      <div class="calc-field"><label>LDW (kg)</label><input type="number" id="calcLdw" value="${p.ldw}"></div>
+      <div class="calc-field"><label>OAT (°C)</label><input type="number" id="calcTemp" value="${p.temp}"></div>
+      <div class="calc-field"><label>CG (%MAC)</label><input type="number" step="0.1" id="calcCG" value="${p.cg}"></div>
+      <div class="calc-field"><label>Runway (°)</label><input type="number" id="calcRwyHdg" value="${p.rwyHdg}"></div>
+      <div class="calc-field"><label>Wind Dir (°)</label><input type="number" id="calcWindDir" value="${p.windDir}"></div>
+      <div class="calc-field" style="grid-column: span 2"><label>Wind Spd (KT)</label><input type="number" id="calcWindSpd" value="${p.windSpd}"></div>
+    </div>
+    <div class="sbrow" style="margin-top:8px">
+      <button class="btn p" style="flex:1" onclick="calculatePerf(); calculateCrosswind();">คำนวณทั้งหมด</button>
+    </div>
+    <div class="calc-res" id="calcResult">กดคำนวณเพื่อดู V-Speeds, FLEX และ Trim</div>
+    <div class="calc-res" id="crosswindResult" style="margin-top:8px">กดคำนวณเพื่อดูลมข้าง</div></div>`;
+}
+
+function render(){
+  const a = AC(), s = cur(), P = a.phases;
+  if (s.phase >= P.length) s.phase = 0;
+  $("acSel").value = st.ac;
+  $("acTitle").textContent = a.name;
+  $("source").textContent = a.source;
+
+  if ($("sidebarPhaseList")) {
+    $("sidebarPhaseList").innerHTML = P.map((ph,i) => `<button class="phase-btn ${i===s.phase?'active':''} ${isDone(i)?'done':''}" onclick="setPhase(${i})">${ph.name}</button>`).join("");
+  }
+
+  let h = "";
+  if (st.view === "brief") h = briefHTML();
+  else if (st.view === "scratch") h = scratchHTML();
+  else if (st.view === "charts") h = chartsHTML();
+  else if (st.view === "perf") h = perfHTML();
+  else if (st.view === "lim") h = limitsHTML();
+  else if (st.view === "qrh") h = qrhHTML();
+  else {
+    const p = P[s.phase], c = ck(s.phase);
+    const K = keys(p), n = K.filter(k => c[k]).length, next = K.find(k => !c[k]);
+    const last = s.phase === P.length - 1;
+
+    h += `<div class="phase-select-bar">
+      <span>เฟสบิน:</span>
+      <select id="mobilePhaseSel">${P.map((ph,i) => `<option value="${i}" ${i===s.phase?'selected':''}>${ph.name} ${isDone(i)?'✓':''}</option>`).join("")}</select>
+    </div>`;
+
+    h += `<div class="phase-title"><h2>${p.name}</h2><span class="count">${n}/${K.length}</span></div>`;
+    h += `<div class="bar"><div style="width:${K.length ? n / K.length * 100 : 0}%"></div></div>`;
+    if (K.length && !next) h += `<div class="complete" style="display:block">PHASE COMPLETE ✓</div>`;
+
+    const row = (k, html, cls = "") => `<div class="item ${cls} ${c[k]?'checked':''} ${k===next?'next':''}" data-k="${k}"><div class="box"></div><div class="body">${html}</div></div>`;
+
+    if (p.steps){
+      h += `<div class="sec-h">ขั้นตอนปฏิบัติ</div>`;
+      h += p.steps.map((x,i) => x.startsWith(">") ? row("s"+i, `<span class="lbl">พูดกับ FO</span><div class="say-t">"${x.slice(1).trim()}"</div>`, "say") : row("s"+i, `<div class="do-t">${x}</div>`)).join("");
+    }
+    if (p.fo){
+      h += `<div class="sec-h">FO ทำเอง</div><ul class="fo">${p.fo.map(x => typeof x === "string" ? `<li>${x}</li>` : `<li>${x.c} — <b>${x.r}</b></li>`).join("")}</ul>`;
+    }
+    if (p.cl && p.cl.length){
+      h += `<div class="sec-h">CHECKLIST</div>`;
+      h += p.cl.map((it,i) => (it.sec ? `<div class="sub-h">${it.sec}</div>` : "") + row("c"+i, `<div class="row"><span class="c">${it.c}</span><span class="dots"></span><span class="r">${it.r}</span></div>`)).join("");
+    }
+
+    $("footerArea").style.display = "flex";
+    const btn = $("action");
+    btn.textContent = next ? "ติ๊กข้อถัดไป" : last ? "จบเที่ยวบิน ✓" : "เฟสถัดไป →";
+    btn.disabled = !next && last;
+  }
+
+  if (st.view !== "checklist") $("footerArea").style.display = "none";
+  $("viewContainer").innerHTML = h;
+
+  if ($("mobilePhaseSel")) {
+    $("mobilePhaseSel").onchange = e => { setPhase(+e.target.value); };
+  }
+}
+
+function setView(v){ st.view = v; save(); render(); scrollTo(0,0); }
+function setPhase(i){ cur().phase = i; save(); render(); scrollTo(0,0); }
+function go(d){ const t = cur().phase + d; if (t >= 0 && t < AC().phases.length) setPhase(t); }
+function act(){
+  const p = AC().phases[cur().phase], c = ck(cur().phase), next = keys(p).find(k => !c[k]);
+  if (!next) return go(1);
+  c[next] = true; save(); render();
+}
+
+$("acSel").onchange = e => { st.ac = e.target.value; save(); render(); scrollTo(0,0); };
+$("themeBtn").onclick = () => {
+  let idx = themes.indexOf(st.theme);
+  st.theme = themes[(idx + 1) % themes.length];
+  save(); applyTheme();
+};
+$("mainArea").onclick = e => {
+  const el = e.target.closest(".item"); if (!el) return;
+  const c = ck(cur().phase), k = el.dataset.k;
+  c[k] = !c[k]; save(); render();
+};
+$("action").onclick = act;
+$("resetPhase").onclick = () => { cur().checked[cur().phase] = {}; save(); render(); };
+
+applyTheme();
+render();
+</script>
+</body>
+</html>
