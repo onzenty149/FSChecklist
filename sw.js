@@ -1,6 +1,6 @@
 // แก้ไฟล์ในโปรเจกต์ทุกครั้ง ให้เปลี่ยนเลขเวอร์ชัน
 const PREFIX = "fschecklist-";
-const CACHE = PREFIX + "v3";
+const CACHE = PREFIX + "v5";
 const CORE = ["./", "./index.html", "./manifest.json", "./icon-192.png", "./icon-512.png", "./icon-maskable-512.png", "./apple-touch-icon.png"];
 const FONT_HOSTS = ["fonts.googleapis.com", "fonts.gstatic.com"];
 
