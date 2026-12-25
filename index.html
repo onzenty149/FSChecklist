@@ -1,0 +1,1327 @@
+<!DOCTYPE html>
+<html lang="th">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover, user-scalable=no">
+<meta name="theme-color" content="#0f151e">
+<meta name="color-scheme" content="dark light">
+<meta name="description" content="FS Checklist - EFB checklist สำหรับ Microsoft Flight Simulator">
+<meta name="mobile-web-app-capable" content="yes">
+<meta name="apple-mobile-web-app-capable" content="yes">
+<meta name="apple-mobile-web-app-status-bar-style" content="black-translucent">
+<meta name="apple-mobile-web-app-title" content="FS Checklist">
+<link rel="manifest" href="./manifest.json">
+<link rel="icon" type="image/png" sizes="192x192" href="./icon-192.png">
+<link rel="apple-touch-icon" href="./apple-touch-icon.png">
+<title>FS Checklist</title>
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link href="https://fonts.googleapis.com/css2?family=Jost:wght@400;500;600;700&family=JetBrains+Mono:wght@400;600;700&family=Noto+Sans+Thai:wght@400;600;700&display=swap" rel="stylesheet">
+<style>
+:root{--bg:#0f151e;--panel:#161f2c;--hover:#1e2a3a;--line:#263448;--line-2:#3b4d66;--text:#dbe4ef;--muted:#8fa0b7;--accent:#38bdf8;--ok:#34d399;--warn:#f59e0b;--emer:#f87171;--on-accent:#08202e;--mono:'JetBrains Mono','Noto Sans Thai',ui-monospace,monospace;--sans:'Jost','Noto Sans Thai',system-ui,sans-serif}
+body.night{--bg:#140c0d;--panel:#1c1112;--hover:#271819;--line:#3a2224;--line-2:#573235;--text:#e8bcbc;--muted:#a87a7a;--accent:#f29c9c;--ok:#d08585;--warn:#dc9560;--emer:#f87171;--on-accent:#140c0d}
+body.light{--bg:#eef1f5;--panel:#fbfcfd;--hover:#e3eaf2;--line:#c9d3df;--line-2:#8c9bae;--text:#1b2738;--muted:#4d5c70;--accent:#04608c;--ok:#0f6b49;--warn:#8f5300;--emer:#b4232a;--on-accent:#fff}
+*{box-sizing:border-box;margin:0;padding:0;-webkit-tap-highlight-color:transparent}
+html,body{height:100%;overflow:hidden;overscroll-behavior:none;-webkit-text-size-adjust:100%}
+body{position:fixed;inset:0;width:100%;display:flex;flex-direction:column;height:100vh;height:100dvh;background:var(--bg);color:var(--text);font:16px/1.65 var(--sans);touch-action:manipulation}
+button,select,input,textarea{font:500 16px var(--sans);color:var(--text);background:var(--hover);border:1px solid var(--line);border-radius:8px;min-height:46px;padding:6px 12px}
+button{cursor:pointer;touch-action:manipulation}button:active{filter:brightness(1.15)}button:disabled{opacity:.4;cursor:default}
+:focus-visible{outline:2px solid var(--accent);outline-offset:2px}
+.sr-only{position:absolute;width:1px;height:1px;overflow:hidden;clip-path:inset(50%)}
+#updBar{position:fixed;left:50%;transform:translateX(-50%);top:calc(8px + env(safe-area-inset-top));z-index:100;display:flex;align-items:center;gap:8px;flex-wrap:wrap;justify-content:center;max-width:calc(100% - 16px);background:var(--panel);border:1px solid var(--accent);border-radius:10px;padding:8px 10px;box-shadow:0 8px 24px rgba(0,0,0,.4);font-size:14px}
+#updBar[hidden]{display:none}
+#updBar button{min-height:38px;padding:4px 12px;font-size:14px}
+#updBar .go{background:var(--accent);color:var(--on-accent);border-color:var(--accent);font-weight:700}
+.hdr{display:grid;grid-template-columns:minmax(0,1fr) auto auto auto auto;grid-template-areas:"id utc chrono speech theme" "ac ac ac ac qrh" "fma fma fma fma fma";gap:6px;background:var(--panel);border-bottom:1px solid var(--line);padding:calc(8px + env(safe-area-inset-top)) max(12px,env(safe-area-inset-right)) 8px max(12px,env(safe-area-inset-left));flex-shrink:0}
+.ident{grid-area:id;min-width:0;align-self:center}
+.top h1{font-size:17px;font-weight:600;line-height:1.2}.top small{display:block;font-size:11px;color:var(--muted);white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
+.utc{grid-area:utc;align-self:center;font:600 12px var(--mono);color:var(--muted);font-variant-numeric:tabular-nums}
+.hdr-chrono{grid-area:chrono;align-self:center;display:flex;align-items:center;gap:4px;background:var(--hover);border:1px solid var(--line);border-radius:6px;padding:2px 6px}
+.hdr-chrono-time{font:600 12px var(--mono);color:var(--ok);min-width:38px;text-align:center}
+.hdr-chrono button{min-height:28px;padding:1px 6px;font-size:10px;background:transparent;border:1px solid var(--line);border-radius:4px;color:var(--muted)}
+.hdr-chrono button:hover{color:var(--accent);border-color:var(--accent)}
+
+.hdr-speech{grid-area:speech;align-self:center;min-height:36px;padding:0 8px;font-size:13px;background:var(--hover);border:1px solid var(--line);border-radius:6px;color:var(--muted)}
+.hdr-speech.on{color:var(--accent);border-color:var(--accent);background:rgba(56,189,248,.1)}
+
+#acSel{grid-area:ac;min-width:0;width:100%;min-height:44px}#themeBtn{grid-area:theme;min-width:44px;min-height:44px}
+.panic-btn{grid-area:qrh;color:var(--emer);border-color:var(--emer);background:transparent;min-height:44px}
+.fma{grid-area:fma;display:grid;grid-template-columns:1.7fr 1fr 1fr 1fr;align-items:stretch;text-align:center;border-top:1px solid var(--line);padding-top:4px;margin-top:2px}
+.fma-cell{padding:2px 4px;min-width:0;min-height:0;background:transparent;border:0;border-radius:0;display:flex;flex-direction:column;justify-content:center}.fma-cell+.fma-cell{border-left:1px solid var(--line)}
+.fma-k{display:block;font-size:clamp(9px,2.4vw,10px);color:var(--muted);line-height:1.3}
+.fma-cell b{display:block;font:600 clamp(10px,3vw,13px)/1.2 var(--mono);white-space:normal;overflow-wrap:anywhere;word-break:normal}
+.cy{color:var(--accent)}.gn{color:var(--ok)}
+.app-container{flex:1;min-height:0;display:flex;flex-direction:column}
+.side{display:none}
+.main-content{flex:1;min-height:0;overflow-y:auto;overflow-x:hidden;-webkit-overflow-scrolling:touch;overscroll-behavior:contain;touch-action:pan-y;padding:14px max(14px,env(safe-area-inset-right)) 24px max(14px,env(safe-area-inset-left))}
+footer{display:flex;gap:6px;padding:8px 12px;background:var(--panel);border-top:1px solid var(--line);flex-shrink:0;align-items:center}
+footer button{min-height:48px;padding:6px 10px;font-size:15px}
+#resetPhase{flex:1;color:var(--emer);background:transparent}
+#undoBtn{flex:1;border-color:var(--line-2)}
+#skipBtn{flex:0 1 70px;color:var(--warn);background:transparent}
+#action{flex:2;background:var(--accent);border-color:var(--accent);color:var(--on-accent);font-weight:600}
+.keys{display:grid;grid-template-columns:repeat(7,minmax(0,1fr));gap:2px;background:var(--panel);border-top:1px solid var(--line);padding:4px max(4px,env(safe-area-inset-right)) 4px max(4px,env(safe-area-inset-left));flex-shrink:0}
+.dock-btn{display:flex;flex-direction:column;align-items:center;justify-content:center;gap:2px;min-width:0;min-height:46px;padding:2px 0;font-size:10px;color:var(--muted);background:transparent;border-color:transparent}
+.ico{width:18px;height:18px;fill:none;stroke:currentColor;stroke-width:1.6;stroke-linecap:round;stroke-linejoin:round}
+.dock-btn.active{color:var(--accent);background:var(--hover);border-color:var(--line-2)}
+#viewContainer{max-width:780px;margin:0 auto;display:flex;flex-direction:column;gap:12px}
+.phase-select-bar{display:flex;align-items:center;gap:8px;font-size:12px;color:var(--muted)}.phase-select-bar select{flex:1;min-width:0;min-height:40px}
+.phase-title{display:flex;justify-content:space-between;align-items:baseline;gap:8px;margin-top:4px}.phase-title h2{font-size:20px;font-weight:600}
+.count{font:600 15px var(--mono);color:var(--accent)}
+.bar{height:6px;flex-shrink:0;background:var(--line);border-radius:3px;overflow:hidden}.bar div{height:100%;background:var(--ok);transition:width .3s}
+.sec-h{font-size:13px;font-weight:600;color:var(--muted);margin-top:12px}
+.item{display:flex;align-items:center;gap:12px;min-height:54px;padding:10px 14px;background:var(--panel);border:1px solid var(--line);border-radius:8px;cursor:pointer;user-select:none;-webkit-user-select:none;-webkit-touch-callout:none}
+.led-box{flex:0 0 22px;height:22px;border:1.5px solid var(--line-2);border-radius:5px;display:grid;place-items:center;font:700 14px var(--mono)}
+.body{flex:1;min-width:0;overflow-wrap:anywhere}
+.row{display:flex;flex-wrap:wrap;justify-content:space-between;align-items:baseline;gap:2px 10px}
+.c{font-weight:500}.r{margin-left:auto;text-align:right;font:600 15px var(--mono);color:var(--accent)}
+.lbl{font-size:11px;color:var(--warn)}.say-t{font-weight:600;color:var(--warn)}.say-n{display:block;font-size:13px;color:var(--muted)}
+.item.say{border-left:3px solid var(--warn)}
+.item.next{background:var(--hover);border-color:var(--accent);border-left:5px solid var(--accent);min-height:76px;font-size:18px}
+.item.next .c,.item.next .do-t{color:var(--accent)}
+.item.next .led-box{border-color:var(--accent)}
+.item.next .body::before{content:"NEXT";display:block;font:700 10px var(--mono);color:var(--accent);margin-bottom:2px}
+.item.checked{display:none}
+.item.checked .led-box::after{content:"✓";color:var(--ok)}
+.item.skipped{background:rgba(245,158,11,.08);border:1.5px dashed var(--warn);border-left:5px solid var(--warn)}
+.item.skipped .led-box{border-color:var(--warn);color:var(--warn)}.item.skipped .led-box::after{content:"!"}
+.item.skipped .body::after{content:"SKIPPED · รอดำเนินการ";display:block;font:600 11px var(--mono);color:var(--warn);margin-top:4px}
+.hw{color:var(--warn);font-family:var(--mono)}.ha{color:var(--accent);font-family:var(--mono)}
+.done-group{margin-top:16px;border-top:1px solid var(--line);padding-top:10px;display:flex;flex-direction:column;gap:4px}
+.done-head{display:flex;justify-content:space-between;align-items:center;width:100%;min-height:42px;background:var(--panel);color:var(--ok);font-weight:600;font-size:14px;border:none;padding:0 12px}
+.done-group .item{display:flex!important;min-height:42px;padding:6px 12px;opacity:.75}
+.done-group[data-open="false"] .item{display:none!important}
+.fo{list-style:none;background:var(--panel);border-radius:8px;padding:8px 14px}.fo li{padding:6px 0;font-size:14px;color:var(--muted)}.fo li+li{border-top:1px solid var(--line)}.fo b{color:var(--text)}
+.complete{text-align:center;padding:12px;border:1px solid var(--ok);border-radius:8px;color:var(--ok);font-weight:600}
+.card{background:var(--panel);border:1px solid var(--line);border-radius:8px;padding:16px}.card h3{font-size:15px;font-weight:600;margin-bottom:10px}
+.kv{display:grid;grid-template-columns:repeat(auto-fill,minmax(110px,1fr));gap:8px}.kv div{background:var(--hover);border-radius:6px;padding:8px 10px;min-width:0}
+.kv span{display:block;font-size:11px;color:var(--muted)}.kv b{font:600 15px var(--mono);color:var(--accent);overflow-wrap:anywhere}
+.mono{font:13px/1.6 var(--mono);background:var(--bg);border-radius:6px;padding:10px;white-space:pre-wrap;overflow-wrap:anywhere}
+.sbrow{display:flex;gap:8px;flex-wrap:wrap;align-items:center}input[type=file]{max-width:100%}input[type=text]{flex:1;min-width:120px}
+.btn.c,.btn.p{color:var(--accent);border-color:var(--line-2)}.btn.p{width:100%}.btn.solid{background:var(--accent);color:var(--on-accent);font-weight:700}
+.msg{font-size:13px;color:var(--muted);margin-top:6px}
+.nav{width:100%;border-collapse:collapse;font:13px var(--mono)}.nav th,.nav td{border-bottom:1px solid var(--line);padding:8px 6px;text-align:left;vertical-align:top}.nav th{color:var(--muted)}.nav td:last-child{color:var(--accent);font-weight:600}
+.calc-grid{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:10px;margin-bottom:10px}.calc-field{display:flex;flex-direction:column;gap:4px;min-width:0}.calc-field label{font-size:11px;color:var(--muted)}.calc-field input,.calc-field select{width:100%;font-family:var(--mono)}
+.calc-res{margin-top:10px;background:var(--bg);border-radius:6px;padding:12px;font:13px/1.9 var(--mono)}.calc-res b{color:var(--accent)}
+.seg{display:inline-flex;border:1px solid var(--line-2);border-radius:8px;overflow:hidden}
+.seg button{border:0;border-radius:0;min-height:38px;padding:4px 16px;background:transparent;color:var(--muted);font:600 14px var(--mono)}
+.seg button.on{background:var(--accent);color:var(--on-accent)}
+.alert{background:rgba(248,113,113,.15);border:1px solid var(--emer);color:var(--emer);padding:10px;border-radius:6px;font-weight:600;font-size:13px;margin-bottom:12px}
+.note{text-align:center;font-size:11px;color:var(--muted);margin-top:16px}
+.picker{display:grid;grid-template-columns:repeat(auto-fill,minmax(150px,1fr));gap:10px}
+.pick{min-height:72px;background:var(--panel);font-weight:600;line-height:1.35}
+.pick.last{background:var(--accent);border-color:var(--accent);color:var(--on-accent)}
+.pick small{display:block;font-size:11px;font-weight:500;opacity:.75}
+#resetAll{display:block;margin:16px auto 0;width:100%;max-width:320px;color:var(--emer);border-color:var(--emer);background:transparent}
+.canvas-wrap{position:relative;background:var(--bg);border:1px solid var(--line);border-radius:8px;overflow:hidden;touch-action:none;height:380px;-webkit-user-select:none;user-select:none}
+#drawPad{display:block;width:100%;height:100%;cursor:crosshair;touch-action:none}
+body.drawing .main-content{overflow:hidden;touch-action:none}
+@media (max-width:520px){.calc-grid{grid-template-columns:1fr}}
+@media (max-width:767px){.main-content{order:1}footer{order:2}.keys{order:3;padding-bottom:calc(4px + env(safe-area-inset-bottom))}footer button{flex:1 1 0;min-width:0;padding:4px;font-size:14px}#action{flex:2 1 0}}
+@media (min-width:768px){
+ .hdr{grid-template-columns:200px auto auto auto auto 220px;grid-template-areas:"id utc chrono speech theme qrh" "ac ac ac ac ac ac" "fma fma fma fma fma fma";align-items:center;gap:10px}
+ .hdr .fma{border-top:0;margin-top:0;padding-top:0}
+ .app-container{display:grid;grid-template-columns:260px minmax(0,1fr);grid-template-rows:auto minmax(0,1fr) auto}
+ .keys{grid-area:1/1;grid-template-columns:1fr;gap:4px;border:0;border-right:1px solid var(--line);padding:10px}
+ .dock-btn{flex-direction:row;justify-content:flex-start;gap:10px;padding:8px 12px;font-size:13px}
+ .side{grid-area:2/1/4/2;display:block;min-height:0;overflow-y:auto;-webkit-overflow-scrolling:touch;overscroll-behavior:contain;background:var(--panel);border-right:1px solid var(--line);border-top:1px solid var(--line);padding:14px 10px calc(14px + env(safe-area-inset-bottom))}
+ .main-content{grid-area:1/2/3/3;padding:18px 24px 24px}
+ footer{grid-area:3/2;justify-content:center;padding-bottom:calc(8px + env(safe-area-inset-bottom))}
+ #resetPhase,#undoBtn{flex:0 1 140px}#skipBtn{flex:0 1 90px}#action{flex:0 1 340px}
+ .phase-select-bar{display:none}
+ .side h2{font-size:13px;font-weight:600;color:var(--muted);margin:4px 4px 6px}
+ .phase-list{display:flex;flex-direction:column;gap:2px}
+ .phase-btn{display:flex;justify-content:space-between;align-items:center;gap:6px;width:100%;text-align:left;font-size:13px;background:transparent;border-color:transparent;color:var(--muted)}
+ .phase-btn.done{color:var(--ok)}.phase-btn.done::after{content:"✓"}
+ .phase-btn.held::after{content:"!";color:var(--warn);font-weight:700}
+ .phase-btn.active{color:var(--accent);background:var(--hover);box-shadow:inset 3px 0 var(--accent)}
+ #viewContainer{max-width:1100px}
+ .canvas-wrap{height:480px}
+}
+@media (min-width:1024px){
+ .app-container{grid-template-columns:240px minmax(0,1fr)}
+ .main-content{padding:20px 28px 28px}
+ #viewContainer{max-width:none;width:100%}
+ .item{min-height:62px;padding:12px 18px;font-size:17px}
+ .item.next{min-height:86px;font-size:19px}
+ footer button{min-height:54px;font-size:16px}
+ #resetPhase,#undoBtn{flex:0 1 170px}#skipBtn{flex:0 1 110px}#action{flex:0 1 420px}
+ .canvas-wrap{height:min(580px,calc(100dvh - 280px))}
+}
+</style>
+</head>
+<body>
+<div id="updBar" role="status" hidden>
+  <span>มีเวอร์ชันใหม่พร้อมใช้งาน</span>
+  <button class="go" id="updGo">อัปเดต</button>
+  <button id="updLater">ภายหลัง</button>
+</div>
+<header class="hdr">
+  <div class="ident"><div class="top"><h1 id="acTitle">FS Checklist</h1><small id="source">Avionics & Systems OS</small></div></div>
+  <div class="utc" id="utcClock" aria-label="UTC time">--:--:-- UTC</div>
+  <div class="hdr-chrono" aria-label="Flight Chrono">
+    <span class="hdr-chrono-time" id="hdrChronoDisp">00:00</span>
+    <button id="hdrChronoToggle" onclick="toggleHdrChrono()">START</button>
+    <button onclick="resetHdrChrono()">RST</button>
+  </div>
+  <button class="hdr-speech" id="hdrSpeechBtn" onclick="toggleSpeech()" title="เปิด/ปิดเสียงอ่านเช็กลิสต์">🔊 VOICE</button>
+  <button class="panic-btn" id="qrhBtn" aria-label="QRH memory items">QRH</button>
+  <button id="themeBtn" title="สลับโหมดสี">DIM</button>
+  <label class="sr-only" for="acSel">เลือกเครื่องบิน</label>
+  <select id="acSel"></select>
+  <div class="fma" aria-live="polite">
+    <div class="fma-cell"><span class="fma-k">PHASE</span><b id="fmaPhase" class="gn">—</b></div>
+    <div class="fma-cell"><span class="fma-k">REMAIN</span><b id="fmaLeft" class="cy">—</b></div>
+    <div class="fma-cell"><span class="fma-k">PROG</span><b id="fmaProg">—</b></div>
+    <button type="button" class="fma-cell" id="doneToggle" aria-expanded="false"><span class="fma-k">DONE</span><b id="fmaDone">—</b></button>
+  </div>
+</header>
+<div class="app-container">
+<nav class="keys" aria-label="System pages">
+  <button class="dock-btn" data-view="home"><svg class="ico" viewBox="0 0 24 24" aria-hidden="true"><path d="m3 9 9-7 9 7v11a2 2 0 0 1-2 2H5a2 2 0 0 1-2-2z"/><polyline points="9 22 9 12 15 12 15 22"/></svg>Home</button>
+  <button class="dock-btn" data-view="checklist"><svg class="ico" viewBox="0 0 24 24" aria-hidden="true"><path d="m3 17 2 2 4-4"/><path d="m3 7 2 2 4-4"/><path d="M13 6h8M13 12h8M13 18h8"/></svg>Checklist</button>
+  <button class="dock-btn" data-view="brief"><svg class="ico" viewBox="0 0 24 24" aria-hidden="true"><rect x="8" y="2" width="8" height="4" rx="1"/><path d="M16 4h2a2 2 0 0 1 2 2v14a2 2 0 0 1-2 2H6a2 2 0 0 1-2-2V6a2 2 0 0 1 2-2h2"/><path d="M8 12h8M8 16h5"/></svg>Brief</button>
+  <button class="dock-btn" data-view="perf"><svg class="ico" viewBox="0 0 24 24" aria-hidden="true"><path d="m12 14 4-4"/><path d="M3.34 19a10 10 0 1 1 17.32 0"/></svg>Perf</button>
+  <button class="dock-btn" data-view="scratch"><svg class="ico" viewBox="0 0 24 24" aria-hidden="true"><path d="M12 20h9"/><path d="M16.5 3.5a2.1 2.1 0 0 1 3 3L7 19l-4 1 1-4Z"/></svg>Scratch</button>
+  <button class="dock-btn" data-view="charts"><svg class="ico" viewBox="0 0 24 24" aria-hidden="true"><path d="M9 3 3 6v15l6-3 6 3 6-3V3l-6 3-6-3z"/><path d="M9 3v15M15 6v15"/></svg>Charts</button>
+  <button class="dock-btn" data-view="lim"><svg class="ico" viewBox="0 0 24 24" aria-hidden="true"><path d="M4 21v-7M4 10V3M12 21v-9M12 8V3M20 21v-5M20 12V3M1 14h6M9 8h6M17 16h6"/></svg>Limits</button>
+</nav>
+<aside class="side"><h2>Flight phases</h2><div class="phase-list" id="sidebarPhaseList"></div></aside>
+<main class="main-content" id="mainArea">
+  <div id="viewContainer"></div>
+  <p class="note">DESIGNED FOR MICROSOFT FLIGHT SIMULATOR · NOT FOR REAL-WORLD NAVIGATION</p>
+  <button type="button" id="resetAll">เที่ยวบินใหม่ (ล้างข้อมูลทั้งหมด)</button>
+</main>
+<footer id="footerArea">
+  <button id="resetPhase">รีเซ็ตเฟส</button>
+  <button id="undoBtn">⟲ ย้อนกลับ</button>
+  <button id="skipBtn">ข้าม</button>
+  <button id="action">ติ๊กข้อถัดไป</button>
+</footer>
+</div>
+<script>
+"use strict";
+/* ================= iOS SCROLL LOCK ================= */
+const SCROLLERS = ".main-content, .side, .mono, select, input, textarea";
+document.addEventListener("touchmove", e => {
+  if (document.body.classList.contains("drawing")) { e.preventDefault(); return; }
+  if (e.touches.length > 1) { e.preventDefault(); return; }
+  const sc = e.target.closest && e.target.closest(SCROLLERS);
+  if (!sc || sc.scrollHeight <= sc.clientHeight + 1) {
+    if (!(e.target.closest && e.target.closest("select,input,textarea"))) e.preventDefault();
+  }
+}, {passive:false});
+function antiBounce(el){
+  el.addEventListener("touchstart", () => {
+    const max = el.scrollHeight - el.clientHeight;
+    if (max <= 0) return;
+    if (el.scrollTop <= 0) el.scrollTop = 1;
+    else if (el.scrollTop >= max) el.scrollTop = max - 1;
+  }, {passive:true});
+}
+["gesturestart","gesturechange","gestureend"].forEach(t => document.addEventListener(t, e => e.preventDefault(), {passive:false}));
+document.addEventListener("dblclick", e => { if (!e.target.closest("input,textarea")) e.preventDefault(); }, {passive:false});
+
+/* ================= WAKE LOCK ================= */
+let wakeLock = null;
+async function requestWakeLock(){ try{ if('wakeLock' in navigator && document.visibilityState==='visible') wakeLock = await navigator.wakeLock.request('screen'); }catch(e){} }
+document.addEventListener('visibilitychange', () => { if (document.visibilityState === 'visible') requestWakeLock(); });
+document.addEventListener('pointerdown', () => { if (!wakeLock || wakeLock.released) requestWakeLock(); }, {passive:true});
+requestWakeLock();
+
+/* ================= AUDIO & SPEECH (TTS) ================= */
+let audioCtx = null;
+function actx(){ if(!audioCtx) audioCtx = new (window.AudioContext||window.webkitAudioContext)(); if(audioCtx.state==='suspended') audioCtx.resume(); return audioCtx; }
+function tone(f,t0,dur,vol,f2){ const a=actx(),o=a.createOscillator(),g=a.createGain(); o.type='sine'; o.frequency.setValueAtTime(f,a.currentTime+t0); if(f2) o.frequency.exponentialRampToValueAtTime(f2,a.currentTime+t0+dur); g.gain.setValueAtTime(vol,a.currentTime+t0); g.gain.exponentialRampToValueAtTime(0.001,a.currentTime+t0+dur); o.connect(g); g.connect(a.destination); o.start(a.currentTime+t0); o.stop(a.currentTime+t0+dur); }
+function playClickSFX(){ try{ tone(700,0,0.04,0.2,150); }catch(e){} }
+function playCompleteSFX(){ try{ [523.25,659.25,783.99,1046.5].forEach((f,i)=>tone(f,i*0.07,0.25,0.12)); }catch(e){} }
+
+function speak(text){
+  if (!st.speechEnabled || !('speechSynthesis' in window)) return;
+  try {
+    window.speechSynthesis.cancel();
+    const u = new SpeechSynthesisUtterance(text);
+    u.lang = 'en-US';
+    u.rate = 1.05;
+    window.speechSynthesis.speak(u);
+  } catch(e){}
+}
+function toggleSpeech(){
+  playClickSFX();
+  st.speechEnabled = !st.speechEnabled;
+  saveState();
+  const btn = $("hdrSpeechBtn");
+  if (btn) {
+    btn.classList.toggle("on", st.speechEnabled);
+    btn.textContent = st.speechEnabled ? "🔊 ON" : "🔊 VOICE";
+  }
+  if (st.speechEnabled) speak("Voice readout enabled.");
+  else if ('speechSynthesis' in window) window.speechSynthesis.cancel();
+}
+
+/* ================= HEADER CHRONO TIMER ================= */
+let hdrSec = 0, hdrRunning = false, hdrInterval = null;
+function formatHdrChrono(s){
+  const m = Math.floor(s/60), sec = s%60;
+  if (m >= 60) {
+    const h = Math.floor(m/60), rm = m%60;
+    return `${h}:${String(rm).padStart(2,'0')}:${String(sec).padStart(2,'0')}`;
+  }
+  return `${String(m).padStart(2,'0')}:${String(sec).padStart(2,'0')}`;
+}
+function updateHdrChronoUI(){
+  const disp = $("hdrChronoDisp"), btn = $("hdrChronoToggle");
+  if (disp) disp.textContent = formatHdrChrono(hdrSec);
+  if (btn) btn.textContent = hdrRunning ? "PAUSE" : "START";
+}
+function toggleHdrChrono(){
+  playClickSFX();
+  if (hdrRunning) {
+    hdrRunning = false;
+    clearInterval(hdrInterval);
+  } else {
+    hdrRunning = true;
+    hdrInterval = setInterval(() => {
+      hdrSec++;
+      updateHdrChronoUI();
+    }, 1000);
+  }
+  updateHdrChronoUI();
+}
+function resetHdrChrono(){
+  playClickSFX();
+  hdrRunning = false;
+  clearInterval(hdrInterval);
+  hdrSec = 0;
+  updateHdrChronoUI();
+}
+
+/* ================= LIMITATIONS & QRH ================= */
+const LIM = {
+  a320:[["Vmo / Mmo","350 KIAS / M0.82"],["Vfe CONF 1 / 1+F / 2 / 3 / FULL","230 / 215 / 200 / 185 / 177 KIAS"],["Vlo ext / ret · Vle","250 / 220 · 280 KIAS"],["MTOW","79,000 kg"],["MLW","67,400 kg"],["Max X-wind demonstrated","38 kt (gust)"]],
+  atr:[["Vmo","250 KIAS"],["Vfe FLAPS 15 / 30","185 / 150 KIAS"],["MTOW","23,000 kg"],["MLW","22,350 kg"],["Max X-wind (dry)","35 kt"]],
+  a359:[["Vmo / Mmo","340 KIAS / M0.89"],["MTOW","283,000 kg"],["MLW","207,000 kg"],["MZFW","195,700 kg"],["Max Altitude","43,100 ft"]],
+  a35k:[["Vmo / Mmo","340 KIAS / M0.89"],["MTOW","322,000 kg"],["MLW","236,000 kg"],["MZFW","223,000 kg"],["Max Altitude","41,450 ft"]],
+  a380:[["Vmo / Mmo","340 KIAS / M0.89"],["MTOW","575,000 kg"],["MLW","394,000 kg"],["MZFW","369,000 kg"],["Max Altitude","43,000 ft"]],
+  hjet:[["Vmo / Mmo","270 KIAS / M0.72"],["MTOW","4,853 kg (10,700 lb)"],["MLW","4,445 kg (9,800 lb)"],["Max Altitude","43,000 ft"]],
+  long:[["Vmo / Mmo","325 KIAS / M0.84"],["MTOW","17,917 kg (39,500 lb)"],["MLW","14,742 kg (32,500 lb)"],["Max Altitude","FL450"]],
+  c208:[["Vmo","175 KIAS"],["Vfe 10° / 20° / FULL","175 / 150 / 125 KIAS"],["MTOW","3,969 kg (8,750 lb)"],["Usable Fuel","332 US Gal"],["Engine","PT6A-114A (675 SHP)"]],
+  da40:[["Vne (Never Exceed)","178 KIAS"],["Vno / Vc (Structural Cruising)","129 KIAS"],["Va (Maneuvering Speed)","108 KIAS"],["Vfe (Flaps LDG / TO)","91 / 108 KIAS"],["MTOW","1,150 kg (2,535 lb)"],["Max X-wind demonstrated","25 kt"]],
+  da42:[["Vne (Never Exceed)","188 KIAS"],["Vno (Structural Cruising)","150 KIAS"],["Va (Maneuvering Speed)","112-126 KIAS"],["Vfe (Flaps LDG / TO)","111 / 137 KIAS"],["Vyse (Single Engine Best Rate)","82 KIAS"],["MTOW","1,999 kg (4,409 lb)"]],
+  cj4:[["Vmo / Mmo","305 KIAS / M0.77"],["Vfe Flaps 15° / 35°","200 / 160 KIAS"],["Vlo ext / ret","200 / 200 KIAS"],["MTOW","17,110 lbs (7,761 kg)"],["MLW","15,660 lbs (7,103 kg)"],["Max Operating Altitude","FL450"]],
+  kodiak100:[["Vmo","182 KIAS"],["Va (Maneuvering Speed)","142 KIAS"],["Vfe 10° / 20° / 35°","138 / 120 / 108 KIAS"],["MTOW","7,255 lbs (3,291 kg)"],["Max Operating Altitude","25,000 ft"],["Max Demonstrated X-wind","16 kt"]]
+};
+const QRH = {
+  airbus:[["ENG FIRE (ground/air)","THR LEVER (affected) IDLE · ENG MASTER OFF · FIRE P/B PUSH · AGENT 1 DISCH (after 10 s)"],["EMER DESCENT","CREW OXY MASKS ON · SIGNS ON · ALT target SET · HDG PULL · SPD/MACH PULL · THR IDLE · SPD BRK FULL"],["UNRELIABLE SPEED","AP/FD OFF · A/THR OFF · PITCH/THR per memory (below THR RED ALT: 15° / TOGA)"],["TCAS RA","AP OFF · FDs OFF · Follow RA (green zone)"],["WINDSHEAR","TOGA · SRS orders follow · do not change config"]],
+  atr:[["ENG FIRE AT TAKEOFF","PL (affected) FI · CL (affected) FTR then FUEL SO · FIRE HANDLE PULL · AGENT 1 DISCH"],["ENG FLAME OUT AT TAKEOFF","PL (affected) FI · CL (affected) FTR then FUEL SO · Climb Vmin"],["EMER DESCENT","OXY MASKS ON · PL FI · CL 100% OVRD · DESCENT initiate"],["UNRELIABLE SPEED","AP OFF · Pitch/Power per QRH table"]],
+  jet:[["ENG FIRE","THROTTLE (affected) IDLE / CUTOFF · FIRE switch PUSH · EXTINGUISHER DISCH"],["EMER DESCENT","OXY MASKS ON · THROTTLES IDLE · SPEED BRAKES EXTEND · DESCEND"],["CABIN DEPRESSURIZATION","OXY MASKS ON 100% · EMER DESCENT as required"]],
+  c208:[["ENGINE FIRE IN FLIGHT","POWER IDLE · PROP FEATHER · FUEL CONDITION CUTOFF · FUEL SHUTOFF OFF"],["ENGINE FAILURE AFTER TAKEOFF","AIRSPEED 85 KIAS (flaps up) · PROP FEATHER · FUEL CONDITION CUTOFF · LAND straight ahead"]],
+  da40:[["ENGINE FIRE IN FLIGHT","Fuel Shutoff Valve CLOSED · Cabin Heat OFF · Airspeed 100 KIAS · Forced Landing"],["ELECTRICAL FIRE IN FLIGHT","Master Switch (BAT) OFF · Vents OPEN · Cabin Heat OFF · Land as soon as possible"]],
+  da42:[["ENGINE FAILURE DURING TAKEOFF (VR)","Rudder maintain directional control · Airspeed maintain Vyse (82 KIAS) · Inoperative Engine identify & secure"],["ENGINE FIRE IN FLIGHT","Affected Engine Master OFF · Fuel Shutoff Valve CLOSED · Fire Extinguisher ACTIVATE · Land single engine"]],
+  cj4:[["ENGINE FAILURE DURING TAKEOFF","Rudder maintain directional control · Airspeed V2 or as required · Engine secure"],["ENGINE FIRE IN FLIGHT","Affected Throttle IDLE · Engine Fire Switch PUSH · Bottle Switch PUSH"]],
+  kodiak100:[["ENGINE FAILURE IN FLIGHT","Airspeed 85 KIAS · Fuel Selector OFF · Condition Lever CUTOFF · Propeller Feather"],["ENGINE FIRE IN FLIGHT","Condition Lever CUTOFF · Fuel Shutoff VALVE Closed · Fire Extinguisher (if installed) ACTIVATE"]]
+};
+
+/* ================= PROCEDURE BUILDERS ================= */
+function a320Phases(fs){
+  const S = x => fs ? [x] : [], F = a => fs ? a : null;
+  return [
+    {n:"COCKPIT PREP", s:["ENG MASTER 1 & 2 OFF · ENG MODE NORM · GEAR DOWN · WIPERS OFF","BAT 1 & 2 ON · EXT PWR ON หรือสตาร์ต APU","ADIRS 1, 2, 3 เป็น NAV","ดู Route / Loadsheet / METAR ในแท็บ Brief","MCDU: F-PLN · INIT A · INIT B (ZFW / ZFWCG / Block Fuel)","MCDU: PERF TO (Flaps / FLEX / V-Speeds / Trans Alt)","ตั้ง BARO REF ตาม QNH ต้นทาง", ...S("> COCKPIT PREPARATION CHECKLIST || FO อ่าน Challenge — กัปตันตอบ")],
+     f:F(["FO ทำ Preliminary Cockpit Prep / Overhead flow","FO ตั้ง ADIRS และทดสอบระบบตาม FS2Crew Pre-Flight Events"]),
+     c:[["GEAR PINS & COVERS","REMOVED"],["FUEL QUANTITY","___ KG"],["SEAT BELTS","ON"],["ADIRS","NAV"],["BARO REF","___ SET (BOTH)"]]},
+    {n:"BEFORE START", s:["Takeoff & Departure Briefing","ตรวจ Loadsheet ให้ตรงกับ MCDU (ZFW / ZFWCG)","ปิดประตูทั้งหมด · Windows CLOSED", ...S("> REQUEST PUSHBACK AND START CLEARANCE || หรือติดต่อผ่าน Comms Panel"),"BEACON ON",...S("> BEFORE START CHECKLIST")],
+     f:F(["FO ทำ Before Start flow","FO ติดต่อ Ground / Clearance Delivery"]),
+     c:[["PARKING BRAKE","AS RQRD"],["T.O SPEEDS & THRUST","___ (BOTH)"],["WINDOWS","CLOSED (BOTH)"],["BEACON","ON"]]},
+    {n:"ENGINE START", s:["APU BLEED ON · ENG MODE IGN/START", ...S("> START ENGINE TWO"),"ENG MASTER 2 ON → รอ Idle เสถียร", ...S("> START ENGINE ONE"),"ENG MASTER 1 ON → รอ Idle เสถียร","ENG MODE NORM"],
+     f:F(["FO มอนิเตอร์ N2 / EGT / FF และขาน Start Parameters"])},
+    {n:"AFTER START", s:["APU BLEED OFF · ENG ANTI-ICE ตามสภาพอากาศ","GROUND SPOILERS ARM","RUDDER TRIM ZERO · PITCH TRIM ตั้งตาม CG","FLAPS ตั้งตาม PERF TO", ...S("> AFTER START CHECKLIST")],
+     f:F(["FO ทำ After Start flow (APU / Anti-Ice / Spoilers / Flaps)"]),
+     c:[["ANTI ICE","AS RQRD"],["ECAM STATUS","CHECKED"],["PITCH TRIM","___ SET"],["RUDDER TRIM","ZERO"]]},
+    {n:"TAXI", s:[...S("> REQUEST TAXI CLEARANCE"),"NOSE light TAXI · ปลด PARKING BRAKE",...S("> CLEAR LEFT || FO ตอบ CLEAR RIGHT"),"BRAKE CHECK", ...S("> FLIGHT CONTROL CHECK || ขยับ Sidestick / Rudder เต็มระยะช้าๆ"),"AUTO BRAKE MAX · T.O CONFIG TEST","WX RADAR & PWS ON / AUTO", ...S("> TAXI CHECKLIST")],
+     f:F(["FO ทำ Taxi flow และขานผล Flight Control Check บน ECAM F/CTL"]),
+     c:[["FLIGHT CONTROLS","CHECKED (BOTH)"],["FLAP SETTING","CONF ___ (BOTH)"],["RADAR & PRED W/S","ON & AUTO"],["ENG MODE SEL","AS RQRD"],["ECAM MEMO","T.O NO BLUE"]]},
+    {n:"LINE-UP", s:["Cabin Report ได้รับแล้ว","ขอ Line-up Clearance · ตรวจ Approach Path Clear","STROBE ON · TAXI & T.O lights ON · TCAS TA/RA","ตรวจรันเวย์ให้ตรงกับ FMS", ...S("> LINE UP CHECKLIST")],
+     f:F(["FO ทำ Line-up flow (Lights / TCAS / Packs)"]),
+     c:[["T.O RWY","___ CONFIRMED (BOTH)"],["TCAS","TA OR TA/RA"],["PACKS 1 & 2","AS RQRD"]]},
+    {n:"TAKEOFF", r:1, s:["LAND lights ON", ...S("> TAKEOFF"),"ดัน Thrust → 50% N1 เสถียร → FLX/MCT หรือ TOGA","PM: MAN FLX ___ · SRS · RUNWAY · A/THR BLUE","PM: 100 KNOTS · V1 · ROTATE","Positive Climb → GEAR UP", ...S("> GEAR UP"),"Thrust Reduction Alt: THR CLB","Acc Alt: เก็บ Flaps ตาม F / S Speed", ...S("> FLAPS ONE || ที่ F Speed"), ...S("> FLAPS ZERO || ที่ S Speed")],
+     f:F(["FO ขาน THRUST SET · 100 KNOTS · V1 · ROTATE · POSITIVE CLIMB","FO เก็บล้อและ Flaps ตามคำสั่ง"])},
+    {n:"CLIMB & CRUISE", s:[...S("> SET STANDARD || ผ่าน Transition Altitude"),"ผ่าน Transition Altitude: BARO STD (BOTH)","ผ่าน 10,000 ft: LAND lights OFF · SEAT BELTS ตามสถานการณ์","Cruise: ตรวจ Fuel / Route / FMS"],
+     f:F(["FO ทำ After Takeoff / Climb flow และ 10,000 ft flow"])},
+    {n:"DESCENT & APPROACH", s:["ก่อน TOD: METAR ปลายทาง · เลือก Approach ใน F-PLN","PERF APPR: QNH / Temp / Wind / MDA-DH","Approach Briefing · AUTO BRAKE ตามรันเวย์","ผ่าน Transition Level: BARO QNH","10,000 ft: LAND lights ON · SEAT BELTS ON", ...S("> APPROACH CHECKLIST")],
+     f:F(["FO ทำ Descent flow และ Cross-check Altimeter"]),
+     c:[["BRIEFING","CONFIRMED"],["ECAM STATUS","CHECKED"],["SEAT BELTS","ON"],["BARO REF","___ SET (BOTH)"],["MINIMUM","___ SET"],["AUTO BRAKE","AS RQRD"],["ENG MODE SEL","AS RQRD"]]},
+    {n:"LANDING", r:1, s:[...
+    "ACTIVATE APPROACH PHASE", ...S("> FLAPS ONE"),"APPR / LOC ARM", ...S("> FLAPS TWO"), ...S("> GEAR DOWN"),"GEAR DOWN · GROUND SPOILERS ARM", ...S("> FLAPS THREE"), ...S("> FLAPS FULL"),"ตรวจ ECAM LDG MEMO", ...S("> LANDING CHECKLIST"),"Touchdown: REVERSE · PM: SPOILERS · REVERSE GREEN · DECEL"],
+     f:F(["FO ขาน Altitude / Speed deviations และ Touchdown callouts"]),
+     c:[["CABIN","SECURED"],["A/THR","SPEED / OFF"],["AUTO BRAKE","AS RQRD"],["ECAM MEMO","LDG NO BLUE"]]},
+    {n:"AFTER LANDING", s:["พ้นรันเวย์: GROUND SPOILERS DISARM", ...S("> AFTER LANDING || หรือ FO เริ่ม flow เองตามการตั้งค่า FS2Crew"),"FLAPS RETRACT · RADAR OFF · PWS OFF","STROBE AUTO · LAND lights OFF · NOSE TAXI","APU START · ENG MODE NORM"],
+     f:F(["FO ทำ After Landing flow"])},
+    {n:"PARKING", s:["PARKING BRAKE ON · APU BLEED ON","ENG MASTER 1 & 2 OFF","SEAT BELTS OFF · BEACON OFF (เมื่อเครื่องยนต์หยุด)","FUEL PUMPS OFF", ...S("> PARKING CHECKLIST")],
+     f:F(["FO ทำ Parking flow"]),
+     c:[["APU BLEED","ON"],["ENGINES","OFF"],["SEAT BELTS","OFF"],["EXT LT","AS RQRD"],["FUEL PUMPS","OFF"],["PARK BRK & CHOCKS","AS RQRD"]]},
+    {n:"SECURING", s:["ADIRS OFF","APU BLEED OFF · APU OFF","EXT PWR OFF","BAT 1 & 2 OFF", ...S("> SECURING THE AIRCRAFT CHECKLIST")],
+     c:[["OXYGEN","OFF"],["EMER EXIT LT","OFF"],["EFBs","OFF"],["BATTERIES","OFF"]]}
+  ];
+}
+function atrPhases(fs){
+  const S = x => fs ? [x] : [], F = a => fs ? a : null;
+  return [
+    {n:"PRELIMINARY PREP", s:["BAT ON · EXT PWR ON (ถ้ามี)","GUST LOCK ENGAGED · CONDITION LEVERS FUEL SO · POWER LEVERS GI","ตรวจ Circuit Breakers · Fire Test · Emergency Equipment","ตั้ง FMS / COM / NAV · Altimeter QNH", ...S("> PRELIMINARY COCKPIT PREPARATION CHECKLIST")],
+     f:F(["FO ทำ Preliminary Cockpit Prep flow"]),
+     c:[["OXYGEN","CHECKED"],["CIRCUIT BREAKERS","CHECKED"],["GUST LOCK","ENGAGED"],["ALTIMETERS","___ SET"]]},
+    {n:"HOTEL MODE · ENG 2", s:["Briefing · ตรวจ Loadsheet กับ FMS","ประตู / หน้าต่าง CLOSED · BEACON ON","PROP BRAKE ENGAGED (ไฟ READY ติด) ก่อนสตาร์ต ENG 2", ...S("> START ENGINE TWO"),"ENG START ROTARY START A&B · ENG 2 START","NH ≥ 10%: CL 2 จาก FUEL SO ไป FTR", ...S("> FUEL OPEN || ตอนกด / เลื่อน CL 2"),"พารามิเตอร์เสถียร: DC GEN 2 ON · BLEED 2 ON (Hotel Mode)", ...S("> BEFORE PROPELLER ROTATION CHECKLIST")],
+     f:F(["FO มอนิเตอร์ NH / ITT / Oil และยืนยัน Hotel Mode"]),
+     c:[["PROP BRAKE","ENGAGED"],["DOORS","CLOSED"],["BEACON","ON"],["T.O DATA","SET"]]},
+    {n:"PROP ROTATION · ENG 1", s:["Pushback เสร็จ: PARKING BRAKE ON","PROP BRAKE OFF → CL 2 AUTO (ใบพัดเริ่มหมุน)", ...S("> START ENGINE ONE"),"ENG 1 START → NH ≥ 10%: CL 1 FTR → AUTO","DC GEN 1 & 2 ON · BLEEDS ON · ANTI-ICE / PROBES HEAT ตามสภาพ", ...S("> AFTER PROPELLER ROTATION CHECKLIST")],
+     f:F(["FO ตรวจ Generators / Bleeds / Hydraulics"]),
+     c:[["PROP BRAKE","OFF"],["CONDITION LEVERS","AUTO"],["GENERATORS","ON"],["ANTI-ICING / PROBES","AS RQRD"]]},
+    {n:"TAXI", s:[...S("> REQUEST TAXI CLEARANCE"),"TAXI light ON · GUST LOCK RELEASE","ปลด PARKING BRAKE · BRAKE CHECK", ...S("> FLIGHT CONTROL CHECK"),"FLAPS 15 · TRIMS SET", ...S("> TAXI CHECKLIST")],
+     f:F(["FO ตั้ง Flaps และร่วมตรวจ Flight Controls"]),
+     c:[["FLIGHT CONTROLS","CHECKED"],["FLAPS","15"],["TRIMS","SET"],["T.O CONFIG TEST","PERFORMED"]]},
+    {n:"BEFORE TAKEOFF", s:["Cabin Report ได้รับแล้ว","STROBE · LAND lights ON · TCAS TA/RA","ตรวจรันเวย์ให้ตรงกับ FMS", ...S("> BEFORE TAKEOFF CHECKLIST")],
+     f:F(["FO ทำ Line-up flow"]),
+     c:[["T.O RUNWAY","CONFIRMED"],["TRANSPONDER","TA/RA"],["EXT LIGHTS","ON"]]},
+    {n:"TAKEOFF", r:1, s:[...S("> TAKEOFF"),"POWER LEVERS IN NOTCH · ตรวจ Torque","PM: 100 KNOTS · V1 · ROTATE","Positive Climb → GEAR UP", ...S("> GEAR UP"),"Acc Alt: FLAPS 0 · PWR MGT CLB", ...S("> FLAPS ZERO")],
+     f:F(["FO ขาน POWER SET · 100 KNOTS · V1 · ROTATE · POSITIVE CLIMB"])},
+    {n:"CLIMB & CRUISE", s:[...S("> AFTER TAKEOFF CHECKLIST"),"PWR MGT CLB · BLEEDS ON", ...S("> SET STANDARD"),"ผ่าน Transition Altitude: STD","ผ่าน 10,000 ft: LAND lights OFF","Cruise: PWR MGT CRZ"],
+     f:F(["FO ทำ After Takeoff flow"]),
+     c:[["LANDING GEAR","UP"],["FLAPS","0"],["PWR MGT","CLB"],["ALTIMETERS","STD"]]},
+    {n:"DESCENT & APPROACH", s:["ก่อน TOD: METAR · Approach ใน FMS · Briefing","ผ่าน Transition Level: QNH","ตั้ง Minimums · SEAT BELTS ON", ...S("> DESCENT CHECKLIST"), ...S("> APPROACH CHECKLIST")],
+     f:F(["FO ทำ Descent flow และ Cross-check Altimeter"]),
+     c:[["BRIEFING","COMPLETED"],["ALTIMETERS","QNH SET"],["MINIMUMS","SET"],["SEAT BELTS","ON"]]},
+    {n:"LANDING", r:1, s:[...S("> FLAPS FIFTEEN"),"FLAPS 15", ...S("> GEAR DOWN"),"GEAR DOWN", ...S("> FLAPS THIRTY"),"FLAPS 30 · ลดความเร็วสู่ VAPP","CONDITION LEVERS 100% OVRD", ...S("> BEFORE LANDING CHECKLIST"),"Touchdown: POWER LEVERS GI → Reverse ตามจำเป็น"],
+     f:F(["FO ขาน Approach / Minimum callouts"]),
+     c:[["LANDING GEAR","DOWN 3 GREEN"],["FLAPS","30"],["CONDITION LEVERS","100% OVRD"],["CABIN","SECURED"]]},
+    {n:"AFTER LANDING", s:["พ้นรันเวย์: FLAPS 0","STROBE OFF · LAND lights OFF · TAXI ON","PROBES HEAT / ANTI-ICING OFF · RADAR STBY","CONDITION LEVERS AUTO", ...S("> AFTER LANDING CHECKLIST")],
+     f:F(["FO ทำ After Landing flow"]),
+     c:[["FLAPS","0"],["ANTI-ICING","OFF"],["RADAR","STBY"]]},
+    {n:"PARKING", s:["PARKING BRAKE ON","CL 1 FUEL SO (ดับ ENG 1)","CL 2 FTR → PROP BRAKE ENGAGED (Hotel Mode) หรือ CL 2 FUEL SO ถ้าใช้ GPU","GUST LOCK ENGAGED · BEACON OFF เมื่อใบพัดหยุด", ...S("> PARKING CHECKLIST")],
+     f:F(["FO ทำ Parking flow"]),
+     c:[["PARKING BRAKE","ON"],["PROP BRAKE","AS RQRD"],["CONDITION LEVER 1","FUEL SO"],["GUST LOCK","ENGAGED"]]},
+    {n:"LEAVING AIRCRAFT", s:[...
+    "CL 2 FUEL SO (ถ้ายังอยู่ใน Hotel Mode)","EXT PWR OFF","BAT OFF", ...S("> LEAVING THE AIRCRAFT CHECKLIST")],
+     c:[["CONDITION LEVERS","FUEL SO"],["OXYGEN","OFF"],["EXT PWR","OFF"],["BAT","OFF"]]}
+  ];
+}
+function a350Phases(){ return [
+  {n:"COCKPIT PREP", s:["ตรวจสวิตช์ทั้งหมดอยู่ในตำแหน่งปกติ","BAT 1 & 2 ON · EXT PWR ON","OIS: โหลด SimBrief และตรวจ Loadsheet (ZFW / ZFWCG)","FMS: F-PLN · INIT · FUEL & LOAD","ตั้ง BARO REF ตาม QNH ต้นทาง"], c:[["OIS / FMS","INITIALIZED"],["FUEL QUANTITY","CHECKED"],["SEAT BELTS","ON"],["BARO REF","SET"]]},
+  {n:"BEFORE START", s:["Takeoff & Departure Briefing","OIS: Takeoff Performance","ขอ Pushback & Start Clearance","ประตูทั้งหมด CLOSED"], c:[["PARKING BRAKE","AS RQRD"],["T.O SPEEDS & THRUST","SET"],["WINDOWS / DOORS","CLOSED"],["BEACON","ON"]]},
+  {n:"ENGINE START", s:["APU BLEED ON · ENG MODE IGN/START","ENG MASTER 2 ON → เสถียร","ENG MASTER 1 ON → เสถียร","ENG MODE NORM · APU BLEED OFF"], c:[["ANTI ICE","AS RQRD"],["ECAM STATUS","CHECKED"],["PITCH TRIM","SET"]]},
+  {n:"TAXI", s:["ขอ Taxi Clearance · TAXI lights ON","BRAKE CHECK & FLIGHT CONTROL CHECK","FLAPS ตาม Performance"], c:[["FLIGHT CONTROLS","CHECKED"],["FLAP SETTING","CONF ___"],["AUTO BRAKE","RTO"],["ECAM MEMO","T.O NO BLUE"]]},
+  {n:"LINE-UP & TAKEOFF", s:["STROBE ON · TCAS TA/RA","Thrust FLX/MCT หรือ TOGA","Rotate ที่ VR → Positive Climb → GEAR UP"], c:[["T.O RUNWAY","CONFIRMED"],["TCAS","TA/RA"]]},
+  {n:"CLIMB & CRUISE", s:["ผ่าน Transition Altitude: STD","Thrust Reduction: CLB","ผ่าน 10,000 ft: LAND lights OFF"]},
+  {n:"DESCENT & APPROACH", s:["ก่อน TOD: METAR · Approach ใน FMS","เลือกรันเวย์และ BTV ใน OIS"], c:[["BARO REF","SET"],["SEAT BELTS","ON"],["MINIMUM","SET"],["AUTO BRAKE","BTV / AS RQRD"]]},
+  {n:"LANDING", s:["GEAR DOWN · FLAPS 3 หรือ FULL","Touchdown: Spoilers · Reverse"], c:[["CABIN","SECURED"],["ECAM MEMO","LDG NO BLUE"]]},
+  {n:"AFTER LANDING & PARKING", s:[...
+  "พ้นรันเวย์: FLAPS RETRACT · APU START","PARKING BRAKE ON · ENG MASTER OFF"], c:[["PARKING BRAKE","SET"],["ENGINES","OFF"],["SEAT BELTS","OFF"]]}
+];}
+
+/* ================= AIRCRAFT ================= */
+const AIRCRAFT = {
+  a32nx_std:{name:"FBW A32NX",tag:"Standard SOP",source:"FlyByWire A32NX · Airbus Normal Procedures",mtow:79000,spd:[150,152,157],flex:1,flaps:["1+F","2","3"],pwr:"FLEX / TOGA · PITCH TRIM ตาม CG",lim:LIM.a320,qrh:"airbus",ph:a320Phases(false)},
+  a32nx_fs2crew:{name:"FBW A32NX",tag:"FS2Crew Voice",source:"FlyByWire A32NX + FS2Crew (ตรวจคำสั่งกับคู่มือ FS2Crew)",mtow:79000,spd:[150,152,157],flex:1,flaps:["1+F","2","3"],pwr:"FLEX / TOGA · PITCH TRIM ตาม CG",lim:LIM.a320,qrh:"airbus",ph:a320Phases(true)},
+  atr72_std:{name:"ATR 72-600",tag:"Standard SOP",source:"ATR 72-600 Normal Procedures",mtow:23000,spd:[112,112,117],flaps:["15","0"],pwr:"POWER LEVERS IN NOTCH · PWR MGT TO",lim:LIM.atr,qrh:"atr",ph:atrPhases(false)},
+  atr72_fs2crew:{name:"ATR 72-600",tag:"FS2Crew Voice",source:"ATR 72-600 + FS2Crew (ตรวจคำสั่งกับคู่มือ FS2Crew)",mtow:23000,spd:[112,112,117],flaps:["15","0"],pwr:"POWER LEVERS IN NOTCH · PWR MGT TO",lim:LIM.atr,qrh:"atr",ph:atrPhases(true)},
+  a350_900:{name:"iniBuilds A350-900",tag:"Standard SOP",source:"iniBuilds A350 Manual & Airbus SOP",mtow:283000,spd:[160,165,170],flex:1,flaps:["1+F","2","3"],pwr:"FLEX / TOGA · BTV ใน OIS",lim:LIM.a359,qrh:"airbus",ph:a350Phases()},
+  a350_1000:{name:"iniBuilds A350-1000",tag:"Standard SOP",source:"iniBuilds A350 Manual & Airbus SOP",mtow:322000,spd:[165,170,175],flex:1,flaps:["1+F","2","3"],pwr:"FLEX / TOGA · BTV ใน OIS",lim:LIM.a35k,qrh:"airbus",ph:a350Phases()},
+  a380x:{name:"FBW A380X",tag:"Standard SOP",source:"FlyByWire A380X SOP",mtow:575000,spd:[160,165,170],flex:1,flaps:["1+F","2","3"],pwr:"FLEX / TOGA (4 ENG)",lim:LIM.a380,qrh:"airbus",ph:[
+    {n:"POWER UP & PREP", s:["BAT ON · EXT PWR ON","ตรวจสวิตช์ทั้งหมดตามแนวคิด Lights Out","OIS: โหลด SimBrief · ตรวจ Loadsheet","FMS: F-PLN · INIT · FUEL & LOAD","Fire Tests · APU START"], c:[["OIS / FMS","INITIALIZED"],["FUEL QUANTITY","CHECKED"],["SEAT BELTS","ON"],["BARO REF","SET"]]},
+    {n:"BEFORE START", s:[...
+    "Takeoff & Departure Briefing","ตรวจ TOW และ Takeoff Data","ขอ Pushback & Start Clearance","ประตูทั้งหมด CLOSED"], c:[["PARKING BRAKE","AS RQRD"],["T.O SPEEDS & THRUST","SET"],["DOORS / WINDOWS","CLOSED"],["BEACON","ON"]]},
+    {n:"ENGINE START (1-4)", s:["APU BLEED ON · ENG MODE IGN/START","สตาร์ต ENG ตามลำดับ SOP","ตรวจพารามิเตอร์ทั้ง 4 เครื่องเสถียร","ENG MODE NORM"], c:[["ANTI ICE","AS RQRD"],["ECAM STATUS","CHECKED"],["PITCH TRIM","SET"]]},
+    {n:"TAXI", s:["ขอ Taxi Clearance · TAXI lights ON","BRAKE CHECK & FLIGHT CONTROL CHECK","ระวังรัศมีวงเลี้ยว (ใช้ Taxi Camera)"], c:[["FLIGHT CONTROLS","CHECKED"],["FLAP SETTING","CONF ___"],["AUTO BRAKE","RTO"],["ECAM MEMO","T.O NO BLUE"]]},
+    {n:"LINE-UP & TAKEOFF", s:["STROBE ON · TCAS TA/RA","Thrust FLEX หรือ TOGA","Rotate ที่ VR → Positive Climb → GEAR UP"], c:[["T.O RUNWAY","CONFIRMED"],["TCAS","TA/RA"]]},
+    {n:"CLIMB & CRUISE", s:["ผ่าน Transition Altitude: STD","Thrust Reduction: CLB","ผ่าน 10,000 ft: LAND lights OFF"]},
+    {n:"DESCENT & APPROACH", s:["ก่อน TOD: METAR · Approach ใน FMS","ตั้ง ILS / Minimums"], c:[["BARO REF","SET"],["SEAT BELTS","ON"],["MINIMUM","SET"],["AUTO BRAKE","AS RQRD"]]},
+    {n:"LANDING", s:["GEAR DOWN · FLAPS 3 หรือ FULL","Touchdown: Spoilers · Reverse"], c:[["CABIN","SECURED"],["ECAM MEMO","LDG NO BLUE"]]},
+    {n:"AFTER LANDING & PARKING", s:[...
+    "พ้นรันเวย์: FLAPS RETRACT · APU START","PARKING BRAKE ON · ENG MASTERS OFF"], c:[["PARKING BRAKE","SET"],["ENGINES","OFF"],["SEAT BELTS","OFF"]]}
+  ]},
+  hjet:{name:"HondaJet HA-420",tag:"Standard SOP",source:"HondaJet HA-420 SOP",mtow:4853,spd:[110,113,120],flaps:["TO/APPR"],pwr:"TAKEOFF THRUST · TRIM IN GREEN BAND",lim:LIM.hjet,qrh:"jet",ph:[
+    {n:"COCKPIT PREP", s:["BAT ON · ตรวจระบบไฟฟ้า","ตรวจ Oxygen · Pressurization · GEAR DOWN","PARKING BRAKE SET","Avionics: โหลด Flight Plan · Transponder · Altimeter"], c:[["PARKING BRAKE","SET"],["THROTTLES","CUT OFF"],["LANDING GEAR","DOWN"],["ALTIMETERS","SET"]]},
+    {n:"ENGINE START", s:[...
+    "ENGINE START ตามลำดับ","Throttles ไป IDLE เมื่อพร้อม","ตรวจ N1 / N2 / ITT เสถียร"], c:[["ENGINES","STARTED & IDLE"],["GENERATORS","ON"],["AVIONICS","ON"]]},
+    {n:"TAXI & BEFORE TAKEOFF", s:["ขอ Taxi Clearance · TAXI light ON","BRAKE CHECK · FLIGHT CONTROLS","FLAPS TO/APPR · TRIM SET"], c:[["FLAPS","TO / APPR"],["PITCH TRIM","GREEN BAND"],["SPEEDBRAKE","RETRACTED"],["TRANSPONDER","ON / TCAS"]]},
+    {n:"TAKEOFF & CLIMB", s:["Takeoff Thrust","Rotate ที่ VR → Positive Climb → GEAR UP","FLAPS UP · YAW DAMPER ON"], c:[["LANDING GEAR","UP"],["FLAPS","UP"],["YAW DAMPER","ON"]]},
+    {n:"CRUISE & DESCENT", s:[...
+    "Cruise (สูงสุด FL430)","ก่อน TOD: Landing Elevation · Altimeter"], c:[["LANDING ELEVATION","SET"],["ALTIMETERS","QNH SET"],["ANTI-ICE","AS RQRD"]]},
+    {n:"APPROACH & LANDING", s:["GEAR DOWN · FLAPS LANDING","AP OFF ก่อน Minimums"], c:[["LANDING GEAR","DOWN"],["FLAPS","LANDING"],["SPEEDBRAKE","RETRACTED"]]},
+    {n:"PARKING & SECURING", s:[...
+    "PARKING BRAKE SET","Throttles CUT OFF","Avionics OFF · BAT OFF"], c:[["PARKING BRAKE","SET"],["THROTTLES","CUT OFF"],["BATTERY","OFF"]]}
+  ]},
+  longitude:{name:"Cessna Citation Longitude",tag:"Standard SOP",source:"Cessna Model 700 SOP",mtow:17917,spd:[115,120,128],flaps:["1","2"],pwr:"TAKEOFF THRUST · STAB TRIM SET",lim:LIM.long,qrh:"jet",ph:[
+    {n:"COCKPIT PREP", s:["BAT ON · EXT PWR (ถ้ามี)","Garmin G5000: Flight Plan / Performance","STAB TRIM SET ตาม CG","Throttles OFF · PARKING BRAKE SET"], c:[["BATTERIES","ON"],["AVIONICS / FMS","SET"],["STAB TRIM","SET"],["PARKING BRAKE","SET"]]},
+    {n:"ENGINE START", s:["สตาร์ตเครื่องยนต์ตามลำดับ","ตรวจ N1 / N2 / ITT ปกติ"], c:[["ENGINES","STARTED"],["GENERATORS","ON"],["ANTI-ICE","AS RQRD"]]},
+    {n:"TAXI & BEFORE TAKEOFF", s:[...
+    "ขอ Taxi Clearance · TAXI light ON","BRAKE CHECK · FLIGHT CONTROLS","FLAPS 1 หรือ 2"], c:[["FLAPS","___ SET"],["FLIGHT CONTROLS","CHECKED"],["T.O SPEEDS","SET"],["TRANSPONDER","ON"]]},
+    {n:"TAKEOFF & CLIMB", s:["Takeoff Thrust","Rotate ที่ VR → Positive Climb → GEAR UP","FLAPS UP ตามความเร็ว"], c:[["LANDING GEAR","UP"],["FLAPS","UP"],["YAW DAMPER","ON"]]},
+    {n:"CRUISE & DESCENT", s:[...
+    "Cruise (สูงสุด FL450)","ก่อน TOD: Altimeter · Approach Briefing"], c:[["PRESSURIZATION","CHECKED"],["ALTIMETERS","QNH SET"],["APPROACH BRIEFING","COMPLETED"]]},
+    {n:"APPROACH & LANDING", s:["GEAR DOWN · FLAPS LANDING","Touchdown: Spoilers · Reversers"], c:[["LANDING GEAR","DOWN"],["FLAPS","FULL"],["SPOILERS","ARMED"]]},
+    {n:"PARKING & SHUTDOWN", s:[...
+    "PARKING BRAKE SET","Engines OFF","BAT OFF"], c:[["PARKING BRAKE","SET"],["ENGINES","OFF"],["BATTERIES","OFF"]]}
+  ]},
+  caravan:{name:"Black Square C208 Caravan",tag:"Standard SOP",source:"Black Square Analog Caravan & C208 POH",mtow:3969,spd:[65,70,80],flaps:["10°","20°","0°"],pwr:"TORQUE ตาม POH · PROP MAX RPM",lim:LIM.c208,qrh:"c208",ph:[
+    {n:"BEFORE START", s:["Walk-around","BATTERY ON · ตรวจปริมาณน้ำมัน","FUEL SELECTORS BOTH ON · BEACON ON","Altimeter · Trim ช่วง Takeoff"], c:[["FUEL SELECTORS","BOTH ON"],["AVIONICS","OFF"],["PROP LEVER","MAX"],["FUEL CONDITION","CUTOFF"]]},
+    {n:"ENGINE START (PT6A)", s:[...
+    "STARTER ON · ดู Ng เพิ่มขึ้น","Ng ≥ 12-13%: FUEL CONDITION LOW IDLE","มอนิเตอร์ ITT (ห้ามเกินขีด)","STARTER OFF · ตรวจ Oil Pressure / Volts"], c:[["FUEL CONDITION","LOW IDLE"],["ITT / OIL PRESS","CHECKED"],["GENERATOR","ON"]]},
+    {n:"TAXI & RUNUP", s:[...
+    "ขอ Taxi Clearance · TAXI light ON","BRAKE & STEERING CHECK","Runup ตาม POH","FLAPS 10° · FUEL CONDITION HIGH IDLE"], c:[["FLAPS","10°"],["TRIM","T.O SET"],["ENGINE INSTRUMENTS","IN GREEN"]]},
+    {n:"TAKEOFF & CLIMB", s:["Power Lever ไป Takeoff Torque","Rotate ~70 KIAS","FLAPS UP · Climb Torque"], c:[["FLAPS","UP"],["ENGINE TORQUE","CLB SET"]]},
+    {n:"CRUISE & DESCENT", s:[...
+    "Cruise: ตั้ง Torque / Prop RPM","ก่อนลง: Fuel · QNH · Approach"], c:[["ALTIMETER","QNH SET"],["FUEL SELECTORS","BOTH ON"],["SEAT BELTS","ON"]]},
+    {n:"LANDING", s:[...
+    "FLAPS 20° → FULL ตามความเร็ว","รักษา VREF","Touchdown: Beta / Reverse ตามจำเป็น"], c:[["PROP LEVER","MAX"],["FLAPS","FULL"],["FUEL CONDITION","HIGH IDLE"]]},
+    {n:"PARKING & SECURING", s:[...
+    "PARKING BRAKE SET","Power IDLE → FUEL CONDITION CUTOFF","Avionics · Lights · BATTERY OFF"], c:[["PARKING BRAKE","SET"],["FUEL CONDITION","CUTOFF"],["BATTERY","OFF"]]}
+  ]},
+  da40:{name:"Diamond DA40",tag:"POH & COWS Guide",source:"Diamond DA40 POH & COWS User Guide",mtow:1150,spd:[59,65,73],flaps:["UP","T/O","LDG"],pwr:"FULL THROTTLE · MIXTURE RICH",lim:LIM.da40,qrh:"da40",ph:[
+    {n:"PRE-FLIGHT INSPECTION", s:[...
+    "DA40: ตรวจสอบสภาพรอบลำตัว (Walk-Around) และ Control Surfaces","Fuel Quantity ตรวจสอบระดับน้ำมันด้วย Dipstick","Pitot Cover ถอดออก · Tow bar ถอดเก็บ","Cabin Check: เอกสารครบถ้วน, Parking Brake SET, Switches OFF"], c:[["DOCUMENTS","ON BOARD"],["PARKING BRAKE","SET"],["FUEL QUANTITY","CHECKED"],["CONTROL LOCKS","REMOVED"]]},
+    {n:"BEFORE STARTING ENGINE", s:[...
+    "Pre-flight Inspection เรียบร้อย","Passenger Briefing เรียบร้อย","Seats & Seat Belts ล็อกแน่นหนา","Circuit Breakers ตรวจสอบทั้งหมดอยู่ในตำแหน่งปกติ"], c:[["SEAT BELTS","FASTENED"],["CIRCUIT BREAKERS","CHECKED"],["AVIONICS MASTER","OFF"],["ALTERNATOR / BAT","ON"]]},
+    {n:"STARTING ENGINE", s:[...
+    "Fuel Pump ON · Throttle 1 cm forward · Mixture RICH","Propeller Area CLEAR","Key Start ไปตำแหน่ง START จนเครื่องติด","Oil Pressure ตรวจสอบเข็มขึ้นเขียวภายใน 5 วินาที · Fuel Pump OFF (ถ้าต้องการ)"], c:[["OIL PRESSURE","GREEN"],["AVIONICS MASTER","ON"],["FLIGHT INSTRUMENTS","SET & CHECKED"]]},
+    {n:"BEFORE TAXI", s:[...
+    "Flaps UP · Trim Neutral","Altimeter ตั้ง QNH สนามบิน","Avionics เปิดใช้งาน (Garmin G1000 / Avionics Master ON)","Taxi Light เปิดตามความเหมาะสม"], c:[["FLAPS","UP / T/O"],["ALTIMETER","SET"],["AVIONICS","ON"]]},
+    {n:"BEFORE TAKE-OFF (RUN-UP)", s:[...
+    "Parking Brake SET · ทำ Run-up ที่ 1,700 RPM","Magnetos Test (RPM drop ไม่เกิน 175, diff ไม่เกิน 50)","Oil Temp & Pressure อยู่ในเกณฑ์เขียว","Flight Controls อิสระเต็มระยะ · Flaps T/O · Trim Takeoff"], c:[["RUN-UP","COMPLETED"],["FLAPS","T/O"],["TRIM","TAKEOFF SET"],["DOORS & CANOPY","LOCKED"]]},
+    {n:"TAKEOFF & CLIMB", s:[...
+    "Full Throttle · ตรวจสอบ Engine Parameters เขียวทั้งหมด","Rotate ที่ 59-67 KIAS","Positive Climb: รักษาความเร็ว Climb 73-88 KIAS","เก็บ Flaps เมื่อพ้นอันตราย"], c:[["LANDING GEAR","FIXED (LOCKED)"],["FLAPS","UP"],["ENGINE INSTRUMENTS","GREEN"]]},
+    {n:"CRUISE & DESCENT", s:[...
+    "Cruise Power ตั้งค่า 60-75% · Mixture Lean ตามคู่มือ","ก่อนลง: ATIS / METAR ปลายทาง · Altimeter QNH","Fuel Pump ON ก่อนเข้าเขตสนามบิน"], c:[["FUEL PUMP","ON"],["ALTIMETER","SET QNH"],["MIXTURE","RICH"]]},
+    {n:"APPROACH & LANDING", s:[...
+    "Speed 73 KIAS (Vref) · Flaps T/O แล้ว LDG ตามลำดับ","Short Field Approach: 62-64 KIAS","Touchdown นิ่มนวลด้วยล้อหลัง (Main Wheels First)"], c:[["FLAPS","LANDING"],["FUEL PUMP","ON"],["UNDERCARRIAGE","FIXED (VERIFIED)"]]},
+    {n:"AFTER LANDING & PARKING", s:[...
+    "พ้นรันเวย์: Flaps UP · Fuel Pump OFF · Landing Light OFF","เข้าจอดที่เกต · Parking Brake SET","Engine Shutdown: Mixture CUT OFF · Magnetos OFF · Master Switch OFF"], c:[["PARKING BRAKE","SET"],["MIXTURE","CUT OFF"],["MASTER SWITCH","OFF"]]}
+  ]},
+  da42:{name:"Diamond DA42 VI",tag:"Twin Engine AFM",source:"Diamond DA42 VI AFM & COWS Guide",mtow:1999,spd:[75,82,85],flaps:["UP","T/O","LDG"],pwr:"POWER LEVERS FULL FORWARD · ECU CHECK",lim:LIM.da42,qrh:"da42",ph:[
+    {n:"PRE-FLIGHT INSPECTION", s:[...
+    "DA42 Twin: ตรวจสอบสภาพรอบลำตัว (Walk-Around) และ Control Surfaces","Fuel Quantity ตรวจสอบระดับน้ำมันด้วย Dipstick","Pitot Cover และ Cowling Checks","Cabin Check: เอกสารครบถ้วน, Parking Brake SET, Switches OFF"], c:[["DOCUMENTS","ON BOARD"],["PARKING BRAKE","SET"],["FUEL QUANTITY","CHECKED"],["CONTROL LOCKS","REMOVED"]]},
+    {n:"BEFORE STARTING ENGINE", s:[...
+    "Passengers Briefed · Seats & Belts Secured","Circuit Breakers Checked","Avionics Master OFF · Master Switch (BAT) ON"], c:[["SEAT BELTS","FASTENED"],["CIRCUIT BREAKERS","CHECKED"],["AVIONICS MASTER","OFF"],["BAT / ALT","ON"]]},
+    {n:"STARTING ENGINE (1 & 2)", s:[...
+    "ECU Switch L & R -> Check Voter / Test · Fuel Pumps ON","Engine Master L & R -> START","Oil Pressure L & R -> Check Green within 5 seconds","Alternators ON · Load Check"], c:[["OIL PRESSURES","GREEN (BOTH)"],["ALTERNATORS","ON"],["AVIONICS","ON"]]},
+    {n:"BEFORE TAXI", s:[...
+    "Flaps UP · Trim Neutral · Altimeter Set","Avionics Master ON (Garmin G1000 NXi)","Taxi Light ON"], c:[["FLAPS","UP"],["ALTIMETER","SET"],["AVIONICS","ON"]]},
+    {n:"BEFORE TAKE-OFF (RUN-UP / ECU)", s:[...
+    "Parking Brake SET · ECU Test L & R (Check Voter / Fail Lights)","Propeller Feathering Check · Engine Instruments Green","Flight Controls Free & Correct · Flaps T/O · Trim Takeoff"], c:[["ECU TEST","COMPLETED"],["FLAPS","T/O"],["TRIM","TAKEOFF SET"],["DOORS & CANOPY","LOCKED"]]},
+    {n:"TAKEOFF & CLIMB", s:[...
+    "Throttles / Power Levers FULL FORWARD · ECU Parameters Normal","Rotate at Vr (75 KIAS) -> Positive Climb: Vyse (Blue Line - 82 KIAS) / Vy (85 KIAS)","Landing Gear UP (Retractable) · Flaps UP when safe"], c:[["LANDING GEAR","UP"],["FLAPS","UP"],["ENGINE PARAMETERS","GREEN"]]},
+    {n:"CRUISE & DESCENT", s:[...
+    "Cruise Power / ECU Settings as required · Fuel Balancing Checked","Descent Prep: ATIS / METAR Destination · Altimeter QNH","Fuel Pumps ON prior to approach"], c:[["FUEL PUMPS","ON"],["ALTIMETER","SET QNH"],["POWER / ECU","SET"]]},
+    {n:"APPROACH & LANDING", s:[...
+    "Approach Speed Vref (85-90 KIAS) · Landing Gear DOWN (3 Green)","Flaps LDG · Final Approach Speed stable","Touchdown on main wheels"], c:[["LANDING GEAR","DOWN (3 GREEN)"],["FLAPS","LANDING"],["FUEL PUMPS","ON"]]},
+    {n:"AFTER LANDING & PARKING", s:[...
+    "Runway Vacated: Flaps UP · Fuel Pumps OFF · Lights Set","Gate Arrival: Parking Brake SET","Engine Shutdown: Engine Masters OFF · Master Switch OFF"], c:[["PARKING BRAKE","SET"],["ENGINE MASTERS","OFF"],["MASTER SWITCH","OFF"]]}
+  ]},
+  cj4:{name:"Cessna Citation CJ4",tag:"Working Title / MSFS",source:"Cessna Citation CJ4 User Guide & Checklist v1.6",mtow:17110,spd:[115,120,130],flaps:["0°","15°","35°"],pwr:"TAKEOFF THRUST (TO mode) · V-Speeds set",lim:LIM.cj4,qrh:"cj4",ph:[
+    {n:"COCKPIT PREP", s:[...
+    "Parking Brake SET · Landing Gear lever DOWN · Flaps 0°","Battery / Avionics / Standby Display Power ON","FMS Setup: Init position, Flight Plan (Origin/Dest), Performance Init (CRZ Alt / ZFW)","Loadsheet / Fuel quantity checked · Altimeter set"], c:[["PARKING BRAKE","SET"],["FMS / FLIGHT PLAN","ENTERED"],["FUEL QUANTITY","CHECKED"],["ALTIMETER","SET"]]},
+    {n:"BEFORE START", s:[...
+    "Passengers & Cabin Secured · Doors Closed & Locked","Anti-Collision Beacon ON · Transponder Standby / Auto","Both Engine Run Switches to RUN · External Power connected (if needed)"], c:[["DOORS & CANOPY","LOCKED"],["BEACON LIGHT","ON"],["ENGINE RUN SWITCHES","RUN"]]},
+    {n:"ENGINE START", s:[...
+    "Engine Start Button PRESS (Engine 1 then 2) · Monitor N1, ITT, Oil Pressure","GPU Disconnect (when started) · Generators ON","Avionics Master ON · Flight Instruments checked"], c:[["OIL PRESSURES","GREEN (BOTH)"],["GENERATORS","ON"],["AVIONICS","ON"]]},
+    {n:"BEFORE TAXI", s:[...
+    "Flaps 15° (Takeoff Position) · Trim Takeoff Band set","FMS Takeoff Data (V-speeds) reviewed and set","Taxi light ON · Parking Brake RELEASE"], c:[["FLAPS","15° (T/O)"],["TRIM","TAKEOFF SET"],["V-SPEEDS","SET"]]},
+    {n:"TAXI & RUNUP", s:[...
+    "Taxi to runway · Brake check performed","Flight Controls free and correct · Anti-ice as required","Takeoff Briefing reviewed"], c:[["BRAKE CHECK","PERFORMED"],["FLIGHT CONTROLS","CHECKED"],["BRIEFING","COMPLETED"]]},
+    {n:"TAKEOFF & CLIMB", s:[...
+    "Line up runway · Strobe lights ON · Landing lights ON","Thrust Levers to TOGA / Takeoff Thrust · Check EICAS parameters","Rotate at Vr -> Positive Climb: Gear UP","Flaps UP (at 200 KIAS) -> Climb Thrust set (CLB mode)"], c:[["LANDING GEAR","UP"],["FLAPS","UP"],["THRUST MODE","CLB"]]},
+    {n:"CRUISE & DESCENT", s:[...
+    "Cruise Power set (Max Cruise / Speed limits: 305 KIAS / M0.77)","Descent Prep: ATIS / METAR destination · Altimeter QNH set","Approach Briefing completed · Speedbrake checked"], c:[["ALTIMETER","SET QNH"],["APPROACH BRIEFING","COMPLETED"],["PRESSURIZATION","CHECKED"]]},
+    {n:"APPROACH & LANDING", s:[...
+    "Landing Gear DOWN · Flaps 35° (Landing Position)","Establish Vref approach speed stable · Speedbrakes armed","Touchdown: Thrust Levers to Idle, Spoilers deploy, Wheel Brakes / Reverse as equipped"], c:[["LANDING GEAR","DOWN (3 GREEN)"],["FLAPS","35° (LDG)"],["SPOILERS","ARMED"]]},
+    {n:"AFTER LANDING & PARKING", s:[...
+    "Runway Vacated: Flaps UP · Transponder TA/RA or STDBY · Landing/Taxi lights set","Gate arrival: Parking Brake SET · Engine Run Switches to OFF","Batteries and Electrical Power OFF when secured"], c:[["PARKING BRAKE","SET"],["ENGINE SWITCHES","OFF"],["BATTERIES","OFF"]]}
+  ]},
+  kodiak100:{name:"SimWorks Studios Kodiak 100",tag:"Series II / Bush Plane",source:"SWS Kodiak 100 Aircraft Manual & JDs Checklist",mtow:7255,spd:[65,70,85],flaps:["0°","10°","20°","35°"],pwr:"TAKEOFF TORQUE SET · PROP MAX RPM",lim:LIM.kodiak100,qrh:"kodiak100",ph:[
+    {n:"PRE-FLIGHT INSPECTION", s:[...
+    "Walk-around: ตรวจสภาพรอบลำตัว, Control locks ถอดออก","Fuel Quantity ตรวจสอบระดับน้ำมัน · Inertial Separator ตามสภาพอากาศ","Cabin Check: เอกสารครบ, Parking Brake SET, Switches OFF"], c:[["DOCUMENTS","ON BOARD"],["PARKING BRAKE","SET"],["FUEL QUANTITY","CHECKED"],["CONTROLS","FREE & CORRECT"]]},
+    {n:"BEFORE STARTING ENGINE", s:[...
+    "Battery 1 & 2 ON · Avionics Master OFF","Fuel Selector BOTH ON · Beacon Light ON","Inertial Separator (ตามสภาพอากาศ: Bypass ถ้ามีความชื้น/ฝุ่น)"], c:[["BATTERIES 1 & 2","ON"],["FUEL SELECTORS","BOTH ON"],["BEACON","ON"]]},
+    {n:"STARTING ENGINE (PT6A-34)", s:[...
+    "Starter Switch START · มอนิเตอร์ Ng และ ITT","เมื่อ Ng ≥ 12-14%: Condition Lever ดันไป LOW IDLE","มอนิเตอร์ ITT (ห้ามเกิน 1090°C) · Oil Pressure เขียว","Starter Switch OFF · Generators ON"], c:[["CONDITION LEVER","LOW IDLE"],["OIL PRESSURE","GREEN"],["GENERATORS","ON"]]},
+    {n:"BEFORE TAXI", s:[...
+    "Flaps 20° (Normal Takeoff) หรือ 10° (Short Field) · Trim Takeoff set","Altimeter ตั้ง QNH · Avionics Master ON (G1000 NXi)","Taxi Light ON · ปลด Parking Brake"], c:[["FLAPS","20° (TAKEOFF)"],["TRIM","TAKEOFF SET"],["ALTIMETER","SET"]]},
+    {n:"TAKEOFF & CLIMB", s:[...
+    "Line up รันเวย์ · Strobe ON · Landing Lights ON","Power Lever ดันไป Takeoff Torque · Check ITT / Torque เขียว","Rotate ที่ 65-70 KIAS -> Positive Climb","Flaps 10° (ที่ 85 KIAS) -> Flaps UP (ที่ 95 KIAS) -> Climb Power"], c:[["LANDING GEAR","FIXED (LOCKED)"],["FLAPS","UP"],["ENGINE PARAMETERS","GREEN"]]},
+    {n:"CRUISE & DESCENT", s:[...
+    "Cruise Power ตั้งค่าตามคู่มือ (Altitude / RPM 2200 หรือ 2000)","Descent Prep: ATIS / METAR ปลายทาง · Altimeter QNH","Inertial Separator ตรวจสอบก่อนเข้าเขตความชื้น/ฝน"], c:[["ALTIMETER","SET QNH"],["ENGINE INSTRUMENTS","GREEN"],["INERTIAL SEP","AS RQRD"]]},
+    {n:"APPROACH & LANDING", s:[...
+    "Approach Speed 85 KIAS · Flaps 20° แล้ว 35° ตามลำดับ","Final Approach stable · Landing checks complete","Touchdown Main Wheels First · Reverse Power ตามจำเป็น"], c:[["FLAPS","35° (LANDING)"],["PROPELLER","FULL FORWARD"],["UNDERCARRIAGE","FIXED (VERIFIED)"]]},
+    {n:"AFTER LANDING & PARKING", s:[...
+    "พ้นรันเวย์: Flaps UP · Inertial Separator OFF · Lights set","Gate Arrival: Parking Brake SET","Engine Shutdown: Condition Lever CUTOFF · Fuel Selector OFF · Batteries OFF"], c:[["PARKING BRAKE","SET"],["CONDITION LEVER","CUT OFF"],["BATTERIES","OFF"]]}
+  ]}
+};
+Object.entries(AIRCRAFT).forEach(([k,a]) => {
+  a.phases = a.ph.map((p,i) => {
+    const pid = `${k}-p${i+1}`;
+    return {id:pid, name:p.n, steps:p.s||[], fo:p.f||null, ref:!!p.r,
+      sid:(p.s||[]).map((_,j)=>`${pid}-s${j+1}`),
+      cl:(p.c||[]).map(([c,r],j)=>({c,r,id:`${pid}-c${j+1}`}))};
+  });
+  delete a.ph;
+});
+
+/* ================= STATE ================= */
+const KEY = "fs-checklist-v3";
+const KG_PER_LB = 0.45359237;
+const HIST_MAX = 300;
+const $ = id => document.getElementById(id);
+const esc = s => String(s ?? "").replace(/[&<>"']/g, c => ({"&":"&amp;","<":"&lt;",">":"&gt;",'"':"&quot;","'":"&#39;"}[c]));
+const DEF = () => ({
+  ac:"", last:"", theme:"dark", view:"home", sbData:null, perf:{},
+  speechEnabled: false,
+  kbPage: 0,
+  kbPages: [[], [], []],
+  kbTemplates: ['craft', 'holding', 'blank'],
+  penColor: 'accent',
+  penSize: 3,
+  scratchDrawing:null, strokes:[], s:{}, skip:{}, prev:null
+});
+let st = DEF();
+try { const raw = JSON.parse(localStorage.getItem(KEY)); if (raw && typeof raw === "object") st = Object.assign(DEF(), raw); } catch(e) {}
+for (const k of ["perf","s","skip"]) if (!st[k] || typeof st[k] !== "object") st[k] = {};
+if (!Array.isArray(st.strokes)) st.strokes = [];
+if (!Array.isArray(st.kbPages)) st.kbPages = [[], [], []];
+if (!Array.isArray(st.kbTemplates)) st.kbTemplates = ['craft', 'holding', 'blank'];
+Object.values(st.s).forEach(v => { if (v && Array.isArray(v.history) && v.history.some(x => !x || !("p" in x))) v.history = []; });
+Object.values(st.perf).forEach(v => { if (v && v.tow && !v.towKg) { v.towKg = Number(v.tow) || undefined; delete v.tow; } });
+if (AIRCRAFT[st.ac]) st.last = st.ac;
+if (!AIRCRAFT[st.last]) st.last = "";
+st.ac = ""; st.view = "home";
+
+let saveTimer = null;
+const flush = () => { clearTimeout(saveTimer); try { localStorage.setItem(KEY, JSON.stringify(st)); } catch(e) {} };
+const saveState = () => { clearTimeout(saveTimer); saveTimer = setTimeout(flush, 80); };
+addEventListener("pagehide", flush);
+document.addEventListener("visibilitychange", () => { if (document.visibilityState === "hidden") flush(); });
+
+const AC = () => AIRCRAFT[st.ac];
+const cur = () => st.s[st.ac] ||= {phase:0, checked:{}, history:[]};
+const ck = i => cur().checked[i] ||= {};
+const hist = () => cur().history ||= [];
+const mp = () => st.perf[st.ac] ||= {};
+const skips = () => (st.skip[st.ac] ||= {});
+const keys = p => [...(p.ref ? [] : p.steps.map((_,i) => "s"+i)), ...p.cl.map((_,i) => "c"+i)];
+const idOf = (p,k) => k[0] === "s" ? p.sid[+k.slice(1)] : p.cl[+k.slice(1)].id;
+const skippedIn = i => { const p = AC().phases[i], c = ck(i); return keys(p).filter(k => !c[k] && skips()[idOf(p,k)]); };
+const nextKey = i => { const p = AC().phases[i], c = ck(i); return keys(p).find(k => !c[k] && !skips()[idOf(p,k)]); };
+const isDone = i => { const K = keys(AC().phases[i]), c = ck(i); return K.length > 0 && K.every(k => c[k]); };
+const lastIdx = (arr, fn) => { for (let i = arr.length - 1; i >= 0; i--) if (fn(arr[i])) return i; return -1; };
+const flLevel = v => { v = String(v ?? "").trim(); if (!v) return "-"; if (/^FL/i.test(v)) return v.toUpperCase(); const n = Number(v); return n ? "FL" + String(Math.round(n >= 1000 ? n/100 : n)).padStart(3,"0") : v; };
+const sbIsLbs = () => (st.sbData?.params?.units || "").toLowerCase() === "lbs";
+const unit = () => sbIsLbs() ? "LBS" : "KG";
+const sbTowKg = () => { const n = Number(st.sbData?.weights?.est_tow); return !n ? 0 : sbIsLbs() ? n * KG_PER_LB : n; };
+const sbCg = () => st.sbData?.weights?.zfwcg || "";
+const acLabel = a => `${a.name} · ${a.tag}`;
+const fmt = n => Math.round(n).toLocaleString("en-US");
+
+/* ================= HISTORY STACK ================= */
+function pushHist(entry){ const h = hist(); h.push(entry); if (h.length > HIST_MAX) h.splice(0, h.length - HIST_MAX); }
+function snapshot(phase, ks){
+  const p = AC().phases[phase], c = ck(phase), cc = {}, sk = {};
+  ks.forEach(k => { cc[k] = !!c[k]; sk[idOf(p,k)] = !!skips()[idOf(p,k)]; });
+  return {c:cc, sk};
+}
+function applyEntry(e){
+  const c = ck(e.p);
+  Object.entries(e.c || {}).forEach(([k,v]) => { c[k] = v; });
+  Object.entries(e.sk || {}).forEach(([id,v]) => { if (v) skips()[id] = true; else delete skips()[id]; });
+}
+
+/* ================= HEADER ================= */
+$("acSel").innerHTML = '<option value="" disabled hidden>— เลือกเครื่องบิน —</option>' + Object.entries(AIRCRAFT).map(([k,a]) => `<option value="${k}">${esc(acLabel(a))}</option>`).join("");
+function tick(){ const d = new Date(), p = n => String(n).padStart(2,"0"); $("utcClock").textContent = `${p(d.getUTCHours())}:${p(d.getUTCMinutes())}:${p(d.getUTCSeconds())} UTC`; }
+tick(); setInterval(tick, 1000);
+
+const THEMES = ["dark","night","light"], LABEL = {dark:"DIM", night:"NGT", light:"DAY"};
+if (!THEMES.includes(st.theme)) st.theme = "dark";
+function applyTheme(){
+  document.body.classList.remove("light","night");
+  if (st.theme !== "dark") document.body.classList.add(st.theme);
+  $("themeBtn").textContent = LABEL[st.theme];
+  const bg = getComputedStyle(document.body).getPropertyValue("--bg").trim() || "#0f151e";
+  document.querySelector('meta[name="theme-color"]').setAttribute("content", bg);
+  document.documentElement.style.background = bg;
+  redrawCanvas();
+}
+$("themeBtn").onclick = () => { st.theme = THEMES[(THEMES.indexOf(st.theme)+1) % THEMES.length]; saveState(); applyTheme(); };
+
+/* ================= PWA INSTALL ================= */
+let deferredPrompt = null;
+addEventListener("beforeinstallprompt", e => { e.preventDefault(); deferredPrompt = e; if (st.view === "home" && AIRCRAFT[st.ac]) render(); });
+addEventListener("appinstalled", () => { deferredPrompt = null; if (AIRCRAFT[st.ac]) render(); });
+async function installApp(){ if (!deferredPrompt) return; deferredPrompt.prompt(); try { await deferredPrompt.userChoice; } catch(e) {} deferredPrompt = null; render(); }
+
+/* ================= SIMBRIEF ================= */
+function handleFile(input){
+  const file = input.files && input.files[0];
+  if (!file) return;
+  const reader = new FileReader();
+  reader.onload = e => {
+    const text = String(e.target.result || "");
+    try {
+      if (/\.json$/i.test(file.name) || text.trim().startsWith("{")) {
+        const j = JSON.parse(text);
+        if (!j || !(j.origin || j.general)) throw new Error("not a flight plan");
+        st.sbData = {params:j.params||{}, general:j.general||{}, origin:j.origin||{}, destination:j.destination||{}, weights:j.weights||{}, fuel:j.fuel||{}, times:j.times||{}};
+      } else {
+        const xml = new DOMParser().parseFromString(text, "text/xml");
+        if (xml.getElementsByTagName("parsererror").length) throw new Error("bad xml");
+        const sec = n => xml.getElementsByTagName(n)[0];
+        const tag = (node, ...names) => { if (!node) return ""; for (const n of names) { const v = node.getElementsByTagName(n)[0]?.textContent; if (v) return v.trim(); } return ""; };
+        const gen = sec("general"), org = sec("origin"), dst = sec("destination"), wgt = sec("weights"), fuel = sec("fuel"), tms = sec("times"), prm = sec("params");
+        if (!gen && !org) throw new Error("not a flight plan");
+        st.sbData = {
+          params:{units:tag(prm,"units")},
+          general:{icao_airline:tag(gen,"icao_airline"), flight_number:tag(gen,"flight_number"), initial_altitude:tag(gen,"initial_altitude"), cruise_mach:tag(gen,"cruise_mach"), route:tag(gen,"route")},
+          origin:{icao_code:tag(org,"icao_code"), plan_rwy:tag(org,"plan_rwy")},
+          destination:{icao_code:tag(dst,"icao_code"), plan_rwy:tag(dst,"plan_rwy")},
+          weights:{est_zfw:tag(wgt,"est_zfw"), est_tow:tag(wgt,"est_tow"), est_ldw:tag(wgt,"est_ldw"), zfwcg:tag(wgt,"zfwcg")},
+          fuel:{plan_ramp:tag(fuel,"plan_ramp"), taxi:tag(fuel,"taxi"), enroute_burn:tag(fuel,"enroute_burn"), contingency:tag(fuel,"contingency"), alternate_burn:tag(fuel,"alternate_burn"), reserve:tag(fuel,"reserve")},
+          times:{est_time_enroute:tag(tms,"est_time_enroute")}
+        };
+      }
+      st.perf = {};
+      saveState(); render();
+    } catch(err) { alert("อ่านไฟล์แผนการบินไม่ได้ (รองรับ SimBrief .json / .xml)"); }
+  };
+  reader.onerror = () => alert("อ่านไฟล์ไม่สำเร็จ");
+  reader.readAsText(file);
+  input.value = "";
+}
+function hhmm(sec){ sec = Number(sec); if (!sec) return "-"; const m = Math.round(sec/60); return Math.floor(m/60) + "h " + (m%60) + "m"; }
+
+/* ================= VIEWS ================= */
+const kvBox = arr => `<div class="kv">${arr.map(([k,v]) => `<div><span>${esc(k)}</span><b>${esc(v === "" || v == null ? "-" : v)}</b></div>`).join("")}</div>`;
+
+function homeHTML(){
+  const d = st.sbData, a = AC(), idx = cur().phase, n = a.phases.length;
+  const prog = n > 1 ? Math.round(idx / (n-1) * 100) : 0;
+  const g = d?.general||{}, o = d?.origin||{}, ds = d?.destination||{}, w = d?.weights||{}, t = d?.times||{};
+  return `<div class="card" style="border-color:var(--accent)">
+    <div style="display:flex;justify-content:space-between;gap:8px;font:700 11px var(--mono);color:var(--accent)"><span>${esc(a.tag.toUpperCase())}</span><span style="color:var(--ok)">ONLINE</span></div>
+    <div style="display:flex;justify-content:space-between;align-items:baseline;gap:8px;flex-wrap:wrap;margin:6px 0 10px"><h2 style="font-size:22px">${esc(a.name)}</h2>
+    <b style="font:600 15px var(--mono);color:var(--muted)">${o.icao_code && ds.icao_code ? esc(o.icao_code) + " → " + esc(ds.icao_code) : "NO FLIGHT PLAN"}</b></div>
+    <div style="display:flex;justify-content:space-between;font-size:12px;color:var(--muted);margin-bottom:6px"><span>PHASE: <b>${esc(a.phases[idx]?.name || "-")}</b></span><b>${prog}%</b></div>
+    <div class="bar" style="margin-bottom:14px"><div style="width:${prog}%"></div></div>
+    <button class="btn p solid" onclick="setView('checklist')">ไปยังหน้าเช็กลิสต์ปัจจุบัน</button>
+    ${deferredPrompt ? `<button class="btn p c" style="margin-top:8px" onclick="installApp()">📲 ติดตั้งแอปลงเครื่อง</button>` : ""}
+    ${st.prev ? `<button class="btn p c" style="margin-top:8px;color:var(--warn);border-color:var(--warn)" onclick="restorePrev()">⟲ กู้คืนเที่ยวบินก่อนหน้า</button>` : ""}
+  </div>
+  <div class="card"><h3>FLIGHT SUMMARY</h3>
+    ${d ? kvBox([["FLIGHT",(g.icao_airline||"")+(g.flight_number||"")],["ORIGIN",o.icao_code],["DEST",ds.icao_code],["CRZ ALT",flLevel(g.initial_altitude)],["MACH",g.cruise_mach],["ETE",hhmm(t.est_time_enroute)],["ZFW "+unit(),w.est_zfw],["ZFWCG",(mp().cg||sbCg()) ? (mp().cg||sbCg())+"%" : "-"]]) + (g.route ? `<div class="mono" style="margin-top:10px">${esc(g.route)}</div>` : "")
+      : `<div class="msg">ยังไม่ได้โหลดแผนการบิน SimBrief</div>`}
+    <button class="btn p c" style="margin-top:10px" onclick="setView('brief')">เปิดหน้า Briefing / โหลด SimBrief</button>
+  </div>
+  <div class="card"><h3>QUICK TOOLS</h3><div style="display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:8px">
+    <button class="btn c" onclick="setView('perf')">Takeoff Perf</button>
+    <button class="btn c" onclick="setView('scratch')">Kneeboard</button>
+    <button class="btn c" onclick="setView('lim')">Limitations</button>
+    <button class="btn c" style="color:var(--emer);border-color:var(--emer)" onclick="setView('qrh')">QRH Memory</button>
+    <button class="btn c" style="grid-column:1/-1" onclick="changeAircraft()">เปลี่ยนเครื่องบิน / โหมด</button>
+  </div></div>`;
+}
+
+function briefHTML(){
+  const d = st.sbData;
+  let h = `<div class="card"><h3>SIMBRIEF FLIGHT PLAN</h3>
+    <div class="msg">SimBrief → Download → เลือก JSON หรือ XML แล้วเลือกไฟล์ที่นี่</div>
+    <div class="sbrow" style="margin-top:8px"><input type="file" accept=".json,.xml,application/json,text/xml" onchange="handleFile(this)">
+    ${d ? `<button class="btn c" style="color:var(--emer)" onclick="st.sbData=null;st.perf={};saveState();render()">ล้างข้อมูล</button>` : ""}</div></div>`;
+  if (!d) return h;
+  const g = d.general||{}, o = d.origin||{}, ds = d.destination||{}, w = d.weights||{}, f = d.fuel||{}, t = d.times||{};
+  h += `<div class="card"><h3>FLIGHT & ROUTE</h3>${kvBox([["Flight",(g.icao_airline||"")+(g.flight_number||"")],["Origin",o.icao_code],["Dep RWY",o.plan_rwy],["Destination",ds.icao_code],["Arr RWY",ds.plan_rwy],["Cruise",flLevel(g.initial_altitude)],["Mach",g.cruise_mach],["ETE",hhmm(t.est_time_enroute)]])}
+    ${g.route ? `<div class="mono" style="margin-top:10px">${esc(g.route)}</div>` : ""}</div>`;
+  h += `<div class="card"><h3>LOADSHEET (${esc(unit())})</h3>${kvBox([["ZFW",w.est_zfw],["ZFWCG",(mp().cg||sbCg()) ? (mp().cg||sbCg())+"%" : "-"],["TOW",w.est_tow],["LDW",w.est_ldw]])}</div>`;
+  h += `<div class="card"><h3>FUEL (${esc(unit())})</h3>${kvBox([["BLOCK",f.plan_ramp],["TAXI",f.taxi],["TRIP",f.enroute_burn],["CONT",f.contingency],["ALTN",f.alternate_burn],["RESERVE",f.reserve]])}</div>`;
+  return h;
+}
+
+function scratchHTML(){
+  const pageNames = ["Page 1: Clearance", "Page 2: Route", "Page 3: Notes"];
+  const templates = [
+    {id:'blank', name:'กระดาษเปล่า (Blank)'},
+    {id:'craft', name:'CRAFT Form'},
+    {id:'holding', name:'Holding Guide'},
+    {id:'grid', name:'Grid Matrix'}
+  ];
+  const curTpl = (st.kbTemplates && st.kbTemplates[st.kbPage]) || 'blank';
+
+  return `<div class="card"><h3>📝 KNEEBOARD (MULTI-PAGE E-PAD)</h3>
+    <div style="display:flex;gap:6px;margin-bottom:8px;overflow-x:auto">
+      ${pageNames.map((name, i) => `<button class="btn c ${i===st.kbPage?'on':''}" style="flex:1;min-height:38px;font-size:12px;${i===st.kbPage?'background:var(--accent);color:var(--on-accent);font-weight:700':''}" onclick="setKbPage(${i})">${esc(name)}</button>`).join("")}
+    </div>
+    <div class="sbrow" style="margin-bottom:8px;gap:6px">
+      <span style="font-size:11px;color:var(--muted)">เทมเพลต:</span>
+      <select id="tplSel" onchange="setKbTemplate(this.value)">
+        ${templates.map(t => `<option value="${t.id}" ${t.id===curTpl?'selected':''}>${t.name}</option>`).join("")}
+      </select>
+      <span style="font-size:11px;color:var(--muted);margin-left:auto">ปากกา:</span>
+      <div class="seg" role="group">
+        <button class="${st.penColor==='accent'?'on':''}" onclick="setPenColor('accent')" style="color:var(--accent)">ฟ้า</button>
+        <button class="${st.penColor==='ok'?'on':''}" onclick="setPenColor('ok')" style="color:var(--ok)">เขียว</button>
+        <button class="${st.penColor==='warn'?'on':''}" onclick="setPenColor('warn')" style="color:var(--warn)">ส้ม</button>
+        <button class="${st.penColor==='text'?'on':''}" onclick="setPenColor('text')">ขาว</button>
+      </div>
+    </div>
+    <div class="sbrow" style="margin-bottom:10px;gap:6px">
+      <span style="font-size:11px;color:var(--muted)">ขนาด:</span>
+      <div class="seg" role="group">
+        <button class="${st.penSize===1.5?'on':''}" onclick="setPenSize(1.5)">บาง</button>
+        <button class="${st.penSize===3?'on':''}" onclick="setPenSize(3)">กลาง</button>
+        <button class="${st.penSize===6?'on':''}" onclick="setPenSize(6)">หนา</button>
+      </div>
+    </div>
+    <div class="canvas-wrap" id="canvasWrap"><canvas id="drawPad"></canvas></div>
+    <div class="sbrow" style="margin-top:10px">
+      <button class="btn c" onclick="undoStroke()">⟲ ย้อนเส้น</button>
+      <button class="btn c" style="color:var(--emer)" onclick="clearCanvas()">ล้างหน้านี้</button>
+    </div></div>`;
+}
+function setKbPage(i){ playClickSFX(); st.kbPage = i; saveState(); render(); }
+function setKbTemplate(v){ playClickSFX(); if (!st.kbTemplates) st.kbTemplates = ['craft','holding','blank']; st.kbTemplates[st.kbPage] = v; saveState(); redrawCanvas(); }
+function setPenColor(c){ playClickSFX(); st.penColor = c; saveState(); render(); }
+function setPenSize(sz){ playClickSFX(); st.penSize = sz; saveState(); render(); }
+
+function chartsHTML(){
+  const icao = esc(st.sbData?.origin?.icao_code || "");
+  return `<div class="card"><h3>CHARTS</h3><div class="sbrow">
+    <input type="text" id="manualIcao" value="${icao}" placeholder="VTBS" maxlength="4" autocapitalize="characters" autocomplete="off" aria-label="ICAO">
+    <button class="btn c" onclick="openChart()">เปิด ChartFox</button></div>
+    <div class="msg">ต้องเชื่อมต่ออินเทอร์เน็ต และอาจต้องล็อกอิน ChartFox</div></div>`;
+}
+function openChart(){
+  const icao = ($("manualIcao")?.value || "").trim().toUpperCase();
+  window.open("https://chartfox.org/" + (/^[A-Z0-9]{4}$/.test(icao) ? icao : ""), "_blank", "noopener");
+}
+function limitsHTML(){
+  return `<div class="card"><h3>LIMITATIONS & SPEEDS · ${esc(AC().name)}</h3>
+    <table class="nav" style="font-size:14px"><tr><th>ITEM</th><th style="text-align:right">LIMITATION VALUE</th></tr>${AC().lim.map(([k,v]) => `<tr><td><b>${esc(k)}</b></td><td style="text-align:right;font-family:var(--mono);color:var(--accent)">${esc(v)}</td></tr>`).join("")}</table>
+    <div class="msg">ค่าอ้างอิงข้อจำกัดทางเทคนิคและสปีดสำหรับซิม · อ้างอิงตามคู่มือทางการของเครื่องบิน</div></div>`;
+}
+function qrhHTML(){
+  return `<div class="card" style="border-color:var(--emer)"><h3 style="color:var(--emer)">QRH MEMORY ITEMS · ${esc(AC().name)}</h3>
+    <table class="nav">${QRH[AC().qrh].map(([k,v]) => `<tr><td><b>${esc(k)}</b></td><td>${esc(v)}</td></tr>`).join("")}</table>
+    <div class="msg">สรุปย่อสำหรับซิมเท่านั้น · ไม่ใช่เอกสารการบินจริง</div></div>`;
+}
+
+/* ================= PERF + TOD CALCULATOR ================= */
+function perfUnit(){ return mp().unit || (sbIsLbs() ? "lbs" : "kg"); }
+function setPerfUnit(u){ if (u !== "kg" && u !== "lbs") return; playClickSFX(); mp().unit = u; saveState(); render(); }
+function setTow(v){
+  const n = Number(String(v).replace(/,/g,""));
+  if (!(n > 0)) { render(); return; }
+  mp().towKg = perfUnit() === "lbs" ? n * KG_PER_LB : n;
+  saveState(); render();
+}
+function resetTow(){ delete mp().towKg; saveState(); render(); }
+
+function adjustTodVal(field, delta){
+  playClickSFX();
+  if (field === 'curr') mp().todCurr = Math.max(0, (mp().todCurr ?? 35000) + delta);
+  if (field === 'tgt') mp().todTgt = Math.max(0, (mp().todTgt ?? 0) + delta);
+  if (field === 'gs') mp().todGs = Math.max(50, (mp().todGs ?? 450) + delta);
+  saveState();
+  const inputCurr = $("todCurr");
+  const inputTgt = $("todTgt");
+  const inputGs = $("todGs");
+  if (inputCurr) inputCurr.value = mp().todCurr;
+  if (inputTgt) inputTgt.value = mp().todTgt;
+  if (inputGs) inputGs.value = mp().todGs;
+  refreshTodDisplay();
+}
+
+function updateTodField(field, val){
+  const n = Number(val);
+  if (isNaN(n)) return;
+  if (field === 'curr') mp().todCurr = n;
+  if (field === 'tgt') mp().todTgt = n;
+  if (field === 'gs') mp().todGs = n;
+  saveState();
+  refreshTodDisplay();
+}
+
+function refreshTodDisplay(){
+  const currAlt = Number(mp().todCurr ?? 35000);
+  const tgtAlt = Number(mp().todTgt ?? 0);
+  const gsKts = Number(mp().todGs ?? 450);
+  const altDiff = Math.max(0, currAlt - tgtAlt);
+  const todNm = ((altDiff / 1000) * 3).toFixed(1);
+  const reqVs = Math.round(gsKts * 5);
+
+  const dispNm = $("todDistDisp");
+  const dispVs = $("todVsDisp");
+  if (dispNm) dispNm.textContent = todNm + " NM";
+  if (dispVs) dispVs.textContent = "-" + reqVs + " FPM";
+}
+
+function perfHTML(){
+  const a = AC(), u = perfUnit(), lbs = u === "lbs";
+  const sbKg = sbTowKg();
+  const manual = Number(mp().towKg) > 0;
+  const towKg = manual ? Number(mp().towKg) : (sbKg || a.mtow * 0.85);
+  const show = kg => lbs ? kg / KG_PER_LB : kg;
+  const U = lbs ? "LBS" : "KG";
+  const cg = mp().cg ?? sbCg();
+  const flaps = a.flaps.includes(mp().flaps) ? mp().flaps : a.flaps[0];
+  const over = towKg > a.mtow + 0.5;
+  const r = Math.sqrt(Math.max(towKg, a.mtow * 0.4) / a.mtow);
+  let [v1, vr, v2] = a.spd.map(x => Math.round(x * r));
+  if (v1 > vr) v1 = vr;
+  const flex = Math.min(68, Math.max(25, Math.round(68 - 38 * towKg / a.mtow)));
+
+  const currAlt = mp().todCurr ?? 35000;
+  const tgtAlt = mp().todTgt ?? 0;
+  const gsKts = mp().todGs ?? 450;
+  const altDiff = Math.max(0, currAlt - tgtAlt);
+  const todNm = ((altDiff / 1000) * 3).toFixed(1);
+  const reqVs = Math.round(gsKts * 5);
+
+  return `<div class="card" style="margin-bottom:12px"><h3>TAKEOFF PERFORMANCE (ESTIMATE)</h3>
+    <div class="sbrow" style="justify-content:space-between;margin-bottom:10px">
+      <div class="msg" style="margin:0;color:${manual ? "var(--muted)" : sbKg ? "var(--ok)" : "var(--muted)"}">${manual ? "โหมด Manual (ค่าที่กรอกเอง)" : sbKg ? "ใช้ TOW จาก SimBrief" : "ค่าเริ่มต้น 85% MTOW"}</div>
+      <div class="seg" role="group" aria-label="หน่วยน้ำหนัก"><button class="${!lbs?"on":""}" onclick="setPerfUnit('kg')">KG</button><button class="${lbs?"on":""}" onclick="setPerfUnit('lbs')">LBS</button></div>
+    </div>
+    ${over ? `<div class="alert">MTOW EXCEEDED · ${fmt(show(towKg))} ${U} > ${fmt(show(a.mtow))} ${U}</div>` : ""}
+    <div class="calc-grid">
+      <div class="calc-field"><label for="mTow">EST TOW (${U})</label><input type="number" id="mTow" inputmode="numeric" min="0" step="1" value="${Math.round(show(towKg))}" onchange="setTow(this.value)"></div>
+      <div class="calc-field"><label for="mCg">ZFWCG (%)</label><input type="text" id="mCg" inputmode="decimal" value="${esc(cg)}" oninput="mp().cg=this.value;saveState()"></div>
+      <div class="calc-field"><label for="mFlaps">FLAPS</label><select id="mFlaps" onchange="mp().flaps=this.value;saveState()">${a.flaps.map(f => `<option value="${esc(f)}" ${f===flaps?"selected":""}>${esc(f)}</option>`).join("")}</select></div>
+    </div>
+    ${manual && sbKg ? `<button class="btn c" onclick="resetTow()">ใช้ค่า TOW จาก SimBrief</button>` : ""}
+    <div class="calc-res">
+      <b>TOW</b> ${fmt(towKg)} KG / ${fmt(towKg / KG_PER_LB)} LBS<br>
+      <b>MTOW</b> ${fmt(a.mtow)} KG / ${fmt(a.mtow / KG_PER_LB)} LBS · ${(towKg / a.mtow * 100).toFixed(1)}%<br>
+      <b>V1</b> ${v1} · <b>VR</b> ${vr} · <b>V2</b> ${v2} KIAS<br>${a.flex ? `<b>FLEX</b> ~${flex}°C · ` : ""}<b>POWER</b> ${esc(a.pwr)}</div>
+    <div class="msg" style="color:var(--warn)">ค่าประมาณสำหรับซิมเท่านั้น ใช้ค่าจาก MCDU / OIS / EFB ของเครื่องเป็นหลัก</div></div>
+
+  <div class="card" style="border-color:var(--accent)"><h3>📉 TOP OF DESCENT (TOD) CALCULATOR</h3>
+    <div class="calc-grid">
+      <div class="calc-field">
+        <label>CURRENT ALT (FT)</label>
+        <div style="display:flex;gap:4px"><button style="flex:1" onclick="adjustTodVal('curr',-500)">-500</button><input type="number" id="todCurr" value="${currAlt}" step="100" oninput="updateTodField('curr', this.value)" style="text-align:center"><button style="flex:1" onclick="adjustTodVal('curr',500)">+500</button></div>
+      </div>
+      <div class="calc-field">
+        <label>TARGET ALT (FT)</label>
+        <div style="display:flex;gap:4px"><button style="flex:1" onclick="adjustTodVal('tgt',-500)">-500</button><input type="number" id="todTgt" value="${tgtAlt}" step="100" oninput="updateTodField('tgt', this.value)" style="text-align:center"><button style="flex:1" onclick="adjustTodVal('tgt',500)">+500</button></div>
+      </div>
+      <div class="calc-field">
+        <label>GROUND SPEED (KTS)</label>
+        <div style="display:flex;gap:4px"><button style="flex:1" onclick="adjustTodVal('gs',-10)">-10</button><input type="number" id="todGs" value="${gsKts}" step="5" oninput="updateTodField('gs', this.value)" style="text-align:center"><button style="flex:1" onclick="adjustTodVal('gs',10)">+10</button></div>
+      </div>
+    </div>
+    <div class="calc-res" style="background:var(--hover);border:1px solid var(--line);margin-top:12px;font-size:15px;text-align:center">
+      <b>TOD DISTANCE:</b> <span id="todDistDisp" style="color:var(--accent);font-size:20px">${todNm} NM</span><br>
+      <b>REQUIRED V/S:</b> <span id="todVsDisp" style="color:var(--ok);font-size:20px">-${reqVs} FPM</span>
+    </div>
+    <div class="msg" style="margin-top:8px">คำนวณตามมาตรฐานมุมลดระดับ 3 องศา (Altitude Difference / 1,000 × 3) และ V/S = Ground Speed × 5</div></div>`;
+}
+
+/* ================= CANVAS & TEMPLATES ================= */
+let drawId = null, curStroke = null, cvRO = null, legacyImg = null;
+const cvSize = cv => { const r = cv.getBoundingClientRect(); return {w:r.width, h:r.height}; };
+function cvCtx(cv){ const dpr = Math.max(1, window.devicePixelRatio || 1); const c2 = cv.getContext("2d"); c2.setTransform(dpr,0,0,dpr,0,0); c2.lineCap = "round"; c2.lineJoin = "round"; return c2; }
+
+function drawTemplate(c2, w, h, type){
+  c2.save();
+  const style = getComputedStyle(document.body);
+  const lineCol = style.getPropertyValue('--line').trim() || '#263448';
+  const mutedCol = style.getPropertyValue('--muted').trim() || '#8fa0b7';
+  c2.strokeStyle = lineCol;
+  c2.fillStyle = mutedCol;
+  c2.lineWidth = 1;
+  c2.font = '11px JetBrains Mono, sans-serif';
+
+  if (type === 'craft') {
+    const boxH = (h - 20) / 5;
+    const labels = [
+      'C - CLEARANCE LIMIT',
+      'R - ROUTE (SID / TRANS / AIRWAYS)',
+      'A - ALTITUDE (INITIAL / EXPECTED)',
+      'F - FREQUENCY (DEPARTURE / ATIS)',
+      'T - SQUAWK CODE'
+    ];
+    labels.forEach((lbl, i) => {
+      c2.strokeRect(10, 10 + i * boxH, w - 20, boxH - 6);
+      c2.fillText(lbl, 18, 26 + i * boxH);
+    });
+  } else if (type === 'holding') {
+    c2.fillText("HOLDING PATTERN GUIDE (INBOUND / OUTBOUND)", 15, 25);
+    c2.beginPath();
+    c2.arc(w/2, h/2 - 20, 60, Math.PI, 0, false);
+    c2.lineTo(w/2 + 60, h/2 + 70);
+    c2.arc(w/2, h/2 + 70, 60, 0, Math.PI, false);
+    c2.closePath();
+    c2.stroke();
+    c2.fillText("FIX", w/2 - 10, h/2 - 85);
+  } else if (type === 'grid') {
+    const step = 35;
+    c2.beginPath();
+    for (let x = 0; x < w; x += step) { c2.moveTo(x, 0); c2.lineTo(x, h); }
+    for (let y = 0; y < h; y += step) { c2.moveTo(0, y); c2.lineTo(w, y); }
+    c2.strokeStyle = lineCol;
+    c2.stroke();
+  }
+  c2.restore();
+}
+
+function getColorHex(c) {
+  const style = getComputedStyle(document.body);
+  if (c === 'ok') return style.getPropertyValue('--ok').trim() || '#34d399';
+  if (c === 'warn') return style.getPropertyValue('--warn').trim() || '#f59e0b';
+  if (c === 'text') return style.getPropertyValue('--text').trim() || '#dbe4ef';
+  return style.getPropertyValue('--accent').trim() || '#38bdf8';
+}
+
+function drawStroke(c2, s, w, h){
+  const P = s.p; if (!P || !P.length) return;
+  c2.save();
+  c2.globalCompositeOperation = "source-over";
+  c2.strokeStyle = getColorHex(s.c || 'accent');
+  c2.lineWidth = s.w || 3;
+  c2.globalAlpha = 1.0;
+  c2.lineCap = "round";
+  c2.lineJoin = "round";
+  c2.beginPath(); c2.moveTo(P[0][0]*w, P[0][1]*h);
+  if (P.length === 1) c2.lineTo(P[0][0]*w + 0.01, P[0][1]*h);
+  for (let i = 1; i < P.length; i++) c2.lineTo(P[i][0]*w, P[i][1]*h);
+  c2.stroke();
+  c2.restore();
+}
+
+function redrawCanvas(){
+  const cv = $("drawPad"); if (!cv) return;
+  const {w, h} = cvSize(cv); if (!w || !h) return;
+  const dpr = Math.max(1, window.devicePixelRatio || 1);
+  const W = Math.round(w * dpr), H = Math.round(h * dpr);
+  if (cv.width !== W || cv.height !== H) { cv.width = W; cv.height = H; }
+  const c2 = cvCtx(cv);
+  c2.globalCompositeOperation = "source-over";
+  c2.clearRect(0, 0, w, h);
+  
+  if (st.scratchDrawing && !legacyImg && st.kbPage === 0) {
+    legacyImg = new Image();
+    legacyImg.onload = () => redrawCanvas();
+    legacyImg.src = st.scratchDrawing;
+  } else if (legacyImg && legacyImg.complete && st.kbPage === 0 && (!st.kbPages[0] || !st.kbPages[0].length)) {
+    c2.drawImage(legacyImg, 0, 0, w, h);
+  }
+
+  const tpl = (st.kbTemplates && st.kbTemplates[st.kbPage]) || 'blank';
+  drawTemplate(c2, w, h, tpl);
+
+  const strokes = (st.kbPages && st.kbPages[st.kbPage]) || [];
+  strokes.forEach(s => drawStroke(c2, s, w, h));
+  c2.globalCompositeOperation = "source-over";
+}
+
+function initCanvas(){
+  const cv = $("drawPad"); if (!cv) return;
+  if (cvRO) cvRO.disconnect();
+  if ("ResizeObserver" in window) { cvRO = new ResizeObserver(() => { if (drawId === null) redrawCanvas(); }); cvRO.observe($("canvasWrap")); }
+  redrawCanvas();
+
+  const norm = e => { const r = cv.getBoundingClientRect(); return [ +Math.min(1, Math.max(0, (e.clientX - r.left) / r.width)).toFixed(4), +Math.min(1, Math.max(0, (e.clientY - r.top) / r.height)).toFixed(4) ]; };
+  cv.addEventListener("touchstart", e => e.preventDefault(), {passive:false});
+  cv.addEventListener("touchmove", e => e.preventDefault(), {passive:false});
+  cv.oncontextmenu = e => e.preventDefault();
+
+  cv.onpointerdown = e => {
+    if (drawId !== null) return;
+    if (e.pointerType === "mouse" && e.button !== 0) return;
+    e.preventDefault();
+    drawId = e.pointerId;
+    try { cv.setPointerCapture(e.pointerId); } catch(_) {}
+    document.body.classList.add("drawing");
+
+    if (!st.kbPages) st.kbPages = [[],[],[]];
+    if (!st.kbPages[st.kbPage]) st.kbPages[st.kbPage] = [];
+
+    curStroke = {
+      c: st.penColor || 'accent',
+      w: st.penSize || 3,
+      p: [norm(e)]
+    };
+    st.kbPages[st.kbPage].push(curStroke);
+    const {w, h} = cvSize(cv); drawStroke(cvCtx(cv), curStroke, w, h);
+  };
+  cv.onpointermove = e => {
+    if (e.pointerId !== drawId || !curStroke) return;
+    e.preventDefault();
+    const evs = e.getCoalescedEvents ? e.getCoalescedEvents() : [e];
+    const c2 = cvCtx(cv), {w, h} = cvSize(cv);
+    const P = curStroke.p;
+    c2.save();
+    c2.globalCompositeOperation = "source-over";
+    c2.strokeStyle = getColorHex(curStroke.c);
+    c2.lineWidth = curStroke.w;
+    c2.globalAlpha = 1.0;
+    c2.lineCap = "round"; c2.lineJoin = "round";
+    c2.beginPath();
+    let last = P[P.length - 1];
+    c2.moveTo(last[0]*w, last[1]*h);
+    for (const ev of (evs.length ? evs : [e])) { const pt = norm(ev); P.push(pt); c2.lineTo(pt[0]*w, pt[1]*h); }
+    c2.stroke();
+    c2.restore();
+  };
+  const end = e => {
+    if (e.pointerId !== drawId) return;
+    drawId = null; curStroke = null;
+    try { cv.releasePointerCapture(e.pointerId); } catch(_) {}
+    document.body.classList.remove("drawing");
+    saveState();
+  };
+  cv.onpointerup = end; cv.onpointercancel = end; cv.onlostpointercapture = end;
+}
+function undoStroke(){
+  const strokes = (st.kbPages && st.kbPages[st.kbPage]) || [];
+  if (!strokes.length) return;
+  playClickSFX();
+  strokes.pop();
+  saveState(); redrawCanvas();
+}
+function clearCanvas(){
+  playClickSFX();
+  if (st.kbPages && st.kbPages[st.kbPage]) st.kbPages[st.kbPage] = [];
+  if (st.kbPage === 0) { st.scratchDrawing = null; legacyImg = null; }
+  saveState(); redrawCanvas();
+}
+addEventListener("orientationchange", () => setTimeout(redrawCanvas, 250));
+
+/* ================= HIGHLIGHT ================= */
+const HL = /\b(FUEL SO|CUT ?OFF|FUEL OPEN)\b|\b(LOW IDLE|HIGH IDLE|IGN\/START|ON|OFF|ARMED?|SET|AUTO|UP|DOWN|NORM|FLX|FLEX|TOGA|STD|MAX|OPEN|CLOSED|IDLE|FTR|NAV|ENGAGED|RELEASE|DISARM|OVRD)\b/g;
+const hl = t => String(t).split(/(<[^>]+>)/).map(x => x.startsWith("<") ? x : x.replace(HL, (m, a, b) => a ? `<b class="hw">${a}</b>` : `<b class="ha">${b}</b>`)).join("");
+const sayHTML = x => { const [say, note] = x.slice(1).split("||").map(s => s.trim()); return `<span class="lbl">พูด</span><div class="say-t">“${say}”</div>${note ? `<span class="say-n">${note}</span>` : ""}`; };
+
+/* ================= RENDER ================= */
+let doneOpen = false;
+function changeAircraft(){ st.ac = ""; st.view = "home"; doneOpen = false; saveState(); render(); }
+function pickAc(k){ if (!AIRCRAFT[k]) return; playClickSFX(); st.ac = st.last = k; st.view = "home"; doneOpen = false; saveState(); render(); $("mainArea").scrollTop = 0; }
+
+function renderPicker(){
+  $("acSel").value = "";
+  $("acTitle").textContent = "FS Checklist";
+  $("source").textContent = "ยังไม่ได้เลือกเครื่องบิน";
+  $("sidebarPhaseList").innerHTML = "";
+  $("footerArea").style.display = "none";
+  ["fmaPhase","fmaLeft","fmaProg","fmaDone"].forEach(id => $(id).textContent = "—");
+  const last = AIRCRAFT[st.last];
+  $("viewContainer").innerHTML = `<div class="phase-title"><h2>วันนี้บินเครื่องอะไร?</h2></div>
+    ${last ? `<button class="pick last" onclick="pickAc('${st.last}')">ทำต่อ: ${esc(acLabel(last))}</button>` : ""}
+    <div class="picker">${Object.entries(AIRCRAFT).map(([k,a]) => `<button class="pick" onclick="pickAc('${k}')">${esc(a.name)}<small>${esc(a.tag)}</small></button>`).join("")}</div>`;
+}
+
+function render(){
+  const has = !!AIRCRAFT[st.ac];
+  document.querySelectorAll(".dock-btn,.panic-btn,#doneToggle").forEach(b => b.disabled = !has);
+  if (cvRO && st.view !== "scratch") { cvRO.disconnect(); cvRO = null; }
+  if (!has) return renderPicker();
+  const a = AC(), s = cur(), P = a.phases;
+  if (!(s.phase >= 0 && s.phase < P.length)) s.phase = 0;
+  $("acSel").value = st.ac;
+  $("acTitle").textContent = a.name;
+  $("source").textContent = a.tag + " · " + a.source;
+  $("sidebarPhaseList").innerHTML = P.map((ph,i) => `<button class="phase-btn${i===s.phase?" active":""}${isDone(i)?" done":""}${skippedIn(i).length?" held":""}" onclick="setPhase(${i})"><span>${esc(ph.name)}</span></button>`).join("");
+
+  const views = {home:homeHTML, brief:briefHTML, scratch:scratchHTML, charts:chartsHTML, perf:perfHTML, lim:limitsHTML, qrh:qrhHTML};
+  if (!views[st.view] && st.view !== "checklist") st.view = "home";
+  const p = P[s.phase], c = ck(s.phase), K = keys(p), n = K.filter(k => c[k]).length, next = nextKey(s.phase);
+  let h = "";
+
+  if (st.view === "checklist") {
+    h += `<div class="phase-select-bar"><span>เฟส:</span><select id="mobilePhaseSel">${P.map((ph,i) => `<option value="${i}"${i===s.phase?" selected":""}>${i+1}. ${esc(ph.name)}${isDone(i)?" ✓":""}${skippedIn(i).length?" (!)":""}</option>`).join("")}</select></div>`;
+    h += `<div class="phase-title"><h2>${esc(p.name)}</h2><span class="count">${K.length ? n + "/" + K.length : "อ่าน"}</span></div>`;
+    h += `<div class="bar"><div style="width:${K.length ? n / K.length * 100 : 0}%"></div></div>`;
+    if (K.length && !next && !skippedIn(s.phase).length) h += `<div class="complete">PHASE COMPLETE ✓</div>`;
+    const row = (k, html, cls = "") => { const sk = !c[k] && skips()[idOf(p,k)]; return `<div class="item ${cls}${c[k]?" checked":""}${sk?" skipped":""}${k===next?" next":""}" data-k="${k}" role="button" tabindex="0"><div class="led-box"></div><div class="body">${html}</div></div>`; };
+    if (p.steps.length && p.ref) {
+      h += `<div class="sec-h">ลำดับขั้นตอน (อ้างอิง)</div><ul class="fo">${p.steps.map(x => `<li>${x.startsWith(">") ? sayHTML(x) : hl(x)}</li>`).join("")}</ul>`;
+    } else if (p.steps.length) {
+      h += `<div class="sec-h">ขั้นตอนปฏิบัติ</div>` + p.steps.map((x,i) => x.startsWith(">") ? row("s"+i, sayHTML(x), "say") : row("s"+i, `<div class="do-t">${hl(x)}</div>`)).join("");
+    }
+    if (p.fo) h += `<div class="sec-h">FO / PM ทำเอง</div><ul class="fo">${p.fo.map(x => `<li>${hl(x)}</li>`).join("")}</ul>`;
+    if (p.cl.length) h += `<div class="sec-h">CHECKLIST</div>` + p.cl.map((it,i) => row("c"+i, `<div class="row"><span class="c">${esc(it.c)}</span><span class="r">${hl(esc(it.r))}</span></div>`)).join("");
+  } else h = views[st.view]();
+
+  $("viewContainer").innerHTML = h;
+
+  const onChk = st.view === "checklist";
+  $("footerArea").style.display = onChk ? "flex" : "none";
+  if (onChk) {
+    const last = s.phase === P.length - 1;
+    $("action").textContent = next ? "ติ๊กข้อถัดไป" : last ? "จบเที่ยวบิน ✓" : "เฟสถัดไป →";
+    $("action").disabled = !next && last;
+    $("skipBtn").disabled = !next;
+    const hi = lastIdx(hist(), x => x.p === s.phase);
+    $("undoBtn").disabled = hi < 0;
+    $("undoBtn").textContent = hi >= 0 && hist()[hi].t === "reset" ? "⟲ เลิกรีเซ็ต" : "⟲ ย้อนกลับ";
+    $("resetPhase").disabled = !Object.values(c).some(Boolean) && !skippedIn(s.phase).length;
+    const sel = $("mobilePhaseSel"); if (sel) sel.onchange = e => setPhase(+e.target.value);
+  }
+  if (st.view === "scratch") requestAnimationFrame(initCanvas);
+
+  $("fmaPhase").textContent = onChk ? p.name : st.view.toUpperCase();
+  $("fmaLeft").textContent = K.length ? K.length - n : "—";
+  $("fmaProg").textContent = K.length ? Math.round(n / K.length * 100) + "%" : "—";
+
+  const done = onChk ? [...document.querySelectorAll("#viewContainer .item.checked")] : [];
+  $("fmaDone").textContent = done.length;
+  $("doneToggle").disabled = !done.length;
+  $("doneToggle").setAttribute("aria-expanded", String(doneOpen));
+  if (done.length) {
+    const box = document.createElement("section");
+    box.className = "done-group"; box.dataset.open = String(doneOpen);
+    box.innerHTML = `<button type="button" class="done-head"><span>✓ ทำแล้ว (${done.length})</span><span>${doneOpen ? "ซ่อน ▴" : "แสดง ▾"}</span></button>`;
+    box.firstChild.onclick = () => { doneOpen = !doneOpen; render(); };
+    box.append(...done);
+    $("viewContainer").append(box);
+  }
+
+  document.querySelectorAll("[data-view]").forEach(b => { const on = b.dataset.view === st.view; b.classList.toggle("active", on); on ? b.setAttribute("aria-current","page") : b.removeAttribute("aria-current"); });
+
+  if (onChk) setTimeout(() => {
+    const main = $("mainArea"), el = document.querySelector("#viewContainer .item.next");
+    if (main && el) main.scrollBy({top: el.getBoundingClientRect().top - main.getBoundingClientRect().top - main.clientHeight/2 + el.clientHeight/2, behavior:"smooth"});
+  }, 50);
+}
+
+function setView(v){ if (!AIRCRAFT[st.ac]) return; st.view = v; saveState(); render(); $("mainArea").scrollTop = 0; }
+function setPhase(i){ if (!AIRCRAFT[st.ac]) return; cur().phase = i; st.view = "checklist"; saveState(); render(); $("mainArea").scrollTop = 0; }
+function go(d){ const t = cur().phase + d; if (t >= 0 && t < AC().phases.length) setPhase(t); }
+
+/* ================= ACTIONS ================= */
+document.querySelectorAll("[data-view]").forEach(b => b.onclick = () => setView(b.dataset.view));
+$("qrhBtn").onclick = () => setView("qrh");
+$("doneToggle").onclick = () => { doneOpen = !doneOpen; render(); };
+$("acSel").onchange = e => pickAc(e.target.value);
+
+function toggleItem(el){
+  const phase = cur().phase, p = AC().phases[phase], c = ck(phase), k = el.dataset.k;
+  if (!k) return;
+  playClickSFX();
+  pushHist({p:phase, t:"chk", ...snapshot(phase, [k])});
+  delete skips()[idOf(p,k)];
+  c[k] = !c[k];
+  if (c[k]) {
+    const next = nextKey(phase);
+    if (next) {
+      const elNext = document.querySelector(`[data-k="${next}"]`);
+      if (elNext) {
+        const text = elNext.querySelector(".body")?.textContent || "";
+        speak(text);
+      }
+    } else if (isDone(phase)) {
+      playCompleteSFX();
+      speak("Phase complete");
+    }
+  }
+  saveState(); render();
+}
+$("mainArea").addEventListener("click", e => { if (st.view !== "checklist") return; const el = e.target.closest(".item"); if (el) toggleItem(el); });
+$("mainArea").addEventListener("keydown", e => { if ((e.key === "Enter" || e.key === " ") && e.target.classList?.contains("item")) { e.preventDefault(); toggleItem(e.target); } });
+
+$("action").onclick = () => {
+  const phase = cur().phase, c = ck(phase), next = nextKey(phase);
+  playClickSFX();
+  if (!next) return go(1);
+  pushHist({p:phase, t:"chk", ...snapshot(phase, [next])});
+  c[next] = true;
+  const newNext = nextKey(phase);
+  if (newNext) {
+    const elNext = document.querySelector(`[data-k="${newNext}"]`);
+    if (elNext) {
+      const text = elNext.querySelector(".body")?.textContent || "";
+      speak(text);
+    }
+  } else if (isDone(phase)) {
+    playCompleteSFX();
+    speak("Phase complete");
+  }
+  saveState(); render();
+};
+$("skipBtn").onclick = () => {
+  const phase = cur().phase, p = AC().phases[phase], k = nextKey(phase);
+  if (!k) return;
+  playClickSFX();
+  pushHist({p:phase, t:"skip", ...snapshot(phase, [k])});
+  skips()[idOf(p,k)] = true;
+  saveState(); render();
+};
+$("undoBtn").onclick = () => {
+  const phase = cur().phase, h = hist(), i = lastIdx(h, x => x.p === phase);
+  if (i < 0) return;
+  playClickSFX();
+  applyEntry(h.splice(i, 1)[0]);
+  saveState(); render();
+};
+$("resetPhase").onclick = () => {
+  const phase = cur().phase, p = AC().phases[phase], K = keys(p);
+  if (!Object.values(ck(phase)).some(Boolean) && !skippedIn(phase).length) return;
+  playClickSFX();
+  pushHist({p:phase, t:"reset", ...snapshot(phase, K)});
+  K.forEach(k => delete skips()[idOf(p,k)]);
+  cur().checked[phase] = {};
+  saveState(); render();
+};
+
+let armTimer = null;
+function disarmReset(){ clearTimeout(armTimer); delete $("resetAll").dataset.armed; $("resetAll").textContent = "เที่ยวบินใหม่ (ล้างข้อมูลทั้งหมด)"; }
+$("resetAll").onclick = () => {
+  playClickSFX();
+  if (!$("resetAll").dataset.armed) { $("resetAll").dataset.armed = "1"; $("resetAll").textContent = "กดอีกครั้งเพื่อยืนยัน (กู้คืนได้ที่หน้า Home)"; armTimer = setTimeout(disarmReset, 4000); return; }
+  disarmReset();
+  const keep = {theme:st.theme, ac:st.ac, last:st.ac || st.last, speechEnabled:st.speechEnabled};
+  const prev = JSON.parse(JSON.stringify({s:st.s, skip:st.skip, sbData:st.sbData, perf:st.perf, strokes:st.strokes, scratchDrawing:st.scratchDrawing, kbPages:st.kbPages, kbTemplates:st.kbTemplates}));
+  st = Object.assign(DEF(), keep, {prev});
+  st.view = AIRCRAFT[st.ac] ? "home" : st.view;
+  saveState(); render(); $("mainArea").scrollTop = 0;
+};
+function restorePrev(){
+  if (!st.prev) return;
+  playClickSFX();
+  Object.assign(st, st.prev); st.prev = null; legacyImg = null;
+  saveState(); render();
+}
+
+applyTheme();
+antiBounce($("mainArea"));
+antiBounce(document.querySelector(".side"));
+render();
+
+const sb = $("hdrSpeechBtn");
+if (sb && st.speechEnabled) {
+  sb.classList.add("on");
+  sb.textContent = "🔊 ON";
+}
+
+/* ================= SERVICE WORKER ================= */
+if ("serviceWorker" in navigator) {
+  let waitingSW = null, userAccepted = false;
+  const showUpdate = w => { waitingSW = w; $("updBar").hidden = false; };
+  $("updGo").onclick = () => {
+    if (!waitingSW) { location.reload(); return; }
+    userAccepted = true; flush();
+    $("updGo").disabled = true; $("updGo").textContent = "กำลังอัปเดต…";
+    waitingSW.postMessage({type:"SKIP_WAITING"});
+  };
+  $("updLater").onclick = () => { $("updBar").hidden = true; };
+  navigator.serviceWorker.addEventListener("controllerchange", () => { if (userAccepted) location.reload(); });
+  addEventListener("load", () => {
+    navigator.serviceWorker.register("./sw.js", {scope:"./"}).then(reg => {
+      if (reg.waiting && navigator.serviceWorker.controller) showUpdate(reg.waiting);
+      reg.addEventListener("updatefound", () => {
+        const w = reg.installing; if (!w) return;
+        w.addEventListener("statechange", () => { if (w.state === "installed" && navigator.serviceWorker.controller) showUpdate(w); });
+      });
+      const check = () => reg.update().catch(() => {});
+      setInterval(check, 60 * 60 * 1000);
+      document.addEventListener("visibilitychange", () => { if (document.visibilityState === "visible") check(); });
+    }).catch(() => {});
+  });
+}
+</script>
+</body>
+</html>
