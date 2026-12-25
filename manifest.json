@@ -1,0 +1,20 @@
+{
+  "id": "./",
+  "name": "FS Checklist",
+  "short_name": "FS Checklist",
+  "description": "EFB checklist สำหรับ Microsoft Flight Simulator (A32NX, ATR 72, A350, A380X, HondaJet, Longitude, Caravan)",
+  "lang": "th",
+  "dir": "ltr",
+  "start_url": "./",
+  "scope": "./",
+  "display": "standalone",
+  "orientation": "any",
+  "background_color": "#0f151e",
+  "theme_color": "#0f151e",
+  "categories": ["utilities", "games", "productivity"],
+  "icons": [
+    { "src": "./icon-192.png", "sizes": "192x192", "type": "image/png", "purpose": "any" },
+    { "src": "./icon-512.png", "sizes": "512x512", "type": "image/png", "purpose": "any" },
+    { "src": "./icon-maskable-512.png", "sizes": "512x512", "type": "image/png", "purpose": "maskable" }
+  ]
+}
