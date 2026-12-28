@@ -1,6 +1,6 @@
 /* FS Checklist Service Worker
    อัปเดตแอป: แก้ไฟล์แล้วเปลี่ยนเลข VERSION ทุกครั้ง */
-const VERSION = "v3.0.0";
+const VERSION = "v3.0.1";
 const CACHE = "fs-checklist-" + VERSION;
 const FONT_CACHE = "fs-checklist-fonts";
 
