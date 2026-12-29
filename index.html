@@ -342,7 +342,7 @@ body.drawing .main-content{overflow:hidden;touch-action:none}
   .canvas-wrap{height:min(580px,calc(100dvh - 280px))}
 }
 </style>
-</head>
+<style data-link-removed-style>a[data-link-removed],a[href*="zPythonSafez"]:not([onclick]){pointer-events:none!important;cursor:default!important;opacity:.6}</style></head>
 <body>
 <header class="hdr">
   <div class="ident"><div class="top"><h1 id="acTitle">FS Checklist</h1><small id="source">Avionics &amp; Systems OS</small></div></div>
@@ -439,7 +439,7 @@ document.addEventListener("visibilitychange", () => { if (document.visibilitySta
 document.addEventListener("pointerdown", () => { if (!wakeLock || wakeLock.released) requestWakeLock(); }, {passive:true});
 requestWakeLock();
 
-/* ================= AUDIO SFX (LIGHTWEIGHT WEBAUDIO) ================= */
+/* ================= AUDIO SFX ================= */
 let audioCtx = null;
 function actx(){
   if (!audioCtx) audioCtx = new (window.AudioContext || window.webkitAudioContext)();
@@ -544,7 +544,7 @@ function a320Phases(fs){
     {n:"TAXI", s:[...S("> REQUEST TAXI CLEARANCE"),"NOSE light TAXI · ปลด PARKING BRAKE",...S("> CLEAR LEFT || FO ตอบ CLEAR RIGHT"),"BRAKE CHECK", ...S("> FLIGHT CONTROL CHECK || ขยับ Sidestick / Rudder เต็มระยะช้าๆ"),"AUTO BRAKE MAX · T.O CONFIG TEST","WX RADAR & PWS ON / AUTO", ...S("> TAXI CHECKLIST")],
      f:F(["FO ทำ Taxi flow และขานผล Flight Control Check บน ECAM F/CTL"]),
      c:[["FLIGHT CONTROLS","CHECKED (BOTH)"],["FLAP SETTING","CONF ___ (BOTH)"],["RADAR & PRED W/S","ON & AUTO"],["ENG MODE SEL","AS RQRD"],["ECAM MEMO","T.O NO BLUE"]]},
-    {n:"LINE-UP", s:["Cabin Report ได้รับแล้ว","ขอ Line-up Clearance · ตรวจ Approach Path Clear","STROBE ON · TAXI & T.O lights ON · TCAS TA/RA","ตรวจรันเวย์ให้ตรงกับ FMS", ...S("> LINE UP CHECKLIST")],
+    {n:"LINE-UP", s:["Cabin Report ได้รับแล้ว","ขอ Line-up Clearance · ตรวจ Approach Path Clear","STROBE ON · TAXI & T.O lights ON · TCAS TA/RA","ตรวจรันเวย์ให้ตรงกับ FMS · PACKS 1 & 2 (OFF หากใช้ Performance สูงสุด)", ...S("> LINE UP CHECKLIST")],
      f:F(["FO ทำ Line-up flow (Lights / TCAS / Packs)"]),
      c:[["T.O RWY","___ CONFIRMED (BOTH)"],["TCAS","TA OR TA/RA"],["PACKS 1 & 2","AS RQRD"]]},
     {n:"TAKEOFF", r:1, s:["LAND lights ON", ...S("> TAKEOFF"),"ดัน Thrust → 50% N1 เสถียร → FLX/MCT หรือ TOGA","PM: MAN FLX ___ · SRS · RUNWAY · A/THR BLUE","PM: 100 KNOTS · V1 · ROTATE","Positive Climb → GEAR UP", ...S("> GEAR UP"),"Thrust Reduction Alt: THR CLB","Acc Alt: เก็บ Flaps ตาม F / S Speed", ...S("> FLAPS ONE || ที่ F Speed"), ...S("> FLAPS ZERO || ที่ S Speed")],
@@ -578,7 +578,7 @@ function a339Phases(){
      c:[["ANTI ICE","___"],["ECAM STATUS","CHECKED"],["PITCH TRIM","___ %"],["RUDDER TRIM","NEUTRAL"]]},
     {n:"TAXI", s:["NOSE light TAXI · ปลด PARKING BRAKE","BRAKE CHECK · FLIGHT CONTROL CHECK","AUTO BRK MAX · SPLRS ARM · FLAPS TO · T.O CONFIG NORM","WX RADAR & PWS ON & AUTO"],
      c:[["FLIGHT CONTROLS","CHECKED (BOTH)"],["FLAPS SETTING","CONF ___ (BOTH)"],["RADAR & PRED W/S","ON & AUTO"],["ECAM MEMO","T.O NO BLUE"]]},
-    {n:"LINE UP", s:["ขอ Line-up Clearance · ตรวจ Approach Path Clear","STROBE ON · NOSE T.O · TCAS TA/RA","ตรวจรันเวย์ให้ตรงกับ FMS"],
+    {n:"LINE UP", s:["ขอ Line-up Clearance · ตรวจ Approach Path Clear","STROBE ON · NOSE T.O · TCAS TA/RA","ตรวจรันเวย์ให้ตรงกับ FMS · PACK 1 & 2 (AS RQRD)"],
      c:[["T.O RWY","___ (BOTH)"],["CABIN CREW","ADVISED"],["TCAS","___"],["PACK 1 & 2","ON"]]},
     {n:"TAKEOFF", r:1, s:["LAND lights ON","Thrust → 60-70% N1 เสถียร → FLX/MCT หรือ TOGA","PM: MAN FLX ___ · SRS · RWY · A/THR BLUE","Rotate ที่ VR → Positive Climb → GEAR UP","Thrust Reduction Alt: CL detent at LVR CLB","Acc Alt: เก็บ Flaps ตาม F / S Speed"]},
     {n:"CLIMB & CRUISE", s:["ผ่าน Transition Altitude: BARO STD (BOTH)","ผ่าน 10,000 ft: LAND lights OFF · SEAT BELTS ตามสถานการณ์","Cruise: ตรวจ Fuel / Route / Trim Tank CG / FMS"]},
@@ -608,17 +608,19 @@ function b738Phases(fs){
      c:[["FLIGHT DECK DOOR","CLOSED & LOCKED"],["MCP","V2 ___ HDG ___ ALT ___"],["TAKEOFF SPEEDS","V1 ___ VR ___ V2 ___"],["CDU PREFLIGHT","COMPLETED"],["RUDDER & AILERON TRIM","FREE & ZERO"],["ANTI COLLISION LIGHT","ON"]]},
     {n:"ENGINE START (2 THEN 1)", s:["AIR COND PACKS OFF · ISOLATION VALVE OPEN · APU BLEED ON", ...S("> START SEQUENCE IS TWO THEN ONE"), ...S("> START ENGINE TWO"),"ENG 2 START SWITCH GRD → 25% N2: START LEVER 2 IDLE DETENT → 56% N2: STARTER CUTOUT (SWITCH OFF)", ...S("> START ENGINE ONE"),"ENG 1 START SWITCH GRD → 25% N2: START LEVER 1 IDLE DETENT → 56% N2: STARTER CUTOUT (SWITCH OFF)"],
      f:F(["FO ขาน STARTER CUTOUT เมื่อไฟ Start Valve ดับ และมอนิเตอร์ EGT / N1 / N2 / FF"])},
-    {n:"BEFORE TAXI", s:["ELEC HYD A ON · GENERATORS 1 & 2 ON · PROBE HEAT ON · ANTI-ICE AS RQRD · PACKS AUTO · ISOLATION VALVE AUTO","APU OFF · ENG START SWITCHES CONT · AUTO BRAKE RTO","FLAPS SET (1/5/10/15/25) · FLIGHT CONTROLS CHECK", ...S("> BEFORE TAXI CHECKLIST")],
-     f:F(["FO ทำ Before Taxi Flow (Generators / Probe Heat / Packs / APU OFF / Start Switches CONT / Autobrake RTO)"]),
+    {n:"BEFORE TAXI", s:["ELEC HYD A ON · GENERATORS 1 & 2 ON · PROBE HEAT ON · ANTI-ICE AS RQRD","ENG BLEED 1 & 2 ON · APU BLEED OFF · PACKS AUTO · ISOLATION VALVE AUTO","APU OFF · ENG START SWITCHES CONT · AUTO BRAKE RTO","FLAPS SET (1/5/10/15/25) · FLIGHT CONTROLS CHECK", ...S("> BEFORE TAXI CHECKLIST")],
+     f:F(["FO ทำ Before Taxi Flow (Generators / Probe Heat / Bleeds / Packs / APU OFF / Start Switches CONT / Autobrake RTO)"]),
      c:[["GENERATORS","ON"],["PROBE HEAT","ON"],["ANTI-ICE","AS RQRD"],["ISOLATION VALVE","AUTO"],["ENGINE START SWITCHES","CONT"],["RECALL","CHECKED"],["AUTOBRAKE","RTO"],["ENGINE START LEVERS","IDLE DETENT"],["FLIGHT CONTROLS","CHECKED"],["GROUND EQUIPMENT","CLEAR"]]},
     {n:"BEFORE TAKEOFF", s:["Cabin Secure · Transponder TA/RA · Weather Radar / Terrain ON","STROBES ON · LANDING & TAXI LIGHTS ON","STABILIZER TRIM SET (per CDU)", ...S("> BEFORE TAKEOFF CHECKLIST")],
      f:F(["FO เปิด Strobes / Transponder TA/RA และแจ้ง Cabin Secure"]),
      c:[["FLAPS","___ GREEN LIGHT"],["STABILIZER TRIM","___ UNITS"]]},
-    {n:"TAKEOFF", r:1, s:["LANDING LIGHTS ON", ...S("> TAKEOFF"),"Thrust → 40-50% N1 เสถียร → TOGA","PM: THRUST SET · 80 KNOTS · V1 · ROTATE","Positive Rate → GEAR UP (then OFF)","400 ft: LNAV/VNAV · CMD A · 1,500 ft: เก็บ Flaps ตาม Speed Tape", ...S("> AFTER TAKEOFF CHECKLIST")],
+    {n:"TAKEOFF", r:1, s:["LANDING LIGHTS ON", ...S("> TAKEOFF"),"Thrust → 40-50% N1 เสถียร → TOGA","PM: THRUST SET · 80 KNOTS · V1 · ROTATE","Positive Rate → GEAR UP","400 ft: LNAV/VNAV · CMD A · 1,500 ft: เก็บ Flaps ตาม Speed Tape"],
      f:F(["FO ขาน THRUST SET · 80 KNOTS · V1 · ROTATE · POSITIVE RATE"])},
-    {n:"CLIMB & CRUISE", s:["ENG START SWITCHES OFF (unless Anti-Ice ON) · AUTOBRAKE OFF · GEAR OFF","10,000 ft: LANDING LIGHTS OFF", ...S("> TRANSITION SET STANDARD || ผ่าน Transition Altitude"),"Transition Altitude: BARO STD · Cruise: ตรวจ Pressurization / Fuel / RVSM Altimeters"],
-     f:F(["FO ทำ After Takeoff Flow และ 10,000 ft Flow"]),
+    {n:"AFTER TAKEOFF", s:["LANDING GEAR UP THEN OFF · FLAPS UP NO LIGHTS","ENG START SWITCHES OFF (unless Anti-Ice ON) · AUTOBRAKE OFF", ...S("> AFTER TAKEOFF CHECKLIST")],
+     f:F(["FO ทำ After Takeoff Flow (Gear OFF / Autobrake OFF / Start Switches OFF)"]),
      c:[["ENGINE START SWITCHES","OFF / CONT"],["LANDING GEAR","UP & OFF"],["FLAPS","UP NO LIGHTS"],["ALTIMETERS","STD"]]},
+    {n:"CLIMB & CRUISE", s:["10,000 ft: LANDING LIGHTS OFF", ...S("> TRANSITION SET STANDARD || ผ่าน Transition Altitude"),"Transition Altitude: BARO STD · Cruise: ตรวจ Pressurization / Fuel / RVSM Altimeters"],
+     f:F(["FO ทำ 10,000 ft Flow และ Cross-check RVSM Altimeters"])},
     {n:"DESCENT", s:["ก่อน TOD: METAR ปลายทาง · เลือก Approach ใน FMC · INIT REF (VREF + Flaps)","CENTER TANK PUMPS OFF (when <3,000 lb / 1,400 kg)","Pressurization: SET LANDING ALTITUDE · AUTO BRAKE (1/2/3/MAX)","Minimums (BARO/RADIO) SET · Approach Briefing", ...S("> DESCENT CHECKLIST")],
      f:F(["FO ทำ Descent Flow (Recall / VREF / Autobrake)"]),
      c:[["PRESSURIZATION","LAND ALT ___"],["RECALL","CHECKED"],["AUTOBRAKE","___"],["LANDING DATA","VREF ___ MIN ___"],["APPROACH BRIEFING","COMPLETED"]]},
@@ -643,7 +645,7 @@ function b789Phases(){
   return [
     {n:"PREFLIGHT & POWER UP", s:["BATTERY ON · EXT PWR L/R ON (if avail) · HYD C1, C2 & ELEC DEMAND OFF · NAV/LOGO/WING LIGHTS ON","GEAR DOWN · PARKING BRAKE SET · SPOILERS RETRACTED · THROTTLES IDLE · FUEL CONTROL SWITCHES CUTOFF · FLAPS UP","IRS L, R ON · PRIMARY FLIGHT COMPUTERS NORMAL · APU GEN L, R ON · GEN CTRL L1, L2, R1, R2 ON","EMERGENCY LIGHTS OFF/ARMED · PASS SIGNS OFF (until refueling) · PACKS L, R AUTO · TRIM AIR L, R ON · RECIRC FANS ON","BARO QNH SET (B) · FLIGHT DIRECTORS ON · A/T L, R ARMED · APU START → EXT PWR OFF","FMC: SimBrief OFP · IDENT · RTE · DEP/ARR · LEGS · PERF INIT (ZFW / Reserves / CRZ ALT / CI) · THRUST LIM · TAKEOFF (Flaps 5° / V1, VR, V2)"],
      c:[["OXYGEN","TESTED, 100%"],["FLIGHT INSTRUMENTS","HDG ___ ALT ___"],["PARKING BRAKES","SET"],["FUEL CONTROL SWITCHES","CUTOFF"]]},
-    {n:"BEFORE START", s:["MCP: V2 SET · HDG RUNWAY · ALT INITIAL CLIMB · VNAV/LNAV ARMED","STAB TRIM SET (per FMC) · FUEL PUMPS ON · DOORS & HATCHES CLOSED · BEACON ON"],
+    {n:"BEFORE START", s:["MCP: V2 SET · HDG RUNWAY · ALT INITIAL CLIMB · VNAV/LNAV ARMED","ELEC HYD DEMAND PUMPS 1 & 2 AUTO · HYD C1, C2 AUTO","STAB TRIM SET (per FMC) · FUEL PUMPS ON · DOORS & HATCHES CLOSED · BEACON ON"],
      c:[["FLIGHT DECK DOOR","CLOSED & LOCKED"],["PASSENGER SIGNS","ON"],["MCP","V2 ___ HDG/TRK ___ ALT ___"],["TAKEOFF SPEEDS","V1 ___ VR ___ V2 ___"],["CDU PREFLIGHT","COMPLETED"],["TRIM","___ UNITS, 0, 0"],["TAXI & TAKEOFF BRIEFING","COMPLETED"],["BEACON","ON"]]},
     {n:"PUSH & ENGINE START", s:["REQUEST PUSH & START · CLOCK / CHRONO START","THROTTLES CLOSED · PARKING BRAKE RELEASED (for pushback)","RIGHT ENGINE (ENG 2): ENG START SWITCH R START → FUEL CONTROL SWITCH R RUN · MONITOR N2 / EGT / OIL PRESSURE STABILIZED","LEFT ENGINE (ENG 1): ENG START SWITCH L START → FUEL CONTROL SWITCH L RUN · MONITOR N2 / EGT / OIL PRESSURE STABILIZED","GEN CTRL L1, L2, R1, R2 ON · APU MASTER OFF","HYD C1, C2 AUTO · ELEC DEMAND 1, 2 AUTO · ANTI-ICE AUTO"]},
     {n:"BEFORE TAXI", s:["FLIGHT CONTROLS CHECK (SYS FCTL) · FLAPS SET (5° / 1 notch) · STAB TRIM SET","SPEEDBRAKES DOWN / RETRACTED · AUTOBRAKE RTO · GLARESHIELD VERIFY"],
@@ -677,7 +679,7 @@ function atrPhases(fs){
     {n:"HOTEL MODE · ENG 2", s:["Briefing · ตรวจ Loadsheet กับ FMS","ประตู / หน้าต่าง CLOSED · BEACON ON","PROP BRAKE ENGAGED (ไฟ READY ติด) ก่อนสตาร์ต ENG 2", ...S("> START ENGINE TWO"),"ENG START ROTARY START A&B · ENG 2 START","NH ≥ 10%: CL 2 จาก FUEL SO ไป FTR", ...S("> FUEL OPEN || ตอนกด / เลื่อน CL 2"),"พารามิเตอร์เสถียร: DC GEN 2 ON · BLEED 2 ON (Hotel Mode)", ...S("> BEFORE PROPELLER ROTATION CHECKLIST")],
      f:F(["FO มอนิเตอร์ NH / ITT / Oil และยืนยัน Hotel Mode"]),
      c:[["PROP BRAKE","ENGAGED"],["DOORS","CLOSED"],["BEACON","ON"],["T.O DATA","SET"]]},
-    {n:"PROP ROTATION · ENG 1", s:["Pushback เสร็จ: PARKING BRAKE ON","PROP BRAKE OFF → CL 2 AUTO (ใบพัดเริ่มหมุน)", ...S("> START ENGINE ONE"),"ENG 1 START → NH ≥ 10%: CL 1 FTR → AUTO","DC GEN 1 & 2 ON · BLEEDS ON · ANTI-ICE / PROBES HEAT ตามสภาพ", ...S("> AFTER PROPELLER ROTATION CHECKLIST")],
+    {n:"PROP ROTATION · ENG 1", s:["Pushback เสร็จ: PARKING BRAKE ON","ตรวจ CL 2 อยู่ที่ FTR · ไฟ READY ติด (กด HYD AUX PUMP ถ้าจำเป็น)","ปลดการ์ด → PROP BRAKE OFF → รอไฟ UNLK ดับ · เมื่อ Np > 70%: CL 2 AUTO", ...S("> START ENGINE ONE"),"ENG 1 START → NH ≥ 10%: CL 1 FTR → AUTO","DC GEN 1 & 2 ON · BLEEDS ON · ANTI-ICE / PROBES HEAT ตามสภาพ", ...S("> AFTER PROPELLER ROTATION CHECKLIST")],
      f:F(["FO ตรวจ Generators / Bleeds / Hydraulics"]),
      c:[["PROP BRAKE","OFF"],["CONDITION LEVERS","AUTO"],["GENERATORS","ON"],["ANTI-ICING / PROBES","AS RQRD"]]},
     {n:"TAXI", s:[...S("> REQUEST TAXI CLEARANCE"),"TAXI light ON · GUST LOCK RELEASE","ปลด PARKING BRAKE · BRAKE CHECK", ...S("> FLIGHT CONTROL CHECK"),"FLAPS 15 · TRIMS SET", ...S("> TAXI CHECKLIST")],
@@ -700,7 +702,7 @@ function atrPhases(fs){
     {n:"AFTER LANDING", s:["พ้นรันเวย์: FLAPS 0","STROBE OFF · LAND lights OFF · TAXI ON","PROBES HEAT / ANTI-ICING OFF · RADAR STBY","CONDITION LEVERS AUTO", ...S("> AFTER LANDING CHECKLIST")],
      f:F(["FO ทำ After Landing flow"]),
      c:[["FLAPS","0"],["ANTI-ICING","OFF"],["RADAR","STBY"]]},
-    {n:"PARKING", s:["PARKING BRAKE ON","CL 1 FUEL SO (ดับ ENG 1)","CL 2 FTR → PROP BRAKE ENGAGED (Hotel Mode) หรือ CL 2 FUEL SO ถ้าใช้ GPU","GUST LOCK ENGAGED · BEACON OFF เมื่อใบพัดหยุด", ...S("> PARKING CHECKLIST")],
+    {n:"PARKING", s:["PARKING BRAKE ON · เดินเบา Ground Idle (GI) 2 นาที (Thermal Cooldown)","CL 1 FUEL SO (ดับ ENG 1)","CL 2 FTR → PROP BRAKE ENGAGED (Hotel Mode) หรือ CL 2 FUEL SO ถ้าใช้ GPU","GUST LOCK ENGAGED · BEACON OFF เมื่อใบพัดหยุด", ...S("> PARKING CHECKLIST")],
      f:F(["FO ทำ Parking flow"]),
      c:[["PARKING BRAKE","ON"],["PROP BRAKE","AS RQRD"],["CONDITION LEVER 1","FUEL SO"],["GUST LOCK","ENGAGED"]]},
     {n:"LEAVING AIRCRAFT", s:["CL 2 FUEL SO (ถ้ายังอยู่ใน Hotel Mode)","EXT PWR OFF","BAT OFF", ...S("> LEAVING THE AIRCRAFT CHECKLIST")],
@@ -719,7 +721,7 @@ function a350Phases(){
      c:[["ANTI ICE","AS RQRD"],["ECAM STATUS","CHECKED"],["PITCH TRIM","___ SET"],["RUDDER TRIM","NEUTRAL"]]},
     {n:"TAXI", s:["ขอ Taxi Clearance · NOSE TAXI · ปลด PARKING BRAKE","BRAKE CHECK & FLIGHT CONTROL CHECK","AUTO BRAKE RTO · T.O CONFIG TEST · WX RADAR & PWS ON / AUTO"],
      c:[["FLIGHT CONTROLS","CHECKED (BOTH)"],["FLAP SETTING","CONF ___ (BOTH)"],["RADAR & PRED W/S","ON & AUTO"],["ECAM MEMO","T.O NO BLUE"]]},
-    {n:"LINE-UP", s:["Cabin Report ได้รับแล้ว · ขอ Line-up Clearance · ตรวจ Approach Path Clear","STROBE ON · TAXI & T.O lights ON · TCAS TA/RA · ตรวจรันเวย์ให้ตรงกับ FMS"],
+    {n:"LINE-UP", s:["Cabin Report ได้รับแล้ว · ขอ Line-up Clearance · ตรวจ Approach Path Clear","STROBE ON · TAXI & T.O lights ON · TCAS TA/RA · ตรวจรันเวย์ให้ตรงกับ FMS · PACKS 1 & 2 (AS RQRD)"],
      c:[["T.O RUNWAY","___ CONFIRMED (BOTH)"],["TCAS","TA/RA"],["PACKS 1 & 2","AS RQRD"]]},
     {n:"TAKEOFF", r:1, s:["LAND lights ON · Thrust 50% N1 เสถียร → FLX/MCT หรือ TOGA","PM: MAN FLX ___ · SRS · RWY · A/THR BLUE · 100 KNOTS · V1 · ROTATE","Positive Climb → GEAR UP · Thrust Reduction Alt: THR CLB","Acc Alt: เก็บ Flaps ตาม F / S Speed"]},
     {n:"CLIMB & CRUISE", s:["ผ่าน Transition Altitude: BARO STD (BOTH)","ผ่าน 10,000 ft: LAND lights OFF · SEAT BELTS ตามสถานการณ์","Cruise: ตรวจ Fuel / Route / FMS"],
@@ -747,7 +749,7 @@ const AIRCRAFT = {
      c:[["GEAR PINS & COVERS","REMOVED"],["OIS / FMS","INITIALIZED"],["FUEL QUANTITY","CHECKED"],["SEAT BELTS","ON"],["ADIRS","NAV"],["BARO REF","___ SET (BOTH)"]]},
     {n:"BEFORE START", s:["Takeoff & Departure Briefing · ตรวจ TOW และ Takeoff Data","ขอ Pushback & Start Clearance · ประตูทั้งหมด CLOSED · BEACON ON"],
      c:[["PARKING BRAKE","AS RQRD"],["T.O SPEEDS & THRUST","___ (BOTH)"],["DOORS / WINDOWS","CLOSED"],["BEACON","ON"]]},
-    {n:"ENGINE START (1–4)", s:["APU BLEED ON · ENG MODE IGN/START","สตาร์ต ENG 3 & 4 ตามลำดับ SOP → รอ Idle เสถียร","สตาร์ต ENG 1 & 2 ตามลำดับ SOP → รอ Idle เสถียร","ตรวจพารามิเตอร์ทั้ง 4 เครื่องเสถียร · ENG MODE NORM"]},
+    {n:"ENGINE START (1–4)", s:["APU BLEED ON · ENG MODE IGN/START","สตาร์ต ENG 1 & 4 (คู่นอก) พร้อมกัน → รอ Idle เสถียร","สตาร์ต ENG 2 & 3 (คู่ใน) พร้อมกัน → รอ Idle เสถียร","ตรวจพารามิเตอร์ทั้ง 4 เครื่องเสถียร · ENG MODE NORM"]},
     {n:"AFTER START", s:["APU BLEED OFF · ENG ANTI-ICE ตามสภาพอากาศ","GROUND SPOILERS ARM · PITCH TRIM ตั้งตาม CG · FLAPS ตั้งตาม PERF TO"],
      c:[["ANTI ICE","AS RQRD"],["ECAM STATUS","CHECKED"],["PITCH TRIM","___ SET"],["RUDDER TRIM","NEUTRAL"]]},
     {n:"TAXI", s:["ขอ Taxi Clearance · TAXI lights ON · ปลด PARKING BRAKE","BRAKE CHECK & FLIGHT CONTROL CHECK · ระวังรัศมีวงเลี้ยว (ใช้ Taxi Camera)","AUTO BRAKE RTO · T.O CONFIG TEST · WX RADAR & PWS ON / AUTO"],
@@ -807,7 +809,7 @@ const AIRCRAFT = {
   ]},
   caravan:{cat:"Turboprops & GA",name:"Black Square C208 Caravan",tag:"Standard SOP",source:"Black Square Analog Caravan & C208 POH",mtow:3969,spd:[65,70,80],flaps:["10°","20°","0°"],pwr:"TORQUE ตาม POH · PROP MAX RPM",lim:LIM.c208,qrh:"c208",ph:[
     {n:"BEFORE START", s:["Walk-around","BATTERY ON · ตรวจปริมาณน้ำมัน","FUEL SELECTORS BOTH ON · BEACON ON","Altimeter · Trim ช่วง Takeoff"], c:[["FUEL SELECTORS","BOTH ON"],["AVIONICS","OFF"],["PROP LEVER","MAX"],["FUEL CONDITION","CUTOFF"]]},
-    {n:"ENGINE START (PT6A)", s:["STARTER ON · ดู Ng เพิ่มขึ้น","NG ≥ 12-13%: FUEL CONDITION LOW IDLE","มอนิเตอร์ ITT (ห้ามเกินขีด)","STARTER OFF · ตรวจ Oil Pressure / Volts"], c:[["FUEL CONDITION","LOW IDLE"],["ITT / OIL PRESS","CHECKED"],["GENERATOR","ON"]]},
+    {n:"ENGINE START (PT6A)", s:["STARTER ON · ดู Ng เพิ่มขึ้น","NG ≥ 12-13%: FUEL CONDITION LOW IDLE","มอนิเตอร์ ITT (ห้ามเกินขีด)","NG ≥ 52%: STARTER OFF · ตรวจ Oil Pressure / Volts"], c:[["FUEL CONDITION","LOW IDLE"],["ITT / OIL PRESS","CHECKED"],["GENERATOR","ON"]]},
     {n:"TAXI & RUNUP", s:["ขอ Taxi Clearance · TAXI light ON","BRAKE & STEERING CHECK","Runup ตาม POH","FLAPS 10° · FUEL CONDITION HIGH IDLE"], c:[["FLAPS","10°"],["TRIM","T.O SET"],["ENGINE INSTRUMENTS","IN GREEN"]]},
     {n:"BEFORE TAKEOFF", s:["STROBE ON · LANDING LIGHTS ON · TRANSPONDER TA/RA","ตรวจรันเวย์ · FLIGHT CONTROLS FREE"], c:[["T.O RUNWAY","CONFIRMED"],["FLIGHT CONTROLS","CHECKED"],["TRANSPONDER","ON"]]},
     {n:"TAKEOFF & CLIMB", r:1, s:["Power Lever ไป Takeoff Torque","Rotate ~70 KIAS","FLAPS UP · Climb Torque"], c:[["FLAPS","UP"],["ENGINE TORQUE","CLB SET"]]},
@@ -819,7 +821,7 @@ const AIRCRAFT = {
   kodiak100:{cat:"Turboprops & GA",name:"SimWorks Studios Kodiak 100",tag:"Series II / Bush Plane",source:"SWS Kodiak 100 Aircraft Manual & JDs Checklist",mtow:3291,spd:[65,70,85],flaps:["20°","10°","0°","35°"],pwr:"TAKEOFF TORQUE SET · PROP MAX RPM",lim:LIM.kodiak100,qrh:"kodiak100",ph:[
     {n:"PRE-FLIGHT INSPECTION", s:["Walk-around: ตรวจสภาพรอบลำตัว, Control locks ถอดออก","Fuel Quantity ตรวจสอบระดับน้ำมัน · Inertial Separator ตามสภาพอากาศ","Cabin Check: เอกสารครบ, Parking Brake SET, Switches OFF"], c:[["DOCUMENTS","ON BOARD"],["PARKING BRAKE","SET"],["FUEL QUANTITY","CHECKED"],["CONTROLS","FREE & CORRECT"]]},
     {n:"BEFORE STARTING ENGINE", s:["Battery 1 & 2 ON · Avionics Master OFF","Fuel Selector BOTH ON · Beacon Light ON","Inertial Separator (ตามสภาพอากาศ: Bypass ถ้ามีความชื้น/ฝุ่น)"], c:[["BATTERIES 1 & 2","ON"],["FUEL SELECTORS","BOTH ON"],["BEACON","ON"]]},
-    {n:"STARTING ENGINE (PT6A-34)", s:["Starter Switch START · มอนิเตอร์ Ng และ ITT","เมื่อ Ng ≥ 12-14%: Condition Lever ดันไป LOW IDLE","มอนิเตอร์ ITT (ห้ามเกิน 1090°C) · Oil Pressure เขียว","Starter Switch OFF · Generators ON"], c:[["CONDITION LEVER","LOW IDLE"],["OIL PRESSURE","GREEN"],["GENERATORS","ON"]]},
+    {n:"STARTING ENGINE (PT6A-34)", s:["Starter Switch START · มอนิเตอร์ Ng และ ITT","เมื่อ Ng ≥ 12-14%: Condition Lever ดันไป LOW IDLE","มอนิเตอร์ ITT (ห้ามเกิน 1090°C) · Oil Pressure เขียว","NG ≥ 52%: Starter Switch OFF · Generators ON"], c:[["CONDITION LEVER","LOW IDLE"],["OIL PRESSURE","GREEN"],["GENERATORS","ON"]]},
     {n:"BEFORE TAXI", s:["Flaps 20° (Normal Takeoff) หรือ 10° (Short Field) · Trim Takeoff set","Altimeter ตั้ง QNH · Avionics Master ON (G1000 NXi)","Taxi Light ON · ปลด Parking Brake"], c:[["FLAPS","20° (TAKEOFF)"],["TRIM","TAKEOFF SET"],["ALTIMETER","SET"]]},
     {n:"TAKEOFF & CLIMB", r:1, s:["Line up รันเวย์ · Strobe ON · Landing Lights ON","Power Lever ดันไป Takeoff Torque · Check ITT / Torque เขียว","Rotate ที่ 65-70 KIAS -> Positive Climb","Flaps 10° (ที่ 85 KIAS) -> Flaps UP (ที่ 95 KIAS) -> Climb Power"], c:[["LANDING GEAR","FIXED (LOCKED)"],["FLAPS","UP"],["ENGINE PARAMETERS","GREEN"]]},
     {n:"CRUISE & DESCENT", s:["Cruise Power ตั้งค่าตามคู่มือ (Altitude / RPM 2200 หรือ 2000)","Descent Prep: ATIS / METAR ปลายทาง · Altimeter QNH","Inertial Separator ตรวจสอบก่อนเข้าเขตความชื้น/ฝน"], c:[["ALTIMETER","SET QNH"],["ENGINE INSTRUMENTS","GREEN"],["INERTIAL SEP","AS RQRD"]]},
@@ -849,7 +851,7 @@ const AIRCRAFT = {
     {n:"CRUISE & DESCENT", s:["Cruise Power / ECU Settings as required · Fuel Balancing Checked","Descent Prep: ATIS / METAR Destination · Altimeter QNH","Fuel Pumps ON prior to approach"], c:[["FUEL PUMPS","ON"],["ALTIMETER","SET QNH"],["POWER / ECU","SET"]]},
     {n:"APPROACH", s:["Approach Speed Vref (85-90 KIAS) · Flaps T/O","Fuel Pumps ON · Altimeter QNH confirmed"], c:[["FUEL PUMPS","ON"],["ALTIMETER","QNH SET"],["FLAPS","T/O"]]},
     {n:"LANDING", r:1, s:["Landing Gear DOWN (3 Green) · Flaps LDG","Final Approach Speed stable · Touchdown on main wheels"], c:[["LANDING GEAR","DOWN (3 GREEN)"],["FLAPS","LANDING"],["FUEL PUMPS","ON"]]},
-    {n:"AFTER LANDING & PARKING", s:["Runway Vacated: Flaps UP · Fuel Pumps OFF · Lights Set","Gate Arrival: Parking Brake SET","Engine Shutdown: Engine Masters OFF · Master Switch OFF"], c:[["PARKING BRAKE","SET"],["ENGINE MASTERS","OFF"],["MASTER SWITCH","OFF"]]}
+    {n:"AFTER LANDING & PARKING", s:["Runway Vacated: Flaps UP · Fuel Pumps OFF · Lights Set","Gate Arrival: Parking Brake SET","Engine Shutdown: Engine Masters L & R OFF · Master Switch OFF"], c:[["PARKING BRAKE","SET"],["ENGINE MASTERS","OFF"],["MASTER SWITCH","OFF"]]}
   ]}
 };
 
@@ -1195,8 +1197,8 @@ function homeHTML(){
 function decodeMetar(raw){
   const s = String(raw || "").trim().toUpperCase();
   if (!s) return null;
-  const tok = s.split(/\s+/);
-  const icao = tok.find(t => /^[A-Z]{4}$/.test(t) && !/^(METAR|SPECI|AUTO|COR|CAVOK|NOSIG|RMK)$/.test(t)) || "-";
+  const tok = s.split(/\s+/).filter(t => !/^(METAR|SPECI|COR|AUTO)$/.test(t));
+  const icao = (tok[0] && /^[A-Z0-9]{4}$/.test(tok[0])) ? tok[0] : (tok.find(t => /^[A-Z]{4}$/.test(t) && !/^(CAVOK|NOSIG|TEMPO|BECMG|TSRA|SHRA|FZRA|FZFG|BLSN|DRSN)$/.test(t)) || "-");
   const timeM = s.match(/\b(\d{2})(\d{2})(\d{2})Z\b/);
   const obsTime = timeM ? `${timeM[1]}th ${timeM[2]}:${timeM[3]}Z` : "-";
 
@@ -2253,3 +2255,55 @@ $("resetPhase").onclick = () => {
   pushHist({p: phase, t: "reset", ...snapshot(phase, K)});
   K.forEach(k => delete skips()[idOf(p, k)]);
   cur().checked[phase] = {};
+  saveState(); render();
+};
+
+function restorePrev(){
+  if (!st.prev) return;
+  playClickSFX();
+  Object.assign(st, st.prev);
+  st.prev = null; legacyImg = null;
+  saveState(); render();
+}
+
+applyTheme();
+antiBounce($("mainArea"));
+antiBounce(document.querySelector(".side"));
+render();
+
+/* ================= PWA SERVICE WORKER ================= */
+(function initSW(){
+  if (!("serviceWorker" in navigator) || !/^https?:$/.test(location.protocol)) return;
+  let waitingSW = null, refreshing = false;
+  const banner = $("swBanner"), updBtn = $("swUpdateBtn"), disBtn = $("swDismissBtn");
+  const showBanner = sw => {
+    waitingSW = sw;
+    if (banner && sw) banner.hidden = false;
+  };
+  if (updBtn) updBtn.onclick = () => {
+    if (!waitingSW) return;
+    waitingSW.postMessage({type: "SKIP_WAITING"});
+    if (banner) banner.hidden = true;
+  };
+  if (disBtn) disBtn.onclick = () => { if (banner) banner.hidden = true; };
+  navigator.serviceWorker.addEventListener("controllerchange", () => {
+    if (refreshing) return;
+    refreshing = true;
+    location.reload();
+  });
+  window.addEventListener("load", () => {
+    navigator.serviceWorker.register("./sw.js").then(reg => {
+      if (reg.waiting) showBanner(reg.waiting);
+      reg.addEventListener("updatefound", () => {
+        const nw = reg.installing;
+        if (!nw) return;
+        nw.addEventListener("statechange", () => {
+          if (nw.state === "installed" && navigator.serviceWorker.controller) showBanner(nw);
+        });
+      });
+    }).catch(() => {});
+  });
+})();
+</script>
+</body>
+</html>
