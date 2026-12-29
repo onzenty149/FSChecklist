@@ -1,9 +1,10 @@
+```html
 <!DOCTYPE html>
 <html lang="th">
 <head>
 <meta charset="UTF-8">
 <meta name="viewport" content="width=device-width, initial-scale=1, maximum-scale=1, user-scalable=no, viewport-fit=cover">
-<meta name="theme-color" content="#0f151e">
+<meta name="theme-color" content="#0d131c">
 <meta name="color-scheme" content="dark light">
 <meta name="description" content="FS Checklist - Electronic Flight Bag checklist สำหรับ Microsoft Flight Simulator">
 <meta name="mobile-web-app-capable" content="yes">
@@ -12,25 +13,25 @@
 <meta name="apple-mobile-web-app-title" content="FS Checklist">
 <link rel="manifest" href="./manifest.json">
 <link rel="apple-touch-icon" sizes="180x180" href="./apple-touch-icon.png">
-<link rel="icon" type="image/svg+xml" href="data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 64 64'%3E%3Crect width='64' height='64' rx='14' fill='%230f151e'/%3E%3Cpath d='M18 33l9 9 19-20' fill='none' stroke='%2338bdf8' stroke-width='6' stroke-linecap='round' stroke-linejoin='round'/%3E%3C/svg%3E">
+<link rel="icon" type="image/svg+xml" href="data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 64 64'%3E%3Crect width='64' height='64' rx='14' fill='%230d131c'/%3E%3Cpath d='M18 33l9 9 19-20' fill='none' stroke='%2338bdf8' stroke-width='6' stroke-linecap='round' stroke-linejoin='round'/%3E%3C/svg%3E">
 <title>FS Checklist</title>
 <link rel="preconnect" href="https://fonts.googleapis.com">
 <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
 <link href="https://fonts.googleapis.com/css2?family=Jost:wght@400;500;600;700&family=JetBrains+Mono:wght@400;600;700&family=Noto+Sans+Thai:wght@400;600;700&display=swap" rel="stylesheet">
 <style>
 :root{
-  --bg:#0f151e;--panel:#161f2c;--hover:#1e2a3a;--line:#263448;--line-2:#3b4d66;
-  --text:#dbe4ef;--muted:#8fa0b7;--accent:#38bdf8;--ok:#34d399;--warn:#f59e0b;--emer:#f87171;--on-accent:#08202e;
+  --bg:#0d131c;--panel:#151d2a;--hover:#1c2637;--line:#28364b;--line-2:#3c4f6b;
+  --text:#e2e8f0;--muted:#94a3b8;--accent:#38bdf8;--ok:#22c55e;--warn:#f59e0b;--emer:#ef4444;--on-accent:#061a26;
   --mono:'JetBrains Mono','Noto Sans Thai',ui-monospace,monospace;
   --sans:'Jost','Noto Sans Thai',system-ui,-apple-system,sans-serif;
 }
 body.night{
-  --bg:#140c0d;--panel:#1c1112;--hover:#271819;--line:#3a2224;--line-2:#573235;
-  --text:#e8bcbc;--muted:#a87a7a;--accent:#f29c9c;--ok:#d08585;--warn:#dc9560;--emer:#f87171;--on-accent:#140c0d;
+  --bg:#060608;--panel:#0e0c0d;--hover:#191413;--line:#2e221e;--line-2:#4a352d;
+  --text:#e5a96d;--muted:#9e744e;--accent:#ff9e2c;--ok:#5ec276;--warn:#ffb74d;--emer:#ff5252;--on-accent:#0a0604;
 }
 body.light{
-  --bg:#eef1f5;--panel:#fbfcfd;--hover:#e3eaf2;--line:#c9d3df;--line-2:#8c9bae;
-  --text:#1b2738;--muted:#4d5c70;--accent:#04608c;--ok:#0f6b49;--warn:#8f5300;--emer:#b4232a;--on-accent:#ffffff;
+  --bg:#f1f5f9;--panel:#ffffff;--hover:#e6edf5;--line:#cbd5e1;--line-2:#94a3b8;
+  --text:#0f172a;--muted:#475569;--accent:#0369a1;--ok:#15803d;--warn:#b45309;--emer:#b91c1c;--on-accent:#ffffff;
 }
 *{box-sizing:border-box;margin:0;padding:0;-webkit-tap-highlight-color:transparent}
 html,body{height:100%;width:100%;max-width:100%;overflow:hidden;overscroll-behavior:none;-webkit-text-size-adjust:100%}
@@ -57,7 +58,7 @@ button:disabled{opacity:.4;cursor:default}
   grid-template-columns:minmax(0,1fr) auto auto;
   grid-template-areas:
     "id utc theme"
-    "chrono speech qrh"
+    "chrono chrono qrh"
     "ac ac ac"
     "fma fma fma";
   gap:6px;background:var(--panel);border-bottom:1px solid var(--line);
@@ -69,16 +70,15 @@ button:disabled{opacity:.4;cursor:default}
   .hdr-chrono{padding:2px 4px;gap:3px}
   .hdr-chrono-time{min-width:34px;font-size:11px}
   .hdr-chrono button{padding:1px 4px;font-size:10px}
-  .hdr-speech{padding:0 7px;font-size:11px}
   .panic-btn{padding:0 8px;font-size:12px}
 }
 @media (min-width:520px) and (max-width:767px){
   .hdr{
-    grid-template-columns:minmax(0,1fr) auto auto auto auto;
+    grid-template-columns:minmax(0,1fr) auto auto auto;
     grid-template-areas:
-      "id utc chrono speech theme"
-      "ac ac ac ac qrh"
-      "fma fma fma fma fma";
+      "id utc chrono theme"
+      "ac ac ac qrh"
+      "fma fma fma fma";
   }
 }
 .ident{grid-area:id;min-width:0;align-self:center}
@@ -95,19 +95,15 @@ button:disabled{opacity:.4;cursor:default}
   border:1px solid var(--line);border-radius:4px;color:var(--muted);
 }
 .hdr-chrono button:hover{color:var(--accent);border-color:var(--accent)}
-.hdr-speech{
-  grid-area:speech;align-self:center;min-height:36px;padding:0 10px;font-size:12px;
-  background:var(--hover);border:1px solid var(--line);border-radius:6px;color:var(--muted);white-space:nowrap;
-}
-.hdr-speech.on{color:var(--accent);border-color:var(--accent);background:rgba(56,189,248,.12)}
 #acSel{grid-area:ac;min-width:0;width:100%;min-height:42px}
 #themeBtn{grid-area:theme;min-width:44px;min-height:36px;padding:0 8px;font:600 12px var(--mono)}
 .panic-btn{grid-area:qrh;color:var(--emer);border-color:var(--emer);background:transparent;min-height:38px;padding:0 12px;font:700 13px var(--mono);justify-self:end}
-.panic-btn:hover:not(:disabled){background:rgba(248,113,113,.12)}
+.panic-btn:hover:not(:disabled){background:rgba(239,68,68,.12)}
 
 .fma{
   grid-area:fma;display:grid;grid-template-columns:1.7fr 1fr 1fr 1fr;
   align-items:stretch;text-align:center;border-top:1px solid var(--line);padding-top:4px;margin-top:2px;
+  font-variant-numeric:tabular-nums;
 }
 .fma-cell{
   padding:2px 4px;min-width:0;min-height:0;background:transparent;border:0;border-radius:4px;
@@ -157,11 +153,7 @@ footer button{min-height:48px;padding:6px 10px;font-size:15px}
 .phase-nav-btn{min-height:40px;min-width:40px;padding:0 10px;font:700 14px var(--mono)}
 .phase-title{display:flex;justify-content:space-between;align-items:center;gap:8px;margin-top:4px}
 .phase-title h2{font-size:20px;font-weight:700}
-.phase-title-right{display:flex;align-items:center;gap:8px}
-.replay-btn{min-height:32px;padding:2px 10px;font:600 12px var(--sans);color:var(--accent);border-color:var(--accent);background:rgba(56,189,248,.1)}
-.qrh-row{cursor:pointer;transition:background-color .15s}
-.qrh-row:hover,.qrh-row:focus-visible{background:var(--hover)}
-.count{font:600 15px var(--mono);color:var(--accent)}
+.count{font:600 15px var(--mono);color:var(--accent);font-variant-numeric:tabular-nums}
 .bar{height:6px;flex-shrink:0;background:var(--line);border-radius:3px;overflow:hidden}
 .bar div{height:100%;background:var(--ok);transition:width .3s}
 .sec-h{font-size:12px;font-weight:700;letter-spacing:.5px;text-transform:uppercase;color:var(--muted);margin-top:10px}
@@ -179,7 +171,7 @@ footer button{min-height:48px;padding:6px 10px;font-size:15px}
 }
 .body{flex:1;min-width:0;overflow-wrap:anywhere}
 .row{display:flex;flex-wrap:wrap;justify-content:space-between;align-items:baseline;gap:2px 10px}
-.c{font-weight:500}.r{margin-left:auto;text-align:right;font:600 15px var(--mono);color:var(--accent)}
+.c{font-weight:500}.r{margin-left:auto;text-align:right;font:600 15px var(--mono);color:var(--accent);font-variant-numeric:tabular-nums}
 .lbl{font-size:11px;font-weight:700;color:var(--warn);text-transform:uppercase;letter-spacing:.4px}
 .say-t{font-weight:600;color:var(--warn)}.say-n{display:block;font-size:13px;color:var(--muted)}
 .item.say{border-left:3px solid var(--warn)}
@@ -207,19 +199,19 @@ footer button{min-height:48px;padding:6px 10px;font-size:15px}
   background:var(--panel);color:var(--ok);font-weight:600;font-size:14px;border:1px solid var(--line);padding:0 12px;gap:8px;
 }
 .done-head small{font-size:11px;font-weight:400;color:var(--muted)}
-.done-group .item{display:flex!important;min-height:42px;padding:6px 12px;opacity:.78}
+.done-group .item{display:flex!important;min-height:42px;padding:6px 12px;opacity:.72}
 .done-group[data-open="false"] .item{display:none!important}
 
 .fo{list-style:none;background:var(--panel);border:1px solid var(--line);border-radius:8px;padding:8px 14px}
 .fo li{padding:6px 0;font-size:14px;color:var(--muted)}.fo li+li{border-top:1px solid var(--line)}.fo b{color:var(--text)}
-.complete{text-align:center;padding:12px;border:1px solid var(--ok);background:rgba(52,211,153,.08);border-radius:8px;color:var(--ok);font-weight:700}
+.complete{text-align:center;padding:12px;border:1px solid var(--ok);background:rgba(34,197,94,.08);border-radius:8px;color:var(--ok);font-weight:700}
 
 /* CARDS & FORMS */
 .card{background:var(--panel);border:1px solid var(--line);border-radius:10px;padding:16px}
 .card h3{font-size:15px;font-weight:700;margin-bottom:10px;letter-spacing:.3px}
 .kv{display:grid;grid-template-columns:repeat(auto-fill,minmax(115px,1fr));gap:8px}
 .kv div{background:var(--hover);border-radius:6px;padding:8px 10px;min-width:0;border:1px solid var(--line)}
-.kv span{display:block;font-size:11px;color:var(--muted)}.kv b{font:600 15px var(--mono);color:var(--accent);overflow-wrap:anywhere}
+.kv span{display:block;font-size:11px;color:var(--muted)}.kv b{font:600 15px var(--mono);color:var(--accent);overflow-wrap:anywhere;font-variant-numeric:tabular-nums}
 .mono{font:13px/1.6 var(--mono);background:var(--bg);border:1px solid var(--line);border-radius:6px;padding:10px;white-space:pre-wrap;overflow-wrap:anywhere}
 .sbrow{display:flex;gap:8px;flex-wrap:wrap;align-items:center}
 .kb-toolbar{display:flex;flex-wrap:wrap;gap:8px 12px;align-items:center;margin-bottom:10px}
@@ -237,7 +229,7 @@ input[type=file]{max-width:100%}input[type=text]{flex:1;min-width:120px}
 .kb-tab{flex:1;min-height:38px;font-size:12px;white-space:nowrap}
 .kb-tab.on{background:var(--accent);color:var(--on-accent);border-color:var(--accent);font-weight:700}
 
-.nav{width:100%;border-collapse:collapse;font:13px var(--mono)}
+.nav{width:100%;border-collapse:collapse;font:13px var(--mono);font-variant-numeric:tabular-nums}
 .nav th,.nav td{border-bottom:1px solid var(--line);padding:8px 6px;text-align:left;vertical-align:top}
 .nav th{color:var(--muted)}.nav td:last-child{color:var(--accent);font-weight:600}
 
@@ -245,14 +237,14 @@ input[type=file]{max-width:100%}input[type=text]{flex:1;min-width:120px}
 .calc-field{display:flex;flex-direction:column;gap:4px;min-width:0}
 .calc-field label{font-size:11px;color:var(--muted);font-weight:600}
 .calc-field input,.calc-field select{width:100%;font-family:var(--mono);min-width:0}
-.calc-res{margin-top:10px;background:var(--bg);border:1px solid var(--line);border-radius:6px;padding:12px;font:13px/1.9 var(--mono)}
+.calc-res{margin-top:10px;background:var(--bg);border:1px solid var(--line);border-radius:6px;padding:12px;font:13px/1.9 var(--mono);font-variant-numeric:tabular-nums}
 .calc-res b{color:var(--accent)}
 
 .seg{display:inline-flex;border:1px solid var(--line-2);border-radius:8px;overflow:hidden}
 .seg button{border:0;border-radius:0;min-height:38px;padding:4px 12px;background:transparent;color:var(--muted);font:600 13px var(--mono)}
 .seg button.on{background:var(--accent);color:var(--on-accent)}
 
-.alert{background:rgba(248,113,113,.15);border:1px solid var(--emer);color:var(--emer);padding:10px;border-radius:6px;font-weight:600;font-size:13px;margin-bottom:12px}
+.alert{background:rgba(239,68,68,.15);border:1px solid var(--emer);color:var(--emer);padding:10px;border-radius:6px;font-weight:600;font-size:13px;margin-bottom:12px}
 .note{text-align:center;font-size:11px;color:var(--muted);margin-top:16px}
 
 /* AIRCRAFT PICKER */
@@ -264,7 +256,7 @@ input[type=file]{max-width:100%}input[type=text]{flex:1;min-width:120px}
 .pick.last{background:var(--accent);border-color:var(--accent);color:var(--on-accent);text-align:center;align-items:center}
 .pick small{display:block;font-size:11px;font-weight:500;opacity:.78;margin-top:2px}
 .reset-all-btn{display:block;margin:6px auto 0;width:100%;color:var(--emer);border-color:var(--emer);background:transparent}
-.reset-all-btn:hover:not(:disabled){background:rgba(248,113,113,.1)}
+.reset-all-btn:hover:not(:disabled){background:rgba(239,68,68,.1)}
 
 /* FLIGHT STRIP */
 .flight-strip{
@@ -276,7 +268,7 @@ input[type=file]{max-width:100%}input[type=text]{flex:1;min-width:120px}
 }
 .strip-chips{
   display:flex;flex-wrap:wrap;gap:6px 10px;align-items:center;flex:1;min-width:0;
-  font:600 12px var(--mono);color:var(--muted);
+  font:600 12px var(--mono);color:var(--muted);font-variant-numeric:tabular-nums;
 }
 .strip-chip{display:inline-flex;align-items:center;gap:4px;white-space:nowrap}
 .strip-chip span{font-size:10px;color:var(--muted);font-weight:500}
@@ -285,7 +277,7 @@ input[type=file]{max-width:100%}input[type=text]{flex:1;min-width:120px}
   display:grid;grid-template-columns:repeat(auto-fit,minmax(105px,1fr));gap:8px;margin-top:10px;padding-top:10px;border-top:1px solid var(--line);
 }
 .strip-grid label{display:block;font-size:10px;font-weight:700;color:var(--muted);margin-bottom:3px}
-.strip-grid input{width:100%;min-width:0;min-height:36px;padding:4px 8px;font:600 13px var(--mono)}
+.strip-grid input{width:100%;min-width:0;min-height:36px;padding:4px 8px;font:600 16px var(--mono)}
 
 /* PWA UPDATE BANNER */
 .sw-banner{
@@ -308,8 +300,8 @@ body.drawing .main-content{overflow:hidden;touch-action:none}
 }
 @media (min-width:768px){
   .hdr{
-    grid-template-columns:200px auto auto auto auto 1fr;
-    grid-template-areas:"id utc chrono speech theme qrh" "ac ac fma fma fma fma";
+    grid-template-columns:200px auto auto auto 1fr;
+    grid-template-areas:"id utc chrono theme qrh" "ac ac fma fma fma";
     align-items:center;gap:8px 10px;
   }
   .hdr-chrono{justify-self:auto}
@@ -351,7 +343,7 @@ body.drawing .main-content{overflow:hidden;touch-action:none}
   .canvas-wrap{height:min(580px,calc(100dvh - 280px))}
 }
 </style>
-<style data-link-removed-style>a[data-link-removed],a[href*="zPythonSafez"]:not([onclick]){pointer-events:none!important;cursor:default!important;opacity:.6}</style></head>
+</head>
 <body>
 <header class="hdr">
   <div class="ident"><div class="top"><h1 id="acTitle">FS Checklist</h1><small id="source">Avionics &amp; Systems OS</small></div></div>
@@ -361,7 +353,6 @@ body.drawing .main-content{overflow:hidden;touch-action:none}
     <button type="button" id="hdrChronoToggle">START</button>
     <button type="button" id="hdrChronoRst">RST</button>
   </div>
-  <button type="button" class="hdr-speech" id="hdrSpeechBtn" title="เปิด/ปิดเสียงอ่านเช็กลิสต์">🔊 VOICE</button>
   <button type="button" class="panic-btn" id="qrhBtn" aria-label="QRH memory items">QRH</button>
   <button type="button" id="themeBtn" title="สลับโหมดสี">DIM</button>
   <label class="sr-only" for="acSel">เลือกเครื่องบิน</label>
@@ -449,7 +440,7 @@ document.addEventListener("visibilitychange", () => { if (document.visibilitySta
 document.addEventListener("pointerdown", () => { if (!wakeLock || wakeLock.released) requestWakeLock(); }, {passive:true});
 requestWakeLock();
 
-/* ================= AUDIO & SPEECH (TTS) ================= */
+/* ================= AUDIO SFX (LIGHTWEIGHT WEBAUDIO) ================= */
 let audioCtx = null;
 function actx(){
   if (!audioCtx) audioCtx = new (window.AudioContext || window.webkitAudioContext)();
@@ -466,404 +457,8 @@ function tone(f, t0, dur, vol, f2){
   o.connect(g); g.connect(a.destination);
   o.start(a.currentTime + t0); o.stop(a.currentTime + t0 + dur);
 }
-function playClickSFX(){ if (st.sfxEnabled === false) return; try { tone(700, 0, 0.04, 0.16, 150); } catch(e) {} }
-function playCompleteSFX(){ if (st.sfxEnabled === false) return; try { [523.25, 659.25, 783.99, 1046.5].forEach((f, i) => tone(f, i * 0.07, 0.25, 0.11)); } catch(e) {} }
-
-const TTS_THAI = [
-  [/หรือสตาร์ต\s*APU/gi, ", or start APU"],
-  [/ดู\s*Route\s*\/\s*Loadsheet\s*\/\s*METAR\s*ในแท็บ\s*Brief/gi, "Review route, loadsheet, and METAR in Brief tab"],
-  [/ตั้ง\s*BARO\s*REF\s*ตาม\s*QNH\s*ต้นทาง/gi, "Set Baro Reference to origin QNH"],
-  [/FO\s*อ่าน\s*Challenge\s*[—–-]\s*กัปตันตอบ/gi, "First Officer reads challenge, Captain responds"],
-  [/หรือติดต่อผ่าน\s*Comms\s*Panel/gi, "or contact via comms panel"],
-  [/ตรวจ\s*Loadsheet\s*ให้ตรงกับ\s*MCDU/gi, "Check loadsheet matches MCDU"],
-  [/ตรวจ\s*Loadsheet\s*กับ\s*FMS/gi, "Check loadsheet with FMS"],
-  [/ปิดประตูทั้งหมด/gi, "All doors closed"],
-  [/รอ\s*Idle\s*เสถียร/gi, "wait for idle stabilized"],
-  [/ตามสภาพอากาศ/gi, "as required by weather"],
-  [/ตั้งตาม\s*CG/gi, "set per center of gravity"],
-  [/ตั้งตาม\s*PERF\s*TO/gi, "set per takeoff performance"],
-  [/ปลด\s*PARKING\s*BRAKE/gi, "release parking brake"],
-  [/FO\s*ตอบ\s*CLEAR\s*RIGHT/gi, "First Officer responds clear right"],
-  [/ขยับ\s*Sidestick\s*\/\s*Rudder\s*เต็มระยะช้าๆ/gi, "move sidestick and rudder full travel slowly"],
-  [/Cabin Report\s*ได้รับแล้ว/gi, "Cabin report received"],
-  [/ขอ\s*Line-up\s*Clearance/gi, "request line-up clearance"],
-  [/ตรวจ\s*Approach\s*Path\s*Clear/gi, "check approach path clear"],
-  [/ตรวจรันเวย์ให้ตรงกับ\s*FMS/gi, "verify runway matches FMS"],
-  [/ดัน\s*Thrust/gi, "advance thrust"],
-  [/เก็บ\s*Flaps\s*ตาม\s*F\s*\/\s*S\s*Speed/gi, "retract flaps per F and S speed"],
-  [/ที่\s*F\s*Speed/gi, "at F speed"],
-  [/ที่\s*S\s*Speed/gi, "at S speed"],
-  [/ผ่าน\s*Transition\s*Altitude/gi, "passing transition altitude"],
-  [/ผ่าน\s*Transition\s*Level/gi, "passing transition level"],
-  [/ผ่าน\s*10,000\s*ft/gi, "passing 10,000 feet"],
-  [/ตามสถานการณ์/gi, "as required"],
-  [/ตรวจ\s*Fuel\s*\/\s*Route\s*\/\s*Trim\s*Tank\s*CG\s*\/\s*FMS/gi, "check fuel, route, trim tank center of gravity, and FMS"],
-  [/ตรวจ\s*Fuel\s*\/\s*Route\s*\/\s*FMS/gi, "check fuel, route, and FMS"],
-  [/ก่อน\s*TOD/gi, "prior to top of descent"],
-  [/เลือก\s*Approach\s*ใน\s*F-PLN/gi, "select approach in flight plan"],
-  [/ตามรันเวย์/gi, "per runway"],
-  [/ตรวจ\s*ECAM\s*LDG\s*MEMO/gi, "check ECAM landing memorandum"],
-  [/พ้นรันเวย์/gi, "clear of runway"],
-  [/หรือ\s*FO\s*เริ่ม\s*flow\s*เองตามการตั้งค่า\s*FS2Crew/gi, "or First Officer starts flow per FS2Crew settings"],
-  [/เมื่อเครื่องยนต์หยุด/gi, "when engines stopped"],
-  [/เมื่อใบพัดหยุด/gi, "when propellers stopped"],
-  [/\(ถ้ามี\)/gi, "if available"],
-  [/\(ถ้ายังอยู่ใน\s*Hotel\s*Mode\)/gi, "if still in hotel mode"],
-  [/\(ดับ\s*ENG\s*1\)/gi, "shut down engine 1"],
-  [/หรือ\s*CL\s*2\s*FUEL\s*SO\s*ถ้าใช้\s*GPU/gi, "or condition lever 2 fuel shutoff if using ground power unit"],
-  [/ประตู\s*\/\s*หน้าต่าง/gi, "doors and windows"],
-  [/\(ไฟ\s*READY\s*ติด\)/gi, "ready light on"],
-  [/ก่อนสตาร์ต\s*ENG\s*2/gi, "before starting engine 2"],
-  [/จาก\s*FUEL\s*SO\s*ไป\s*FTR/gi, "from fuel shutoff to feather"],
-  [/ตอนกด\s*\/\s*เลื่อน\s*CL\s*2/gi, "when pressing or moving condition lever 2"],
-  [/พารามิเตอร์เสถียร/gi, "parameters stabilized"],
-  [/Pushback\s*เสร็จ/gi, "pushback complete"],
-  [/\(ใบพัดเริ่มหมุน\)/gi, "propeller begins rotating"],
-  [/ตามสภาพ/gi, "as required"],
-  [/ตรวจ\s*Torque/gi, "check torque"],
-  [/ลดความเร็วสู่\s*VAPP/gi, "reduce speed to approach speed"],
-  [/ตามจำเป็น/gi, "as required"],
-  [/ตรวจสวิตช์ทั้งหมดอยู่ในตำแหน่งปกติ/gi, "check all switches in normal position"],
-  [/ตรวจสวิตช์ทั้งหมดตามแนวคิด\s*Lights\s*Out/gi, "check all switches per lights out philosophy"],
-  [/โหลด\s*SimBrief\s*และตรวจ\s*Loadsheet/gi, "load SimBrief and check loadsheet"],
-  [/โหลด\s*SimBrief/gi, "load SimBrief"],
-  [/ตรวจ\s*Loadsheet/gi, "check loadsheet"],
-  [/ขอ\s*Pushback\s*&\s*Start\s*Clearance/gi, "request pushback and start clearance"],
-  [/ขอ\s*Taxi\s*Clearance/gi, "request taxi clearance"],
-  [/ตาม\s*Performance/gi, "per performance"],
-  [/เลือกรันเวย์และ\s*BTV\s*ใน\s*OIS/gi, "select runway and brake to vacate in onboard information system"],
-  [/ตรวจ\s*TOW\s*และ\s*Takeoff\s*Data/gi, "check takeoff weight and takeoff data"],
-  [/สตาร์ต\s*ENG\s*ตามลำดับ\s*SOP/gi, "start engines per standard operating procedure"],
-  [/ตรวจพารามิเตอร์ทั้ง\s*4\s*เครื่องเสถียร/gi, "check all 4 engine parameters stabilized"],
-  [/ระวังรัศมีวงเลี้ยว\s*\(ใช้\s*Taxi\s*Camera\)/gi, "watch turn radius, use taxi camera"],
-  [/ตั้ง\s*ILS\s*\/\s*Minimums/gi, "set ILS and minimums"],
-  [/ตรวจระบบไฟฟ้า/gi, "check electrical system"],
-  [/ตรวจ\s*Oxygen/gi, "check oxygen"],
-  [/โหลด\s*Flight\s*Plan/gi, "load flight plan"],
-  [/สตาร์ตเครื่องยนต์ตามลำดับ/gi, "start engines in sequence"],
-  [/ตามลำดับ/gi, "in sequence"],
-  [/เมื่อพร้อม/gi, "when ready"],
-  [/ก่อน\s*Minimums/gi, "before minimums"],
-  [/ตรวจปริมาณน้ำมัน/gi, "check fuel quantity"],
-  [/ช่วง\s*Takeoff/gi, "takeoff range"],
-  [/ดู\s*Ng\s*เพิ่มขึ้น/gi, "monitor N G increasing"],
-  [/มอนิเตอร์\s*ITT\s*\(ห้ามเกินขีด\)/gi, "monitor I T T, do not exceed limit"],
-  [/มอนิเตอร์\s*ITT\s*\(ห้ามเกิน\s*1090°C\)/gi, "monitor I T T, max 1090 degrees celsius"],
-  [/ตรวจ\s*Oil\s*Pressure\s*\/\s*Volts/gi, "check oil pressure and volts"],
-  [/ตาม\s*POH/gi, "per pilot's operating handbook"],
-  [/ไป\s*Takeoff\s*Torque/gi, "to takeoff torque"],
-  [/ตั้ง\s*Torque\s*\/\s*Prop\s*RPM/gi, "set torque and propeller R P M"],
-  [/ก่อนลง/gi, "before landing"],
-  [/รักษา\s*VREF/gi, "maintain V ref"],
-  [/ตรวจสอบสภาพรอบลำตัว\s*\(Walk-Around\)\s*และ\s*Control\s*Surfaces/gi, "walk-around exterior and control surfaces inspection"],
-  [/ตรวจสอบสภาพรอบลำตัว,\s*Control\s*locks\s*ถอดออก/gi, "walk-around exterior, control locks removed"],
-  [/ตรวจสอบระดับน้ำมันด้วย\s*Dipstick/gi, "check fuel quantity with dipstick"],
-  [/ตรวจสอบระดับน้ำมัน/gi, "check fuel quantity"],
-  [/ถอดออก/gi, "removed"],
-  [/ถอดเก็บ/gi, "removed and stowed"],
-  [/เอกสารครบถ้วน|เอกสารครบ/gi, "documents on board"],
-  [/เรียบร้อย/gi, "completed"],
-  [/ล็อกแน่นหนา/gi, "fastened and locked"],
-  [/ตรวจสอบทั้งหมดอยู่ในตำแหน่งปกติ/gi, "all checked in normal position"],
-  [/จนเครื่องติด/gi, "until engine starts"],
-  [/ตรวจสอบเข็มขึ้นเขียวภายใน\s*5\s*วินาที/gi, "check green within 5 seconds"],
-  [/\(ถ้าต้องการ\)/gi, "if desired"],
-  [/ตั้ง\s*QNH\s*สนามบิน/gi, "set airport QNH"],
-  [/เปิดใช้งาน/gi, "on"],
-  [/เปิดตามความเหมาะสม/gi, "on as required"],
-  [/ทำ\s*Run-up\s*ที่/gi, "perform run-up at"],
-  [/ไม่เกิน/gi, "maximum"],
-  [/อยู่ในเกณฑ์เขียว/gi, "in green range"],
-  [/อิสระเต็มระยะ/gi, "free and correct"],
-  [/ตรวจสอบ\s*Engine\s*Parameters\s*เขียวทั้งหมด/gi, "check all engine parameters green"],
-  [/รักษาความเร็ว\s*Climb/gi, "maintain climb speed"],
-  [/เก็บ\s*Flaps\s*เมื่อพ้นอันตราย/gi, "retract flaps when clear of obstacles"],
-  [/ตั้งค่า/gi, "set"],
-  [/ตามคู่มือ/gi, "per manual"],
-  [/ก่อนเข้าเขตสนามบิน/gi, "before entering airport area"],
-  [/นิ่มนวลด้วยล้อหลัง/gi, "smoothly on main wheels first"],
-  [/เข้าจอดที่เกต/gi, "park at gate"],
-  [/\(ตามสภาพอากาศ:\s*Bypass\s*ถ้ามีความชื้น\/ฝุ่น\)/gi, "bypass if moisture or dust present"],
-  [/ตรวจสอบก่อนเข้าเขตความชื้น\/ฝน/gi, "check before entering moisture or rain"],
-  [/ปลายทาง/gi, "destination"],
-  [/สูงสุด/gi, "maximum"],
-  [/ตามความเร็ว/gi, "per airspeed"],
-  [/มอนิเตอร์/gi, "monitor"],
-  [/ดันไป/gi, "advance to"],
-  [/เสถียร/gi, "stabilized"],
-  [/ปกติ/gi, "normal"],
-  [/เขียว/gi, "green"],
-  [/หรือ/gi, "or"],
-  [/และ/gi, "and"],
-  [/ที่/gi, "at"],
-  [/จาก/gi, "from"],
-  [/ไป/gi, "to"],
-  [/เมื่อ/gi, "when"],
-  [/ใน/gi, "in"],
-  [/ตั้ง/gi, "set"],
-  [/ตรวจ/gi, "check"]
-];
-
-const TTS_PHRASES = [
-  [/\bEXT\s+PWR\b/gi, "external power"],
-  [/\bEXT\s+LT\b/gi, "external lights"],
-  [/\bEXT\s+LIGHTS\b/gi, "external lights"],
-  [/\bEMER\s+EXIT\s+LT\b/gi, "emergency exit lights"],
-  [/\bEMER\s+EXIT\s+LIGHT\b/gi, "emergency exit light"],
-  [/\bPARK\s+BRK\b/gi, "parking brake"],
-  [/\bSPD\s+BRK\b/gi, "speed brake"],
-  [/\bAUTO\s+BRK\b/gi, "auto brake"],
-  [/\bCL\s+detent\b/gi, "climb detent"],
-  [/\bLS\s+Pushbutton\b/gi, "L S pushbutton"],
-  [/\bT\/D\b/gi, "top of descent"],
-  [/\bLAND\s+lights?\b/gi, "landing lights"],
-  [/\bT\.?O\s+lights?\b/gi, "takeoff lights"],
-  [/\bIGN\/START\b/gi, "ignition start"],
-  [/\bFLX\/MCT\b/gi, "flex max continuous thrust"],
-  [/\bAP\/FD\b/gi, "autopilot flight director"],
-  [/\bF\/D\b/gi, "flight director"],
-  [/\bAIR\s+COND\b/gi, "air conditioning"],
-  [/\bPASS\s+SIGNS\b/gi, "passenger signs"],
-  [/\bSYS\s+FCTL\b/gi, "system flight controls"],
-  [/\bGEN\s+CTRL\b/gi, "generator control"],
-  [/\bTHRUST\s+LIM\b/gi, "thrust limit"],
-  [/\bA\/THR\b/gi, "autothrust"],
-  [/\bA\/T\b/gi, "autothrottle"],
-  [/\bIRSs\b/g, "I R Ss"],
-  [/\bF\/CTL\b/gi, "flight controls"],
-  [/\bPRED\s+W\/S\b/gi, "predictive windshear"],
-  [/\bWX\s+RADAR\b/gi, "weather radar"],
-  [/\bPERF\s+TO\b/gi, "takeoff performance"],
-  [/\bPERF\s+APPR\b/gi, "approach performance"],
-  [/\bF-PLN\b/gi, "flight plan"],
-  [/\bINIT\b/gi, "initialization"],
-  [/\bAS\s+RQRD\b/gi, "as required"],
-  [/\bFUEL\s+SO\b/gi, "fuel shutoff"],
-  [/\bPWR\s+MGT\b/gi, "power management"],
-  [/\bDC\s+GEN\b/gi, "direct current generator"],
-  [/\bPROP\s+BRAKE\b/gi, "propeller brake"],
-  [/\bINERTIAL\s+SEP\b/gi, "inertial separator"],
-  [/\bSTAB\s+TRIM\b/gi, "stabilizer trim"],
-  [/\bTHR\s+RED\s+ALT\b/gi, "thrust reduction altitude"],
-  [/\bACC\s+ALT\b/gi, "acceleration altitude"],
-  [/\bTRANS\s+ALT\b/gi, "transition altitude"],
-  [/\bMDA-DH\b/gi, "minimum descent altitude decision height"],
-  [/\bBARO\s+REF\b/gi, "baro reference"],
-  [/\bBARO\s+STD\b/gi, "baro standard"],
-  [/\bCONF\s*1\+F\b/gi, "configuration 1 plus F"],
-  [/\bT\.O\b/gi, "takeoff"],
-  [/\bTO\s+CONFIG\b/gi, "takeoff configuration"],
-  [/\bCONFIG\b/gi, "configuration"],
-  [/\bTO\/APPR\b/gi, "takeoff approach"],
-  [/\bT\/O\b/gi, "takeoff"],
-  [/\bTA\/RA\b/gi, "T A R A"],
-  [/\bV-speeds\b/gi, "V speeds"],
-  [/\bEFBs\b/g, "E F Bs"],
-  [/\bFDs\b/g, "flight directors"],
-  [/(\d+)\s*ft\b/gi, "$1 feet"],
-  [/(\d+)\s*kts?\b/gi, "$1 knots"],
-  [/(\d+)\s*kg\b/gi, "$1 kilograms"],
-  [/(\d+)\s*s\b/gi, "$1 seconds"],
-  [/___+/g, ""]
-];
-
-const TTS_WORDS = {
-  APU:"A P U", NG:"N G", ITT:"I T T", N1:"N 1", N2:"N 2", TOGA:"toga",
-  VMO:"V M O", MMO:"M M O", VFE:"V F E", VLO:"V L O", VLE:"V L E",
-  V1:"V 1", VR:"V R", V2:"V 2", VREF:"V ref", VYSE:"V Y S E",
-  MCDU:"M C D U", FMS:"F M S", QNH:"Q N H", STD:"standard",
-  TCAS:"tee-cass", TA:"T A", RA:"R A", RTO:"R T O",
-  ECAM:"ecam", EFB:"E F B", QRH:"Q R H", METAR:"metar", ATIS:"ay-tis",
-  ILS:"I L S", VOR:"V O R", DME:"D M E", LOC:"localizer",
-  ENG:"engine", BAT:"battery", ADIRS:"air data inertial reference system",
-  ZFW:"zero fuel weight", ZFWCG:"zero fuel weight center of gravity",
-  NORM:"normal", PWS:"predictive windshear system", WX:"weather",
-  CONF:"configuration", SEL:"selector", MEMO:"memorandum",
-  LDG:"landing", APPR:"approach", RWY:"runway",
-  FO:"first officer", PM:"pilot monitoring", PF:"pilot flying",
-  MAN:"manual", FLX:"flex", MCT:"max continuous thrust", SRS:"speed reference system",
-  CLB:"climb", CRZ:"cruise", ALT:"altitude",
-  TOD:"top of descent", TEMP:"temperature",
-  DISCH:"discharge", EMER:"emergency", OXY:"oxygen",
-  HDG:"heading", SPD:"speed", THR:"thrust",
-  AP:"autopilot", FD:"flight director",
-  PL:"power lever", CL:"condition lever",
-  FI:"flight idle", GI:"ground idle", FTR:"feather",
-  OVRD:"override", STBY:"standby", STDBY:"standby",
-  NH:"high pressure compressor speed", PROP:"propeller",
-  GPU:"ground power unit", OIS:"onboard information system", BTV:"brake to vacate",
-  ECU:"engine control unit", EICAS:"engine indicating and crew alerting system",
-  EGT:"exhaust gas temperature", FF:"fuel flow",
-  COM:"communications", CG:"center of gravity", NAV:"nav",
-  CLSD:"closed", FCU:"F C U", SID:"sid", COND:"condition",
-  SPLRS:"spoilers", LVR:"lever", DN:"down", LOGBOOKS:"logbooks",
-  CONT:"continuous", GRD:"ground", FLT:"flight", MCP:"M C P",
-  CDU:"C D U", FMC:"F M C", IRS:"I R S", LNAV:"L nav", VNAV:"V nav", RVSM:"R V S M",
-  GW:"gross weight", OVHT:"overheat", ELEC:"electric", HYD:"hydraulic", FA:"flight attendant",
-  RECIRC:"recirculation", TFC:"traffic", OFP:"operational flight plan", FBW:"fly by wire", MEA:"minimum enroute altitude",
-  KIAS:"knots indicated airspeed", KT:"knots", KTS:"knots",
-  KG:"kilograms", LBS:"pounds", LB:"pounds", FT:"feet",
-  NM:"nautical miles", FPM:"feet per minute",
-  RPM:"R P M", SHP:"shaft horsepower", GAL:"gallons",
-  MTOW:"maximum takeoff weight", MLW:"maximum landing weight", MZFW:"maximum zero fuel weight",
-  PRESS:"pressure", DIFF:"difference", SEC:"seconds",
-  VAPP:"approach speed", VMIN:"V min", PT6A:"P T 6 A",
-  POH:"pilot's operating handbook", AFM:"airplane flight manual", SOP:"standard operating procedure"
-};
-
-function expandForSpeech(text){
-  let out = String(text || "");
-  out = out.replace(/^NEXT\s*/i, "").replace(/SKIPPED\s*·\s*รอดำเนินการ/g, "");
-  out = out.replace(/\s*·\s*/g, ", ").replace(/→/g, ", ").replace(/&/g, " and ");
-  for (const [re, rep] of TTS_THAI) out = out.replace(re, rep);
-  for (const [re, rep] of TTS_PHRASES) out = out.replace(re, rep);
-  out = out.replace(/\s*\/\s*/g, ", ");
-  out = out.replace(/\b([A-Za-z][A-Za-z0-9]*)\b/g, m => {
-    const up = m.toUpperCase();
-    return TTS_WORDS[up] || m;
-  });
-  out = out.replace(/\b([A-Z]{2,})\b/g, m => m.toLowerCase());
-  out = out.replace(/[\u0E00-\u0E7F]+/g, " ");
-  return out.replace(/\s*,\s*,+/g, ",").replace(/\s+/g, " ").replace(/^,\s*|,\s*$/g, "").trim();
-}
-
-let ttsVoices = [];
-function loadTtsVoices(){
-  if (!("speechSynthesis" in window)) return [];
-  ttsVoices = window.speechSynthesis.getVoices() || [];
-  return ttsVoices;
-}
-if ("speechSynthesis" in window) {
-  loadTtsVoices();
-  window.speechSynthesis.onvoiceschanged = () => {
-    loadTtsVoices();
-    if (st.view === "home" && AIRCRAFT[st.ac]) render();
-  };
-}
-
-function scoreMaleVoice(v){
-  const n = (v.name || "").toLowerCase();
-  const l = (v.lang || "").toLowerCase();
-  if (!l.startsWith("en")) return -100;
-  let s = 0;
-  if (l === "en-us") s += 15;
-  else if (l === "en-gb") s += 12;
-  else s += 5;
-  if (/natural|neural|enhanced|premium|online/.test(n)) s += 45;
-  if (/\bmale\b|daniel|alex|aaron|arthur|oliver|ryan|guy|christopher|eric|steffan|david|mark|matthew|brian|andrew|george|james|thomas|liam|nathan|fred|rishi/.test(n)) s += 50;
-  if (/siri/.test(n)) s += 10;
-  if (/female|samantha|victoria|karen|moira|tessa|fiona|zira|aria|jenny|sara|allison|ava|nicky|susan|hazel|libby|sonia|natasha|clara|kate|serena|shelley|sandy|flo|grandma|kathy|google us english/.test(n)) s -= 80;
-  return s;
-}
-
-function pickBestMaleVoice(){
-  const vs = ttsVoices.length ? ttsVoices : loadTtsVoices();
-  if (!vs.length) return null;
-  if (st.ttsVoice) {
-    const exact = vs.find(v => v.voiceURI === st.ttsVoice || v.name === st.ttsVoice);
-    if (exact) return exact;
-  }
-  let best = null, bestScore = -999;
-  for (const v of vs) {
-    const sc = scoreMaleVoice(v);
-    if (sc > bestScore) { bestScore = sc; best = v; }
-  }
-  return bestScore > -50 ? best : vs.find(v => /^en/i.test(v.lang)) || vs[0];
-}
-
-function setTtsVoice(uri){
-  playClickSFX();
-  st.ttsVoice = uri;
-  saveState();
-  if (st.speechEnabled) testTtsVoice(true);
-}
-function setTtsRate(r){
-  playClickSFX();
-  st.ttsRate = Number(r) || 1.0;
-  saveState(); render();
-}
-function setTtsPitch(p){
-  playClickSFX();
-  st.ttsPitch = p;
-  saveState(); render();
-}
-function toggleSfx(){
-  st.sfxEnabled = st.sfxEnabled === false;
-  if (st.sfxEnabled) playClickSFX();
-  saveState(); render();
-}
-function testTtsVoice(quiet){
-  if (!quiet) playClickSFX();
-  if (!("speechSynthesis" in window)) return;
-  speak("Before takeoff checklist, flaps set, flight controls checked.", true);
-}
-
-function speak(text, force){
-  if ((!st.speechEnabled && !force) || !("speechSynthesis" in window) || !text) return;
-  try {
-    window.speechSynthesis.cancel();
-    const clean = expandForSpeech(text);
-    if (!clean) return;
-    const u = new SpeechSynthesisUtterance(clean);
-    const v = pickBestMaleVoice();
-    const pitchMap = {deep: 0.84, normal: 1.0, bright: 1.1};
-    if (v) {
-      u.voice = v;
-      u.lang = v.lang || "en-US";
-      const isExplicitMale = /\bmale\b|daniel|alex|aaron|arthur|oliver|ryan|guy|christopher|eric|steffan|david|mark|matthew|brian|andrew|george|james|thomas/i.test(v.name || "");
-      u.pitch = pitchMap[st.ttsPitch] || (isExplicitMale ? 1.0 : 0.92);
-    } else {
-      u.lang = "en-US";
-      u.pitch = pitchMap[st.ttsPitch] || 0.92;
-    }
-    u.rate = Number(st.ttsRate) || 1.0;
-    window.speechSynthesis.speak(u);
-  } catch(e) {}
-}
-
-function speakItem(k){
-  const el = document.querySelector(`[data-k="${k}"]`);
-  if (!el) return;
-  const row = el.querySelector(".row");
-  let text = "";
-  if (row) {
-    const c = row.querySelector(".c")?.textContent || "";
-    const r = row.querySelector(".r")?.textContent || "";
-    text = r ? `${c}, ${r}` : c;
-  } else if (el.classList.contains("say")) {
-    const sayT = el.querySelector(".say-t")?.textContent || "";
-    const sayN = el.querySelector(".say-n")?.textContent || "";
-    text = sayN ? `${sayT}, ${sayN}` : sayT;
-  } else {
-    text = el.querySelector(".body")?.textContent || "";
-  }
-  speak(text);
-}
-
-function syncSpeechUI(){
-  const btn = $("hdrSpeechBtn");
-  if (!btn) return;
-  btn.classList.toggle("on", !!st.speechEnabled);
-  btn.textContent = st.speechEnabled ? "🔊 ON" : "🔊 VOICE";
-}
-
-function toggleSpeech(){
-  playClickSFX();
-  st.speechEnabled = !st.speechEnabled;
-  saveState();
-  syncSpeechUI();
-  if (st.speechEnabled) {
-    if (st.view === "checklist" && AIRCRAFT[st.ac]) {
-      const next = nextKey(cur().phase);
-      if (next) speakItem(next);
-      else speak("Voice readout enabled.");
-    } else {
-      speak("Voice readout enabled.");
-    }
-  } else if ("speechSynthesis" in window) {
-    window.speechSynthesis.cancel();
-  }
-}
+function playClickSFX(){ try { tone(700, 0, 0.04, 0.14, 150); } catch(e) {} }
+function playCompleteSFX(){ try { [523.25, 659.25, 783.99, 1046.5].forEach((f, i) => tone(f, i * 0.07, 0.25, 0.1)); } catch(e) {} }
 
 /* ================= HEADER CHRONO TIMER ================= */
 let hdrSec = 0, hdrRunning = false, hdrInterval = null;
@@ -902,7 +497,7 @@ function resetHdrChrono(){
 /* ================= LIMITATIONS & QRH ================= */
 const LIM = {
   a320:[["Vmo / Mmo","350 KIAS / M0.82"],["Vfe CONF 1 / 1+F / 2 / 3 / FULL","230 / 215 / 200 / 185 / 177 KIAS"],["Vlo ext / ret · Vle","250 / 220 · 280 KIAS"],["MTOW","79,000 kg"],["MLW","67,400 kg"],["Max X-wind demonstrated","38 kt (gust)"]],
-  a339:[["Vmo / Mmo","330 KIAS / M0.86"],["Vfe CONF 0 / 2 / 3 / FULL","CONF 0: AUTO 210 KT · CONF 2: <200 KT · CONF 3/FULL: PER PFD REF"],["MTOW","251,000 kg"],["MLW","191,000 kg"],["MZFW","181,000 kg"],["Max Altitude","41,450 ft"],["Usable Fuel","139,090 L (111,272 kg)"],["Engines","2x RR Trent 7000-72 (72,834 lbf)"]],
+  a339:[["Vmo / Mmo","330 KIAS / M0.86"],["Vfe CONF 1 / 1+F / 2 / 3 / FULL","240 / 215 / 196 / 186 / 180 KIAS"],["Vlo / Vle","250 KIAS / M0.55"],["MTOW / MLW / MZFW","251,000 / 191,000 / 181,000 kg"],["Max Altitude","41,450 ft"],["Usable Fuel","139,090 L (111,272 kg)"],["Engines","2x RR Trent 7000-72 (72,834 lbf)"]],
   b738:[["Max Speed / Ceiling","842 km/h (M0.785) / 41,000 ft"],["Turbulent Air Penetration","280 KT / M0.76"],["MTOW","79,010 kg"],["Flap Schedule (UP/1/5/15/25)","VREF40 +70 / +50 / +30 / +20 / +10"],["Takeoff Flaps Authorized","1, 5, 10, 15, 25 (Flaps 2 not auth)"],["Max X-wind / Tailwind","33 kt / 15 kt"],["N1 / N2 Redline","104.0% / 105.0%"],["EGT Max T.O / Cont / Start","950°C / 925°C / 725°C"],["Engines","2x CFM56-7B26 (26,300 lbf)"]],
   b789:[["MTOW","254,012 kg"],["MLW","192,777 kg"],["MZFW","181,400 kg"],["Max Passenger Capacity","350"],["Max Taxi Speed","<25 kt"],["Flap Schedule (1 / 5 / 15 / 25 / 35)","<250 / <230 / <215 / <200 / <180 KIAS"],["Takeoff Flaps","5° (1 notch), 10°, 15°, 20°"]],
   atr:[["Vmo","250 KIAS"],["Vfe FLAPS 15 / 30","185 / 150 KIAS"],["MTOW","23,000 kg"],["MLW","22,350 kg"],["Max X-wind (dry)","35 kt"]],
@@ -914,8 +509,8 @@ const LIM = {
   c208:[["Vmo","175 KIAS"],["Vfe 10° / 20° / FULL","175 / 150 / 125 KIAS"],["MTOW","3,969 kg (8,750 lb)"],["Usable Fuel","332 US Gal"],["Engine","PT6A-114A (675 SHP)"]],
   da40:[["Vne (Never Exceed)","178 KIAS"],["Vno / Vc (Structural Cruising)","129 KIAS"],["Va (Maneuvering Speed)","108 KIAS"],["Vfe (Flaps LDG / TO)","91 / 108 KIAS"],["MTOW","1,150 kg (2,535 lb)"],["Max X-wind demonstrated","25 kt"]],
   da42:[["Vne (Never Exceed)","188 KIAS"],["Vno / Vc (Structural Cruising)","150 KIAS"],["Va (Maneuvering Speed)","112-126 KIAS"],["Vfe (Flaps LDG / TO)","111 / 137 KIAS"],["Vyse (Single Engine Best Rate)","82 KIAS"],["MTOW","1,999 kg (4,409 lb)"]],
-  cj4:[["Vmo / Mmo","305 KIAS / M0.77"],["Vfe Flaps 15° / 35°","200 / 160 KIAS"],["Vlo ext / ret","200 / 200 KIAS"],["MTOW","17,110 lbs (7,761 kg)"],["MLW","15,660 lbs (7,103 kg)"],["Max Operating Altitude","FL450"]],
-  kodiak100:[["Vmo","182 KIAS"],["Va (Maneuvering Speed)","142 KIAS"],["Vfe 10° / 20° / 35°","138 / 120 / 108 KIAS"],["MTOW","7,255 lbs (3,291 kg)"],["Max Operating Altitude","25,000 ft"],["Max Demonstrated X-wind","16 kt"]]
+  cj4:[["Vmo / Mmo","305 KIAS / M0.77"],["Vfe Flaps 15° / 35°","200 / 160 KIAS"],["Vlo ext / ret","200 / 200 KIAS"],["MTOW","7,761 kg (17,110 lb)"],["MLW","7,103 kg (15,660 lb)"],["Max Operating Altitude","FL450"]],
+  kodiak100:[["Vmo","182 KIAS"],["Va (Maneuvering Speed)","142 KIAS"],["Vfe 10° / 20° / 35°","138 / 120 / 108 KIAS"],["MTOW","3,291 kg (7,255 lb)"],["Max Operating Altitude","25,000 ft"],["Max Demonstrated X-wind","16 kt"]]
 };
 
 const QRH = {
@@ -963,7 +558,7 @@ function a320Phases(fs){
     {n:"LANDING", r:1, s:["ACTIVATE APPROACH PHASE", ...S("> FLAPS ONE"),"APPR / LOC ARM", ...S("> FLAPS TWO"), ...S("> GEAR DOWN"),"GEAR DOWN · GROUND SPOILERS ARM", ...S("> FLAPS THREE"), ...S("> FLAPS FULL"),"ตรวจ ECAM LDG MEMO", ...S("> LANDING CHECKLIST"),"Touchdown: REVERSE · PM: SPOILERS · REVERSE GREEN · DECEL"],
      f:F(["FO ขาน Altitude / Speed deviations และ Touchdown callouts"]),
      c:[["CABIN","SECURED"],["A/THR","SPEED / OFF"],["AUTO BRAKE","AS RQRD"],["ECAM MEMO","LDG NO BLUE"]]},
-    {n:"AFTER LANDING", s:["พ้นรันเวย์: GROUND SPOILERS DISARM", ...S("> AFTER LANDING || หรือ FO เริ่ม flow เองตามการตั้งค่า FS2Crew"),"FLAPS RETRACT · RADAR OFF · PWS OFF","STROBE AUTO · LAND lights OFF · NOSE TAXI","APU START · ENG MODE NORM"],
+    {n:"AFTER LANDING", s:["พ้นรันเวย์: GROUND SPOILERS DISARM", ...S("> AFTER LANDING || หรือ FO เริ่ม flow เองตามการตั้งค่า FS2Crew"),"FLAPS RETRACT · RADAR OFF · PWS OFF","STROBE AUTO · LAND lights OFF · NOSE TAXI","APU START · ENG MODE NORM · BRAKE TEMP CHECK"],
      f:F(["FO ทำ After Landing flow"])},
     {n:"PARKING", s:["PARKING BRAKE ON · APU BLEED ON","ENG MASTER 1 & 2 OFF","SEAT BELTS OFF · BEACON OFF (เมื่อเครื่องยนต์หยุด)","FUEL PUMPS OFF", ...S("> PARKING CHECKLIST")],
      f:F(["FO ทำ Parking flow"]),
@@ -1199,13 +794,13 @@ const AIRCRAFT = {
     {n:"LANDING", r:1, s:["GEAR DOWN · FLAPS FULL · SPOILERS ARMED","Touchdown: Spoilers · Reversers (idle by 45 KIAS)"], c:[["LANDING GEAR","DOWN"],["FLAPS","FULL"],["SPOILERS","ARMED"]]},
     {n:"PARKING & SHUTDOWN", s:["พ้นรันเวย์: FLAPS UP · STROBE OFF · TAXI ON","PARKING BRAKE SET · Engines OFF · BAT OFF"], c:[["PARKING BRAKE","SET"],["ENGINES","OFF"],["BATTERIES","OFF"]]}
   ]},
-  cj4:{cat:"Business Jets",name:"Cessna Citation CJ4",tag:"Working Title / MSFS",source:"Cessna Citation CJ4 User Guide & Checklist v1.6",mtow:17110,spd:[115,120,130],flaps:["0°","15°","35°"],pwr:"TAKEOFF THRUST (TO mode) · V-Speeds set",lim:LIM.cj4,qrh:"cj4",ph:[
+  cj4:{cat:"Business Jets",name:"Cessna Citation CJ4",tag:"Working Title / MSFS",source:"Cessna Citation CJ4 User Guide & Checklist v1.6",mtow:7761,spd:[115,120,130],flaps:["15°","0°","35°"],pwr:"TAKEOFF THRUST (TO mode) · V-Speeds set",lim:LIM.cj4,qrh:"cj4",ph:[
     {n:"COCKPIT PREP", s:["Parking Brake SET · Landing Gear lever DOWN · Flaps 0°","Battery / Avionics / Standby Display Power ON","FMS Setup: Init position, Flight Plan (Origin/Dest), Performance Init (CRZ Alt / ZFW)","Loadsheet / Fuel quantity checked · Altimeter set"], c:[["PARKING BRAKE","SET"],["FMS / FLIGHT PLAN","ENTERED"],["FUEL QUANTITY","CHECKED"],["ALTIMETER","SET"]]},
     {n:"BEFORE START", s:["Passengers & Cabin Secured · Doors Closed & Locked","Anti-Collision Beacon ON · Transponder Standby / Auto","Both Engine Run Switches to RUN · External Power connected (if needed)"], c:[["DOORS & CANOPY","LOCKED"],["BEACON LIGHT","ON"],["ENGINE RUN SWITCHES","RUN"]]},
     {n:"ENGINE START", s:["Engine Start Button PRESS (Engine 1 then 2) · Monitor N1, ITT, Oil Pressure","GPU Disconnect (when started) · Generators ON","Avionics Master ON · Flight Instruments checked"], c:[["OIL PRESSURES","GREEN (BOTH)"],["GENERATORS","ON"],["AVIONICS","ON"]]},
     {n:"BEFORE TAXI", s:["Flaps 15° (Takeoff Position) · Trim Takeoff Band set","FMS Takeoff Data (V-speeds) reviewed and set","Taxi light ON · Parking Brake RELEASE"], c:[["FLAPS","15° (T/O)"],["TRIM","TAKEOFF SET"],["V-SPEEDS","SET"]]},
     {n:"TAXI & RUNUP", s:["Taxi to runway · Brake check performed","Flight Controls free and correct · Anti-ice as required","Takeoff Briefing reviewed"], c:[["BRAKE CHECK","PERFORMED"],["FLIGHT CONTROLS","CHECKED"],["BRIEFING","COMPLETED"]]},
-    {n:"TAKEOFF & CLIMB", s:["Line up runway · Strobe lights ON · Landing lights ON","Thrust Levers to TOGA / Takeoff Thrust · Check EICAS parameters","Rotate at Vr -> Positive Climb: Gear UP","Flaps UP (at 200 KIAS) -> Climb Thrust set (CLB mode)"], c:[["LANDING GEAR","UP"],["FLAPS","UP"],["THRUST MODE","CLB"]]},
+    {n:"TAKEOFF & CLIMB", r:1, s:["Line up runway · Strobe lights ON · Landing lights ON","Thrust Levers to TOGA / Takeoff Thrust · Check EICAS parameters","Rotate at Vr -> Positive Climb: Gear UP","Flaps UP (at 200 KIAS) -> Climb Thrust set (CLB mode)"], c:[["LANDING GEAR","UP"],["FLAPS","UP"],["THRUST MODE","CLB"]]},
     {n:"CRUISE & DESCENT", s:["Cruise Power set (Max Cruise / Speed limits: 305 KIAS / M0.77)","Descent Prep: ATIS / METAR destination · Altimeter QNH set","Approach Briefing completed · Speedbrake checked"], c:[["ALTIMETER","SET QNH"],["APPROACH BRIEFING","COMPLETED"],["PRESSURIZATION","CHECKED"]]},
     {n:"APPROACH", s:["Flaps 15° · Speed ~160–180 KIAS","Altimeter QNH confirmed · APP / LOC Armed"], c:[["ALTIMETER","QNH SET"],["FLAPS","15° (APPR)"],["APPROACH BRIEFING","COMPLETED"]]},
     {n:"LANDING", r:1, s:["Landing Gear DOWN · Flaps 35° (Landing Position)","Establish Vref approach speed stable · Speedbrakes armed","Touchdown: Thrust Levers to Idle, Spoilers deploy, Wheel Brakes / Reverse as equipped"], c:[["LANDING GEAR","DOWN (3 GREEN)"],["FLAPS","35° (LDG)"],["SPOILERS","ARMED"]]},
@@ -1222,24 +817,24 @@ const AIRCRAFT = {
     {n:"LANDING", r:1, s:["FLAPS FULL ตามความเร็ว · รักษา VREF","Touchdown: Beta / Reverse ตามจำเป็น"], c:[["FLAPS","FULL"],["FUEL CONDITION","HIGH IDLE"]]},
     {n:"PARKING & SECURING", s:["พ้นรันเวย์: FLAPS UP · STROBE OFF · TAXI ON","PARKING BRAKE SET · Power IDLE → FUEL CONDITION CUTOFF","Avionics · Lights · BATTERY OFF"], c:[["PARKING BRAKE","SET"],["FUEL CONDITION","CUTOFF"],["BATTERY","OFF"]]}
   ]},
-  kodiak100:{cat:"Turboprops & GA",name:"SimWorks Studios Kodiak 100",tag:"Series II / Bush Plane",source:"SWS Kodiak 100 Aircraft Manual & JDs Checklist",mtow:7255,spd:[65,70,85],flaps:["0°","10°","20°","35°"],pwr:"TAKEOFF TORQUE SET · PROP MAX RPM",lim:LIM.kodiak100,qrh:"kodiak100",ph:[
+  kodiak100:{cat:"Turboprops & GA",name:"SimWorks Studios Kodiak 100",tag:"Series II / Bush Plane",source:"SWS Kodiak 100 Aircraft Manual & JDs Checklist",mtow:3291,spd:[65,70,85],flaps:["20°","10°","0°","35°"],pwr:"TAKEOFF TORQUE SET · PROP MAX RPM",lim:LIM.kodiak100,qrh:"kodiak100",ph:[
     {n:"PRE-FLIGHT INSPECTION", s:["Walk-around: ตรวจสภาพรอบลำตัว, Control locks ถอดออก","Fuel Quantity ตรวจสอบระดับน้ำมัน · Inertial Separator ตามสภาพอากาศ","Cabin Check: เอกสารครบ, Parking Brake SET, Switches OFF"], c:[["DOCUMENTS","ON BOARD"],["PARKING BRAKE","SET"],["FUEL QUANTITY","CHECKED"],["CONTROLS","FREE & CORRECT"]]},
     {n:"BEFORE STARTING ENGINE", s:["Battery 1 & 2 ON · Avionics Master OFF","Fuel Selector BOTH ON · Beacon Light ON","Inertial Separator (ตามสภาพอากาศ: Bypass ถ้ามีความชื้น/ฝุ่น)"], c:[["BATTERIES 1 & 2","ON"],["FUEL SELECTORS","BOTH ON"],["BEACON","ON"]]},
     {n:"STARTING ENGINE (PT6A-34)", s:["Starter Switch START · มอนิเตอร์ Ng และ ITT","เมื่อ Ng ≥ 12-14%: Condition Lever ดันไป LOW IDLE","มอนิเตอร์ ITT (ห้ามเกิน 1090°C) · Oil Pressure เขียว","Starter Switch OFF · Generators ON"], c:[["CONDITION LEVER","LOW IDLE"],["OIL PRESSURE","GREEN"],["GENERATORS","ON"]]},
     {n:"BEFORE TAXI", s:["Flaps 20° (Normal Takeoff) หรือ 10° (Short Field) · Trim Takeoff set","Altimeter ตั้ง QNH · Avionics Master ON (G1000 NXi)","Taxi Light ON · ปลด Parking Brake"], c:[["FLAPS","20° (TAKEOFF)"],["TRIM","TAKEOFF SET"],["ALTIMETER","SET"]]},
-    {n:"TAKEOFF & CLIMB", s:["Line up รันเวย์ · Strobe ON · Landing Lights ON","Power Lever ดันไป Takeoff Torque · Check ITT / Torque เขียว","Rotate ที่ 65-70 KIAS -> Positive Climb","Flaps 10° (ที่ 85 KIAS) -> Flaps UP (ที่ 95 KIAS) -> Climb Power"], c:[["LANDING GEAR","FIXED (LOCKED)"],["FLAPS","UP"],["ENGINE PARAMETERS","GREEN"]]},
+    {n:"TAKEOFF & CLIMB", r:1, s:["Line up รันเวย์ · Strobe ON · Landing Lights ON","Power Lever ดันไป Takeoff Torque · Check ITT / Torque เขียว","Rotate ที่ 65-70 KIAS -> Positive Climb","Flaps 10° (ที่ 85 KIAS) -> Flaps UP (ที่ 95 KIAS) -> Climb Power"], c:[["LANDING GEAR","FIXED (LOCKED)"],["FLAPS","UP"],["ENGINE PARAMETERS","GREEN"]]},
     {n:"CRUISE & DESCENT", s:["Cruise Power ตั้งค่าตามคู่มือ (Altitude / RPM 2200 หรือ 2000)","Descent Prep: ATIS / METAR ปลายทาง · Altimeter QNH","Inertial Separator ตรวจสอบก่อนเข้าเขตความชื้น/ฝน"], c:[["ALTIMETER","SET QNH"],["ENGINE INSTRUMENTS","GREEN"],["INERTIAL SEP","AS RQRD"]]},
     {n:"APPROACH", s:["Approach Speed 85 KIAS · Flaps 10° → 20°","Inertial Separator CHECKED · Propeller FULL FORWARD"], c:[["ALTIMETER","QNH SET"],["FLAPS","20° (APPROACH)"],["INERTIAL SEP","AS RQRD"]]},
     {n:"LANDING", r:1, s:["Flaps 35° (Landing) · Final Approach stable","Touchdown Main Wheels First · Reverse Power ตามจำเป็น"], c:[["FLAPS","35° (LANDING)"],["PROPELLER","FULL FORWARD"],["UNDERCARRIAGE","FIXED (VERIFIED)"]]},
     {n:"AFTER LANDING & PARKING", s:["พ้นรันเวย์: Flaps UP · Inertial Separator OFF · Lights set","Gate Arrival: Parking Brake SET","Engine Shutdown: Condition Lever CUTOFF · Fuel Selector OFF · Batteries OFF"], c:[["PARKING BRAKE","SET"],["CONDITION LEVER","CUT OFF"],["BATTERIES","OFF"]]}
   ]},
-  da40:{cat:"Turboprops & GA",name:"Diamond DA40",tag:"POH & COWS Guide",source:"Diamond DA40 POH & COWS User Guide",mtow:1150,spd:[59,65,73],flaps:["UP","T/O","LDG"],pwr:"FULL THROTTLE · MIXTURE RICH",lim:LIM.da40,qrh:"da40",ph:[
+  da40:{cat:"Turboprops & GA",name:"Diamond DA40",tag:"POH & COWS Guide",source:"Diamond DA40 POH & COWS User Guide",mtow:1150,spd:[59,65,73],flaps:["T/O","UP","LDG"],pwr:"FULL THROTTLE · MIXTURE RICH",lim:LIM.da40,qrh:"da40",ph:[
     {n:"PRE-FLIGHT INSPECTION", s:["DA40: ตรวจสอบสภาพรอบลำตัว (Walk-Around) และ Control Surfaces","Fuel Quantity ตรวจสอบระดับน้ำมันด้วย Dipstick","Pitot Cover ถอดออก · Tow bar ถอดเก็บ","Cabin Check: เอกสารครบถ้วน, Parking Brake SET, Switches OFF"], c:[["DOCUMENTS","ON BOARD"],["PARKING BRAKE","SET"],["FUEL QUANTITY","CHECKED"],["CONTROL LOCKS","REMOVED"]]},
     {n:"BEFORE STARTING ENGINE", s:["Pre-flight Inspection เรียบร้อย","Passenger Briefing เรียบร้อย","Seats & Seat Belts ล็อกแน่นหนา","Circuit Breakers ตรวจสอบทั้งหมดอยู่ในตำแหน่งปกติ"], c:[["SEAT BELTS","FASTENED"],["CIRCUIT BREAKERS","CHECKED"],["AVIONICS MASTER","OFF"],["ALTERNATOR / BAT","ON"]]},
     {n:"STARTING ENGINE", s:["Fuel Pump ON · Throttle 1 cm forward · Mixture RICH","Propeller Area CLEAR","Key Start ไปตำแหน่ง START จนเครื่องติด","Oil Pressure ตรวจสอบเข็มขึ้นเขียวภายใน 5 วินาที · Fuel Pump OFF (ถ้าต้องการ)"], c:[["OIL PRESSURE","GREEN"],["AVIONICS MASTER","ON"],["FLIGHT INSTRUMENTS","SET & CHECKED"]]},
     {n:"BEFORE TAXI", s:["Flaps UP · Trim Neutral","Altimeter ตั้ง QNH สนามบิน","Avionics เปิดใช้งาน (Garmin G1000 / Avionics Master ON)","Taxi Light เปิดตามความเหมาะสม"], c:[["FLAPS","UP / T/O"],["ALTIMETER","SET"],["AVIONICS","ON"]]},
     {n:"BEFORE TAKE-OFF (RUN-UP)", s:["Parking Brake SET · ทำ Run-up ที่ 1,700 RPM","Magnetos Test (RPM drop ไม่เกิน 175, diff ไม่เกิน 50)","Oil Temp & Pressure อยู่ในเกณฑ์เขียว","Flight Controls อิสระเต็มระยะ · Flaps T/O · Trim Takeoff"], c:[["RUN-UP","COMPLETED"],["FLAPS","T/O"],["TRIM","TAKEOFF SET"],["DOORS & CANOPY","LOCKED"]]},
-    {n:"TAKEOFF & CLIMB", s:["Full Throttle · ตรวจสอบ Engine Parameters เขียวทั้งหมด","Rotate ที่ 59-67 KIAS","Positive Climb: รักษาความเร็ว Climb 73-88 KIAS","เก็บ Flaps เมื่อพ้นอันตราย"], c:[["LANDING GEAR","FIXED (LOCKED)"],["FLAPS","UP"],["ENGINE INSTRUMENTS","GREEN"]]},
+    {n:"TAKEOFF & CLIMB", r:1, s:["Full Throttle · ตรวจสอบ Engine Parameters เขียวทั้งหมด","Rotate ที่ 59-67 KIAS","Positive Climb: รักษาความเร็ว Climb 73-88 KIAS","เก็บ Flaps เมื่อพ้นอันตราย"], c:[["LANDING GEAR","FIXED (LOCKED)"],["FLAPS","UP"],["ENGINE INSTRUMENTS","GREEN"]]},
     {n:"CRUISE & DESCENT", s:["Cruise Power ตั้งค่า 60-75% · Mixture Lean ตามคู่มือ","ก่อนลง: ATIS / METAR ปลายทาง · Altimeter QNH","Fuel Pump ON ก่อนเข้าเขตสนามบิน"], c:[["FUEL PUMP","ON"],["ALTIMETER","SET QNH"],["MIXTURE","RICH"]]},
     {n:"APPROACH", s:["Speed 73 KIAS (Vref) · Flaps T/O","Fuel Pump ON · Altimeter QNH confirmed"], c:[["FUEL PUMP","ON"],["ALTIMETER","QNH SET"],["FLAPS","T/O"]]},
     {n:"LANDING", r:1, s:["Flaps LDG · Short Field Approach: 62-64 KIAS","Touchdown นิ่มนวลด้วยล้อหลัง (Main Wheels First)"], c:[["FLAPS","LANDING"],["FUEL PUMP","ON"],["UNDERCARRIAGE","FIXED (VERIFIED)"]]},
@@ -1251,9 +846,10 @@ const AIRCRAFT = {
     {n:"STARTING ENGINE (1 & 2)", s:["ECU Switch L & R -> Check Voter / Test · Fuel Pumps ON","Engine Master L & R -> START","Oil Pressure L & R -> Check Green within 5 seconds","Alternators ON · Load Check"], c:[["OIL PRESSURES","GREEN (BOTH)"],["ALTERNATORS","ON"],["AVIONICS","ON"]]},
     {n:"BEFORE TAXI", s:["Flaps UP · Trim Neutral · Altimeter Set","Avionics Master ON (Garmin G1000 NXi)","Taxi Light ON"], c:[["FLAPS","UP"],["ALTIMETER","SET"],["AVIONICS","ON"]]},
     {n:"BEFORE TAKE-OFF (RUN-UP / ECU)", s:["Parking Brake SET · ECU Test L & R (Check Voter / Fail Lights)","Propeller Feathering Check · Engine Instruments Green","Flight Controls Free & Correct · Flaps T/O · Trim Takeoff"], c:[["ECU TEST","COMPLETED"],["FLAPS","T/O"],["TRIM","TAKEOFF SET"],["DOORS & CANOPY","LOCKED"]]},
-    {n:"TAKEOFF & CLIMB", s:["Throttles / Power Levers FULL FORWARD · ECU Parameters Normal","Rotate at Vr (75 KIAS) -> Positive Climb: Vyse (Blue Line - 82 KIAS) / Vy (85 KIAS)","Landing Gear UP (Retractable) · Flaps UP when safe"], c:[["LANDING GEAR","UP"],["FLAPS","UP"],["ENGINE PARAMETERS","GREEN"]]},
+    {n:"TAKEOFF & CLIMB", r:1, s:["Throttles / Power Levers FULL FORWARD · ECU Parameters Normal","Rotate at Vr (75 KIAS) -> Positive Climb: Vyse (Blue Line - 82 KIAS) / Vy (85 KIAS)","Landing Gear UP (Retractable) · Flaps UP when safe"], c:[["LANDING GEAR","UP"],["FLAPS","UP"],["ENGINE PARAMETERS","GREEN"]]},
     {n:"CRUISE & DESCENT", s:["Cruise Power / ECU Settings as required · Fuel Balancing Checked","Descent Prep: ATIS / METAR Destination · Altimeter QNH","Fuel Pumps ON prior to approach"], c:[["FUEL PUMPS","ON"],["ALTIMETER","SET QNH"],["POWER / ECU","SET"]]},
-    {n:"APPROACH & LANDING", s:["Approach Speed Vref (85-90 KIAS) · Landing Gear DOWN (3 Green)","Flaps LDG · Final Approach Speed stable","Touchdown on main wheels"], c:[["LANDING GEAR","DOWN (3 GREEN)"],["FLAPS","LANDING"],["FUEL PUMPS","ON"]]},
+    {n:"APPROACH", s:["Approach Speed Vref (85-90 KIAS) · Flaps T/O","Fuel Pumps ON · Altimeter QNH confirmed"], c:[["FUEL PUMPS","ON"],["ALTIMETER","QNH SET"],["FLAPS","T/O"]]},
+    {n:"LANDING", r:1, s:["Landing Gear DOWN (3 Green) · Flaps LDG","Final Approach Speed stable · Touchdown on main wheels"], c:[["LANDING GEAR","DOWN (3 GREEN)"],["FLAPS","LANDING"],["FUEL PUMPS","ON"]]},
     {n:"AFTER LANDING & PARKING", s:["Runway Vacated: Flaps UP · Fuel Pumps OFF · Lights Set","Gate Arrival: Parking Brake SET","Engine Shutdown: Engine Masters OFF · Master Switch OFF"], c:[["PARKING BRAKE","SET"],["ENGINE MASTERS","OFF"],["MASTER SWITCH","OFF"]]}
   ]}
 };
@@ -1279,11 +875,6 @@ const esc = s => String(s ?? "").replace(/[&<>"']/g, c => ({"&":"&amp;","<":"&lt
 
 const DEF = () => ({
   ac: "", last: "", theme: "dark", view: "home", sbData: null, sbUser: "", perf: {},
-  speechEnabled: false,
-  ttsVoice: "",
-  ttsRate: 1.0,
-  ttsPitch: "auto",
-  sfxEnabled: true,
   flightLog: {off:"", to:"", ldg:"", on:""},
   flightStrip: {depGate:"", arrGate:"", taTl:"", mins:"", vapp:"", sqk:""},
   kbPage: 0,
@@ -1387,7 +978,7 @@ function applyTheme(){
   document.body.classList.remove("light", "night");
   if (st.theme !== "dark") document.body.classList.add(st.theme);
   $("themeBtn").textContent = LABEL[st.theme];
-  const bg = getComputedStyle(document.body).getPropertyValue("--bg").trim() || "#0f151e";
+  const bg = getComputedStyle(document.body).getPropertyValue("--bg").trim() || "#0d131c";
   document.querySelector('meta[name="theme-color"]').setAttribute("content", bg);
   document.documentElement.style.background = bg;
   redrawCanvas();
@@ -1395,7 +986,6 @@ function applyTheme(){
 $("themeBtn").onclick = () => { st.theme = THEMES[(THEMES.indexOf(st.theme) + 1) % THEMES.length]; saveState(); applyTheme(); };
 $("hdrChronoToggle").onclick = toggleHdrChrono;
 $("hdrChronoRst").onclick = resetHdrChrono;
-$("hdrSpeechBtn").onclick = toggleSpeech;
 
 /* ================= SIMBRIEF ================= */
 function handleFile(input){
@@ -1512,7 +1102,7 @@ function triggerResetAll(){
     return;
   }
   disarmReset();
-  const keep = {theme: st.theme, ac: st.ac, last: st.ac || st.last, speechEnabled: st.speechEnabled, sbUser: st.sbUser, ttsVoice: st.ttsVoice, ttsRate: st.ttsRate, ttsPitch: st.ttsPitch, sfxEnabled: st.sfxEnabled};
+  const keep = {theme: st.theme, ac: st.ac, last: st.ac || st.last, sbUser: st.sbUser};
   const prev = JSON.parse(JSON.stringify({
     s: st.s, skip: st.skip, sbData: st.sbData, perf: st.perf,
     flightLog: st.flightLog, flightStrip: st.flightStrip,
@@ -1562,8 +1152,6 @@ function homeHTML(){
   const fl = st.flightLog || {off:"", to:"", ldg:"", on:""};
   const blkTime = calcDurationHHMM(fl.off, fl.on);
   const fltTime = calcDurationHHMM(fl.to, fl.ldg);
-  const enVoices = (ttsVoices.length ? ttsVoices : loadTtsVoices()).filter(v => /^en/i.test(v.lang || ""));
-  const activeVoice = pickBestMaleVoice();
   return `<div class="card" style="border-color:var(--accent)">
     <div style="display:flex;justify-content:space-between;gap:8px;font:700 11px var(--mono);color:var(--accent)"><span>${esc(a.tag.toUpperCase())}</span><span style="color:var(--ok)">ONLINE</span></div>
     <div style="display:flex;justify-content:space-between;align-items:baseline;gap:8px;flex-wrap:wrap;margin:6px 0 10px"><h2 style="font-size:22px">${esc(a.name)}</h2>
@@ -1601,37 +1189,7 @@ function homeHTML(){
     <button type="button" class="btn c" onclick="setView('lim')">Limitations</button>
     <button type="button" class="btn c" style="color:var(--emer);border-color:var(--emer)" onclick="setView('qrh')">QRH Memory</button>
     <button type="button" class="btn c" style="grid-column:1/-1" onclick="changeAircraft()">เปลี่ยนเครื่องบิน / โหมด</button>
-  </div>
-  <div style="margin-top:12px;padding-top:12px;border-top:1px solid var(--line);display:flex;flex-direction:column;gap:10px">
-    <div style="display:flex;justify-content:space-between;align-items:center;gap:8px">
-      <span style="font-size:11px;font-weight:700;color:var(--muted)">🔊 AUDIO &amp; VOICE SETTINGS</span>
-      <button type="button" class="btn c" style="min-height:30px;padding:2px 10px;font-size:12px" onclick="testTtsVoice()">🔊 ทดสอบเสียง</button>
-    </div>
-    ${enVoices.length ? `<div>
-      <label for="ttsVoiceSel" style="display:block;font-size:11px;color:var(--muted);margin-bottom:4px">ตัวละครเสียง (Auto Male)</label>
-      <select id="ttsVoiceSel" onchange="setTtsVoice(this.value)" style="width:100%;min-height:38px;font-size:13px">
-        <option value="">Auto Male (${esc(activeVoice ? activeVoice.name : "Default")})</option>
-        ${enVoices.slice().sort((x, y) => scoreMaleVoice(y) - scoreMaleVoice(x)).map(v => `<option value="${esc(v.voiceURI)}" ${st.ttsVoice === v.voiceURI ? "selected" : ""}>${esc(v.name)} (${esc(v.lang)})</option>`).join("")}
-      </select>
-    </div>` : ""}
-    <div style="display:flex;justify-content:space-between;align-items:center;gap:8px;flex-wrap:wrap">
-      <span style="font-size:11px;color:var(--muted)">ความเร็วเสียง (SPEED)</span>
-      <div class="seg" role="group" aria-label="ความเร็วเสียง">
-        ${[0.9, 1.0, 1.15, 1.3].map(r => `<button type="button" class="${(Number(st.ttsRate) || 1.0) === r ? "on" : ""}" onclick="setTtsRate(${r})">${r}x</button>`).join("")}
-      </div>
-    </div>
-    <div style="display:flex;justify-content:space-between;align-items:center;gap:8px;flex-wrap:wrap">
-      <span style="font-size:11px;color:var(--muted)">โทนเสียง (PITCH)</span>
-      <div class="seg" role="group" aria-label="โทนเสียง">
-        ${[["deep","ทุ้ม"],["auto","Auto"],["normal","ปกติ"],["bright","สว่าง"]].map(([p, lbl]) => `<button type="button" class="${(st.ttsPitch || "auto") === p ? "on" : ""}" onclick="setTtsPitch('${p}')">${lbl}</button>`).join("")}
-      </div>
-    </div>
-    <div style="display:flex;justify-content:space-between;align-items:center;gap:8px">
-      <span style="font-size:11px;color:var(--muted)">เสียงเอฟเฟกต์ปุ่มกด (SFX)</span>
-      <button type="button" class="btn c" style="min-height:34px;padding:4px 12px;font-size:12px;${st.sfxEnabled !== false ? "color:var(--ok);border-color:var(--ok)" : "color:var(--muted)"}" onclick="toggleSfx()">${st.sfxEnabled !== false ? "🔊 เปิดอยู่" : "🔇 ปิด"}</button>
-    </div>
-  </div>
-  </div>
+  </div></div>
   <button type="button" id="resetAll" class="reset-all-btn" onclick="triggerResetAll()">เที่ยวบินใหม่ (ล้างข้อมูลทั้งหมด)</button>`;
 }
 
@@ -1643,13 +1201,12 @@ function decodeMetar(raw){
   const timeM = s.match(/\b(\d{2})(\d{2})(\d{2})Z\b/);
   const obsTime = timeM ? `${timeM[1]}th ${timeM[2]}:${timeM[3]}Z` : "-";
 
-  let wind = "-", windKt = 0;
+  let wind = "-";
   const wM = s.match(/\b(VRB|\d{3})(\d{2,3})(?:G(\d{2,3}))?(KT|MPS)\b/);
   if (wM) {
     const dir = wM[1] === "VRB" ? "VRB" : wM[1] + "°";
     const spd = wM[4] === "MPS" ? Math.round(+wM[2] * 1.94384) : +wM[2];
     const gst = wM[3] ? (wM[4] === "MPS" ? Math.round(+wM[3] * 1.94384) : +wM[3]) : 0;
-    windKt = gst || spd;
     wind = spd === 0 && !gst ? "CALM (0 KT)" : `${dir} @ ${spd} KT${gst ? " G" + gst + " KT" : ""}`;
   }
 
@@ -1766,7 +1323,7 @@ function briefHTML(){
       ${origM ? `<button type="button" class="btn c" onclick="loadSbMetar('orig')">Origin (${esc(d.origin.icao_code||"DEP")})</button>` : ""}
       ${destM ? `<button type="button" class="btn c" onclick="loadSbMetar('dest')">Dest (${esc(d.destination.icao_code||"ARR")})</button>` : ""}
     </div>` : ""}
-    <div class="sbrow"><input type="text" id="metarInput" value="${esc(curMetar)}" placeholder="เช่น VTBS 141200Z 22012KT 9999 FEW020 31/24 Q1009 NOSIG" oninput="setMetarInput(this.value)" style="font-family:var(--mono);font-size:13px">
+    <div class="sbrow"><input type="text" id="metarInput" value="${esc(curMetar)}" placeholder="เช่น VTBS 141200Z 22012KT 9999 FEW020 31/24 Q1009 NOSIG" oninput="setMetarInput(this.value)" style="font-family:var(--mono);font-size:16px">
     <button type="button" class="btn c" onclick="$('metarInput').value='';setMetarInput('')">ล้าง</button></div>
     <div id="metarDecoded">${decoded ? renderMetarBox(decoded) : `<div class="msg">วางข้อความ METAR เพื่อถอดรหัสแบบออฟไลน์ (รองรับทั้ง Q1013 และ A2992)</div>`}</div>
   </div>`;
@@ -1848,20 +1405,13 @@ function limitsHTML(){
     <div class="msg">ค่าอ้างอิงข้อจำกัดทางเทคนิคและสปีดสำหรับซิม · อ้างอิงตามคู่มือทางการของเครื่องบิน</div></div>`;
 }
 
-function speakQrh(tr){
-  if (!st.speechEnabled) return;
-  playClickSFX();
-  const tds = tr.querySelectorAll("td");
-  if (tds.length >= 2) speak(`${tds[0].textContent}, ${tds[1].textContent}`);
-}
-
 function qrhHTML(){
   return `<div class="card" style="border-color:var(--emer)"><h3 style="color:var(--emer)">QRH MEMORY ITEMS · ${esc(AC().name)}</h3>
-    <div class="table-wrap"><table class="nav">${QRH[AC().qrh].map(([k, v]) => `<tr class="qrh-row" onclick="speakQrh(this)" onkeydown="if(event.key==='Enter'||event.key===' '){event.preventDefault();speakQrh(this);}" role="button" tabindex="0"><td><b>${esc(k)}</b></td><td>${esc(v)}</td></tr>`).join("")}</table></div>
-    <div class="msg">สรุปย่อสำหรับซิมเท่านั้น · ไม่ใช่เอกสารการบินจริง${st.speechEnabled ? " · แตะแต่ละแถวเพื่ออ่านออกเสียง" : ""}</div></div>`;
+    <div class="table-wrap"><table class="nav">${QRH[AC().qrh].map(([k, v]) => `<tr class="qrh-row"><td><b>${esc(k)}</b></td><td>${esc(v)}</td></tr>`).join("")}</table></div>
+    <div class="msg">สรุปย่อสำหรับซิมเท่านั้น · ไม่ใช่เอกสารการบินจริง</div></div>`;
 }
 
-/* ================= PERF + TOD CALCULATOR ================= */
+/* ================= PERF + CALCULATORS ================= */
 function perfUnit(){ return mp().unit || (sbIsLbs() ? "lbs" : "kg"); }
 function setPerfUnit(u){ if (u !== "kg" && u !== "lbs") return; playClickSFX(); mp().unit = u; saveState(); render(); }
 function setTow(v){
@@ -2252,8 +1802,8 @@ function cvCtx(cv){
 function drawTemplate(c2, w, h, type){
   c2.save();
   const style = getComputedStyle(document.body);
-  const lineCol = style.getPropertyValue("--line").trim() || "#263448";
-  const mutedCol = style.getPropertyValue("--muted").trim() || "#8fa0b7";
+  const lineCol = style.getPropertyValue("--line").trim() || "#28364b";
+  const mutedCol = style.getPropertyValue("--muted").trim() || "#94a3b8";
   c2.strokeStyle = lineCol;
   c2.fillStyle = mutedCol;
   c2.lineWidth = 1;
@@ -2291,9 +1841,9 @@ function drawTemplate(c2, w, h, type){
 }
 function getColorHex(c){
   const style = getComputedStyle(document.body);
-  if (c === "ok") return style.getPropertyValue("--ok").trim() || "#34d399";
+  if (c === "ok") return style.getPropertyValue("--ok").trim() || "#22c55e";
   if (c === "warn") return style.getPropertyValue("--warn").trim() || "#f59e0b";
-  if (c === "text") return style.getPropertyValue("--text").trim() || "#dbe4ef";
+  if (c === "text") return style.getPropertyValue("--text").trim() || "#e2e8f0";
   return style.getPropertyValue("--accent").trim() || "#38bdf8";
 }
 function drawStroke(c2, s, w, h){
@@ -2542,7 +2092,7 @@ function render(){
       <select id="mobilePhaseSel" aria-label="เลือกเฟส">${P.map((ph, i) => `<option value="${i}"${i === s.phase ? " selected" : ""}>${i + 1}. ${esc(ph.name)}${isDone(i) ? " ✓" : ""}${skippedIn(i).length ? " (!)" : ""}</option>`).join("")}</select>
       <button type="button" class="phase-nav-btn" onclick="go(1)" ${s.phase === P.length - 1 ? "disabled" : ""} aria-label="เฟสถัดไป">▶</button>
     </div>`;
-    h += `<div class="phase-title"><h2>${esc(p.name)}</h2><div class="phase-title-right">${st.speechEnabled && next ? `<button type="button" class="replay-btn" onclick="playClickSFX();speakCurrentNext()">🔊 อ่านซ้ำ</button>` : ""}<span class="count">${K.length ? n + "/" + K.length : "อ่าน"}</span></div></div>`;
+    h += `<div class="phase-title"><h2>${esc(p.name)}</h2><span class="count">${K.length ? n + "/" + K.length : "อ่าน"}</span></div>`;
     h += `<div class="bar"><div style="width:${K.length ? n / K.length * 100 : 0}%"></div></div>`;
     if (K.length && !next && !skippedIn(s.phase).length) h += `<div class="complete">PHASE COMPLETE ✓</div>`;
 
@@ -2616,12 +2166,6 @@ function render(){
   }, 50);
 }
 
-function speakCurrentNext(){
-  if (!st.speechEnabled || st.view !== "checklist" || !AIRCRAFT[st.ac]) return;
-  const next = nextKey(cur().phase);
-  if (next) speakItem(next);
-}
-
 function setView(v){
   if (!AIRCRAFT[st.ac]) return;
   document.body.classList.remove("drawing");
@@ -2629,7 +2173,6 @@ function setView(v){
   st.view = v;
   saveState(); render();
   $("mainArea").scrollTop = 0;
-  if (v === "checklist") speakCurrentNext();
 }
 function setPhase(i){
   if (!AIRCRAFT[st.ac]) return;
@@ -2637,7 +2180,6 @@ function setPhase(i){
   st.view = "checklist";
   saveState(); render();
   $("mainArea").scrollTop = 0;
-  speakCurrentNext();
 }
 function go(d){ const t = cur().phase + d; if (t >= 0 && t < AC().phases.length) setPhase(t); }
 
@@ -2655,11 +2197,7 @@ function toggleItem(el){
   delete skips()[idOf(p, k)];
   c[k] = !c[k];
   saveState(); render();
-  if (c[k]) {
-    const next = nextKey(phase);
-    if (next) speakItem(next);
-    else if (isDone(phase)) { playCompleteSFX(); speak("Phase complete"); }
-  }
+  if (c[k] && isDone(phase)) playCompleteSFX();
 }
 
 $("mainArea").addEventListener("click", e => {
@@ -2689,9 +2227,7 @@ $("action").onclick = () => {
   pushHist({p: phase, t: "chk", ...snapshot(phase, [next])});
   c[next] = true;
   saveState(); render();
-  const newNext = nextKey(phase);
-  if (newNext) speakItem(newNext);
-  else if (isDone(phase)) { playCompleteSFX(); speak("Phase complete"); }
+  if (isDone(phase)) playCompleteSFX();
 };
 
 $("skipBtn").onclick = () => {
@@ -2701,8 +2237,6 @@ $("skipBtn").onclick = () => {
   pushHist({p: phase, t: "skip", ...snapshot(phase, [k])});
   skips()[idOf(p, k)] = true;
   saveState(); render();
-  const newNext = nextKey(phase);
-  if (newNext) speakItem(newNext);
 };
 
 $("undoBtn").onclick = () => {
@@ -2711,7 +2245,6 @@ $("undoBtn").onclick = () => {
   playClickSFX();
   applyEntry(h.splice(i, 1)[0]);
   saveState(); render();
-  speakCurrentNext();
 };
 
 $("resetPhase").onclick = () => {
@@ -2721,57 +2254,3 @@ $("resetPhase").onclick = () => {
   pushHist({p: phase, t: "reset", ...snapshot(phase, K)});
   K.forEach(k => delete skips()[idOf(p, k)]);
   cur().checked[phase] = {};
-  saveState(); render();
-  speakCurrentNext();
-};
-
-function restorePrev(){
-  if (!st.prev) return;
-  playClickSFX();
-  Object.assign(st, st.prev);
-  st.prev = null; legacyImg = null;
-  saveState(); render();
-}
-
-applyTheme();
-antiBounce($("mainArea"));
-antiBounce(document.querySelector(".side"));
-syncSpeechUI();
-render();
-
-/* ================= PWA SERVICE WORKER ================= */
-(function initSW(){
-  if (!("serviceWorker" in navigator) || !/^https?:$/.test(location.protocol)) return;
-  let waitingSW = null, refreshing = false;
-  const banner = $("swBanner"), updBtn = $("swUpdateBtn"), disBtn = $("swDismissBtn");
-  const showBanner = sw => {
-    waitingSW = sw;
-    if (banner && sw) banner.hidden = false;
-  };
-  if (updBtn) updBtn.onclick = () => {
-    if (!waitingSW) return;
-    waitingSW.postMessage({type: "SKIP_WAITING"});
-    if (banner) banner.hidden = true;
-  };
-  if (disBtn) disBtn.onclick = () => { if (banner) banner.hidden = true; };
-  navigator.serviceWorker.addEventListener("controllerchange", () => {
-    if (refreshing) return;
-    refreshing = true;
-    location.reload();
-  });
-  window.addEventListener("load", () => {
-    navigator.serviceWorker.register("./sw.js").then(reg => {
-      if (reg.waiting) showBanner(reg.waiting);
-      reg.addEventListener("updatefound", () => {
-        const nw = reg.installing;
-        if (!nw) return;
-        nw.addEventListener("statechange", () => {
-          if (nw.state === "installed" && navigator.serviceWorker.controller) showBanner(nw);
-        });
-      });
-    }).catch(() => {});
-  });
-})();
-</script>
-</body>
-</html>
